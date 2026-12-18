@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MARVEL TETRIS // S.H.I.E.L.D. Neon Grid</title>
+  <style>
+    :root {
+      --bg-deep: #020817;
+      --bg-mid: #04132e;
+      --neon-blue: #00e5ff;
+      --neon-cyan: #38bdf8;
+      --neon-electric: #0077ff;
+      --neon-glow: rgba(0, 229, 255, 0.55);
+      --panel-bg: rgba(4, 18, 44, 0.86);
+      --panel-border: rgba(0, 229, 255, 0.45);
+      --text-main: #e6f7ff;
+      --text-muted: #7ec8e3;
+      --danger: #ff3b5c;
+      --success: #00ffa3;
+      --gold: #ffd700;
+      --silver: #d8e2ec;
+      --bronze: #cd7f32;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Orbitron, system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(0, 140, 255, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0, 229, 255, 0.24) 0%, transparent 45%),
+        linear-gradient(135deg, #010510 0%, #031330 45%, #02204a 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Neon Blue Cyber Grid Background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(0, 229, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.08) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
+      z-index: 0;
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+    }
+
+    /* Header / HUD Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.2), inset 0 0 18px rgba(0, 119, 255, 0.18);
+      backdrop-filter: blur(10px);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .arc-reactor {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid var(--neon-blue);
+      box-shadow: 0 0 18px var(--neon-blue), inset 0 0 12px var(--neon-blue);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, #bff8ff 0%, #00b7ff 45%, #002b5c 100%);
+      flex-shrink: 0;
+      animation: spinGlow 6s linear infinite;
+    }
+
+    .arc-reactor span {
+      font-weight: 900;
+      font-size: 16px;
+      color: #021124;
+      text-shadow: 0 0 6px #fff;
+    }
+
+    @keyframes spinGlow {
+      0%, 100% { box-shadow: 0 0 14px var(--neon-blue), inset 0 0 10px var(--neon-blue); }
+      50% { box-shadow: 0 0 26px #5ff3ff, inset 0 0 16px #fff; }
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-electric);
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: rgba(0, 38, 84, 0.65);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--text-main);
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.28), rgba(0, 119, 255, 0.45));
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.45);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 28, 64, 0.85);
+      border: 1px solid var(--panel-border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .rank-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.16);
+      border: 1px solid var(--neon-blue);
+      color: var(--neon-blue);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, #0095ff, #00e5ff);
+      color: #021024;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.2s ease;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.4);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.75);
+    }
+
+    .btn-secondary {
+      background: rgba(0, 42, 92, 0.75);
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 82, 164, 0.85);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #d90429, #ff4d6d);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(255, 59, 92, 0.4);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Sections */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 0 22px rgba(0, 140, 255, 0.18), inset 0 0 14px rgba(0, 229, 255, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--neon-blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+    }
+
+    /* Mode Selector Bar */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      background: rgba(3, 25, 62, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: var(--text-muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.2s;
+    }
+
+    .mode-pill.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(0, 119, 255, 0.45));
+      border-color: var(--neon-blue);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select, input {
+      background: rgba(2, 16, 40, 0.92);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+    }
+
+    /* Arena Layout */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr 270px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .arena-grid.dual-mode {
+      grid-template-columns: 1fr 260px;
+    }
+
+    .boards-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .player-stage {
+      background: rgba(2, 14, 36, 0.92);
+      border: 1.5px solid var(--neon-blue);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 0 26px rgba(0, 229, 255, 0.28), inset 0 0 16px rgba(0, 102, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .player-stage.bot-stage {
+      border-color: #ff4d6d;
+      box-shadow: 0 0 26px rgba(255, 77, 109, 0.25), inset 0 0 16px rgba(255, 0, 68, 0.15);
+    }
+
+    .player-stage.p2-stage {
+      border-color: #a855f7;
+      box-shadow: 0 0 26px rgba(168, 85, 247, 0.28), inset 0 0 16px rgba(147, 51, 234, 0.18);
+    }
+
+    .stage-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stage-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .stage-body {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    canvas.board-canvas {
+      background: radial-gradient(circle at center, #041838 0%, #010816 100%);
+      border: 2px solid rgba(0, 229, 255, 0.65);
+      border-radius: 8px;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+      display: block;
+    }
+
+    .mini-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 106px;
+    }
+
+    .mini-box {
+      background: rgba(4, 22, 54, 0.85);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .mini-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+    }
+
+    canvas.preview-canvas {
+      display: block;
+      margin: 0 auto;
+      background: rgba(1, 10, 26, 0.9);
+      border-radius: 6px;
+    }
+
+    /* Overlay on Canvas for Ready / Pause / Game Over */
+    .stage-overlay {
+      position: absolute;
+      inset: 46px 14px 14px 14px;
+      background: rgba(1, 10, 28, 0.84);
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      backdrop-filter: blur(4px);
+      z-index: 5;
+    }
+
+    .stage-overlay.visible {
+      display: flex;
+    }
+
+    .stage-overlay h3 {
+      font-size: 1.35rem;
+      color: var(--neon-blue);
+      text-shadow: 0 0 14px var(--neon-blue);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .stage-overlay p {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    /* Scoreboard & Hero Legend */
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(2, 20, 50, 0.72);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      font-size: 0.88rem;
+    }
+
+    .stat-row strong {
+      color: var(--neon-blue);
+      font-size: 0.98rem;
+    }
+
+    .medal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .medal-gold {
+      background: rgba(255, 215, 0, 0.16);
+      border-color: rgba(255, 215, 0, 0.65);
+      color: var(--gold);
+    }
+
+    .medal-silver {
+      background: rgba(216, 226, 236, 0.16);
+      border-color: rgba(216, 226, 236, 0.65);
+      color: var(--silver);
+    }
+
+    .medal-bronze {
+      background: rgba(205, 127, 50, 0.18);
+      border-color: rgba(205, 127, 50, 0.7);
+      color: #f4a460;
+    }
+
+    .hero-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(3, 22, 54, 0.75);
+      border: 1px solid rgba(0, 229, 255, 0.18);
+      font-size: 0.8rem;
+    }
+
+    .hero-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Tables for Leaderboard & Rankings */
+    .podium-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .podium-card {
+      padding: 16px;
+      border-radius: 12px;
+      background: rgba(4, 24, 58, 0.85);
+      border: 1px solid var(--panel-border);
+      text-align: center;
+      position: relative;
+    }
+
+    .podium-card.rank-1 { border-color: var(--gold); box-shadow: 0 0 20px rgba(255, 215, 0, 0.25); }
+    .podium-card.rank-2 { border-color: var(--silver); box-shadow: 0 0 18px rgba(216, 226, 236, 0.2); }
+    .podium-card.rank-3 { border-color: var(--bronze); box-shadow: 0 0 18px rgba(205, 127, 50, 0.22); }
+
+    .podium-icon {
+      font-size: 2rem;
+      margin-bottom: 6px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+    }
+
+    th {
+      color: var(--neon-blue);
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 1px;
+      background: rgba(0, 38, 86, 0.55);
+    }
+
+    tr:hover td {
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    tr.current-user-row td {
+      background: rgba(0, 229, 255, 0.14);
+      font-weight: 700;
+    }
+
+    /* Instructions Grid */
+    .instructions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .key-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      color: #fff;
+      font-family: monospace;
+      font-size: 0.84rem;
+      margin: 1px 2px;
+    }
+
+    .instructions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    /* Account Forms */
+    .auth-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: #6ea8c9;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+    .alert.error {
+      background: rgba(255, 59, 92, 0.18);
+      border: 1px solid rgba(255, 59, 92, 0.65);
+      color: #ffb3c1;
+    }
+    .alert.success {
+      background: rgba(0, 255, 163, 0.15);
+      border: 1px solid rgba(0, 255, 163, 0.6);
+      color: #a3ffe0;
+    }
+    .alert.info {
+      background: rgba(0, 229, 255, 0.14);
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      color: #ccf7ff;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--neon-blue);
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.84rem;
+      padding: 0;
+    }
+
+    .garbage-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 77, 109, 0.35);
+    }
+
+    .garbage-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff9f1c, #ff3b5c);
+      transition: width 0.2s;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 999;
+      background: rgba(2, 24, 58, 0.96);
+      border: 1px solid var(--neon-blue);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1080px) {
+      .arena-grid, .arena-grid.dual-mode {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="arc-reactor"><span>A</span></div>
+        <div class="brand-text">
+          <h1>Marvel Tetris // Stark Grid</h1>
+          <p>S.H.I.E.L.D. Tactical Simulation &bull; Neon Blue Edition</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Navigation">
+        <button class="nav-btn active" data-tab="play">Play Arena</button>
+        <button class="nav-btn" data-tab="leaderboard">Rankings &amp; Leaderboard</button>
+        <button class="nav-btn" data-tab="instructions">Instructions</button>
+        <button class="nav-btn" data-tab="account">Agent Account</button>
+      </nav>
+
+      <div class="user-pill" id="headerUserPill">
+        <span id="headerUsername">Guest Agent</span>
+        <span class="rank-badge" id="headerRank">Recruit</span>
+        <button class="btn btn-sm btn-secondary" id="headerAuthBtn">Sign In</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: PLAY ARENA -->
+    <section id="tab-play" class="view-section active">
+      <div class="card mode-bar">
+        <div class="mode-pills" role="group" aria-label="Game Modes">
+          <button class="mode-pill active" data-mode="solo">Solo Mission</button>
+          <button class="mode-pill" data-mode="bot">Player vs Bot (Ultron AI)</button>
+          <button class="mode-pill" data-mode="pvp">Player 1 vs Player 2</button>
+        </div>
+
+        <div class="controls-bar">
+          <label id="botDiffWrap" style="display:none; font-size:0.84rem; color:var(--text-muted);">
+            Ultron Level:
+            <select id="botDifficulty">
+              <option value="easy">Recruit</option>
+              <option value="medium" selected>Avenger</option>
+              <option value="hard">Omega AI</option>
+            </select>
+          </label>
+          <button class="btn" id="startGameBtn">Start Mission</button>
+          <button class="btn btn-secondary" id="pauseGameBtn" disabled>Pause</button>
+          <button class="btn btn-danger" id="resetGameBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="arena-grid" id="arenaGrid">
+        <!-- Left Scoreboard (Visible in Solo, integrated into right panel in dual mode) -->
+        <aside class="card" id="soloLeftPanel">
+          <div class="card-title">
+            <span>Live Scoreboard</span>
+            <span class="rank-badge" id="scoreboardModeTag">SOLO</span>
+          </div>
+          <div class="stat-list">
+            <div class="stat-row"><span>Agent</span><strong id="sbAgent">Guest Agent</strong></div>
+            <div class="stat-row"><span>Current Score</span><strong id="sbScore">0</strong></div>
+            <div class="stat-row"><span>Personal Best</span><strong id="sbBest">0</strong></div>
+            <div class="stat-row"><span>Lines Cleared</span><strong id="sbLines">0</strong></div>
+            <div class="stat-row"><span>Power Level</span><strong id="sbLevel">1</strong></div>
+            <div class="stat-row"><span>Combo Streak</span><strong id="sbCombo">0x</strong></div>
+            <div class="stat-row">
+              <span>Run Medal</span>
+              <span id="sbMedal" class="medal-pill">Unranked</span>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;">
+            <div class="card-title" style="font-size:0.85rem;">Medal Targets</div>
+            <div class="stat-list">
+              <div class="stat-row"><span class="medal-pill medal-bronze">&#129353; Bronze</span><strong>1,000+ pts</strong></div>
+              <div class="stat-row"><span class="medal-pill medal-silver">&#129352; Silver</span><strong>3,500+ pts</strong></div>
+              <div class="stat-row"><span class="medal-pill medal-gold">&#129351; Gold</span><strong>7,500+ pts</strong></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Game Boards -->
+        <div class="boards-container" id="boardsContainer">
+          <!-- Player 1 Stage -->
+          <div class="player-stage" id="stageP1">
+            <div class="stage-header">
+              <span class="stage-name" id="p1Label" style="color: var(--neon-blue);">P1 // Avenger</span>
+              <span class="rank-badge" id="p1StatusBadge">READY</span>
+            </div>
+            <div class="garbage-bar" title="Incoming Attack Queue"><div class="garbage-fill" id="p1GarbageBar"></div></div>
+            <div class="stage-body">
+              <canvas id="canvasP1" class="board-canvas" width="260" height="520"></canvas>
+              <div class="mini-side">
+                <div class="mini-box">
+                  <div class="mini-label">Next</div>
+                  <canvas id="nextP1" class="preview-canvas" width="84" height="84"></canvas>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-label">Hold</div>
+                  <canvas id="holdP1" class="preview-canvas" width="84" height="84"></canvas>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-label">Score</div>
+                  <div class="mini-val" id="p1Score">0</div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-label">Lines / Lvl</div>
+                  <div class="mini-val" id="p1LinesLvl">0 / 1</div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-overlay visible" id="overlayP1">
+              <h3 id="overlayP1Title">Stark Grid Ready</h3>
+              <p id="overlayP1Desc">Press Start Mission to deploy Marvel Tetrominoes.</p>
+              <button class="btn btn-sm" onclick="startMatch()">Deploy</button>
+            </div>
+          </div>
+
+          <!-- Player 2 / Bot Stage -->
+          <div class="player-stage bot-stage" id="stageP2" style="display:none;">
+            <div class="stage-header">
+              <span class="stage-name" id="p2Label" style="color: #ff6b81;">ULTRON AI</span>
+              <span class="rank-badge" id="p2StatusBadge" style="border-color:#ff6b81;color:#ff8fa3;">STANDBY</span>
+            </div>
+            <div class="garbage-bar" title="Incoming Attack Queue"><div class="garbage-fill" id="p2GarbageBar"></div></div>
+            <div class="stage-body">
+              <canvas id="canvasP2" class="board-canvas" width="260" height="520"></canvas>
+              <div class="mini-side">
+                <div class="mini-box">
+                  <div class="mini-label">Next</div>
+                  <canvas id="nextP2" class="preview-canvas" width="84" height="84"></canvas>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-label">Hold</div>
+                  <canvas id="holdP2" class="preview-canvas" width="84" height="84"></canvas>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-label">Score</div>
+                  <div class="mini-val" id="p2Score">0</div>
+                </div>
+                <div class="mini-box">
+                  <div class="mini-label">Lines / Lvl</div>
+                  <div class="mini-val" id="p2LinesLvl">0 / 1</div>
+                </div>
+              </div>
+            </div>
+            <div class="stage-overlay visible" id="overlayP2">
+              <h3 id="overlayP2Title">Opponent Ready</h3>
+              <p id="overlayP2Desc">Clear 2+ lines to send Vibranium garbage attacks!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Marvel Roster & Quick Match Feed -->
+        <aside class="card">
+          <div class="card-title">
+            <span>Avengers Arsenal</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">7 Blocks</span>
+          </div>
+          <div class="stat-list" style="margin-bottom:14px;">
+            <div class="hero-chip"><span class="hero-swatch" style="background:#00f0ff;box-shadow:0 0 8px #00f0ff;"></span><span><strong>I</strong> &mdash; Iron Man (Repulsor)</span></div>
+            <div class="hero-chip"><span class="hero-swatch" style="background:#ffd700;box-shadow:0 0 8px #ffd700;"></span><span><strong>O</strong> &mdash; Captain Marvel (Photon)</span></div>
+            <div class="hero-chip"><span class="hero-swatch" style="background:#c04cfd;box-shadow:0 0 8px #c04cfd;"></span><span><strong>T</strong> &mdash; Thanos (Power Gem)</span></div>
+            <div class="hero-chip"><span class="hero-swatch" style="background:#2eff7b;box-shadow:0 0 8px #2eff7b;"></span><span><strong>S</strong> &mdash; Hulk (Gamma)</span></div>
+            <div class="hero-chip"><span class="hero-swatch" style="background:#ff3b5c;box-shadow:0 0 8px #ff3b5c;"></span><span><strong>Z</strong> &mdash; Spider-Man (Web)</span></div>
+            <div class="hero-chip"><span class="hero-swatch" style="background:#2f80ff;box-shadow:0 0 8px #2f80ff;"></span><span><strong>J</strong> &mdash; Captain America (Shield)</span></div>
+            <div class="hero-chip"><span class="hero-swatch" style="background:#ff9500;box-shadow:0 0 8px #ff9500;"></span><span><strong>L</strong> &mdash; Dr. Strange (Mystic)</span></div>
+          </div>
+
+          <div class="card-title" style="font-size:0.85rem;">Quick Controls</div>
+          <div id="quickControlsBox" style="font-size:0.82rem; color:var(--text-muted); line-height:1.6;">
+            <!-- Populated dynamically per mode -->
+          </div>
+
+          <div style="margin-top:14px;">
+            <div class="card-title" style="font-size:0.85rem;">Combat Log</div>
+            <div id="combatLog" style="font-size:0.8rem; color:#9be7ff; max-height:120px; overflow-y:auto; line-height:1.45;">
+              Stark HUD initialized. Choose a mode and press Start Mission!
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: RANKINGS & LEADERBOARD -->
+    <section id="tab-leaderboard" class="view-section">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title">
+          <span>Top 3 S.H.I.E.L.D. Champions</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm lb-filter active" data-sort="bestScore">Sort: High Score</button>
+            <button class="btn btn-sm btn-secondary lb-filter" data-sort="rankPoints">Sort: Rank Points</button>
+            <button class="btn btn-sm btn-secondary lb-filter" data-sort="medals">Sort: Total Medals</button>
+          </div>
+        </div>
+        <div class="podium-grid" id="podiumGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Global Rankings &amp; Leaderboard</span>
+          <span style="font-size:0.8rem; color:var(--text-muted);" id="lbCountLabel">0 Agents</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Agent Username</th>
+                <th>Marvel Title</th>
+                <th>High Score</th>
+                <th>Rank Points</th>
+                <th>Bot Wins</th>
+                <th>PvP Wins</th>
+                <th>Medals (&#129351; / &#129352; / &#129353;)</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INSTRUCTIONS -->
+    <section id="tab-instructions" class="view-section">
+      <div class="instructions-grid">
+        <div class="card">
+          <div class="card-title">How to Play</div>
+          <ul class="instructions-list">
+            <li><strong>Objective:</strong> Stack Marvel-themed Tetrominoes cleanly across the 10&times;20 Stark Grid. Complete horizontal rows to clear them and earn points.</li>
+            <li><strong>Ghost Preview:</strong> A translucent neon outline shows where your piece will land before you drop it.</li>
+            <li><strong>Hold System:</strong> Store one piece in reserve for tactical combos (1 hold allowed per piece drop).</li>
+            <li><strong>Level Speed:</strong> Every 10 lines cleared increases your Level and speeds up gravity!</li>
+            <li><strong>Garbage Attacks (Bot &amp; PvP):</strong> Clearing 2, 3, or 4 lines at once sends <strong>1, 2, or 4</strong> hazard lines to your opponent's board!</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Controls Guide</div>
+          <ul class="instructions-list">
+            <li><strong>Solo &amp; Player vs Bot (Player 1):</strong></li>
+            <li>Move Left / Right: <span class="key-badge">&larr;</span> <span class="key-badge">&rarr;</span> or <span class="key-badge">A</span> <span class="key-badge">D</span></li>
+            <li>Rotate Piece: <span class="key-badge">&uarr;</span> or <span class="key-badge">W</span></li>
+            <li>Soft Drop: <span class="key-badge">&darr;</span> or <span class="key-badge">S</span></li>
+            <li>Hard Drop: <span class="key-badge">Space</span> &bull; Hold: <span class="key-badge">C</span> or <span class="key-badge">Shift</span></li>
+            <li style="margin-top:6px;"><strong>Player 1 vs Player 2 (Local Keyboard):</strong></li>
+            <li><strong>P1:</strong> <span class="key-badge">A</span><span class="key-badge">D</span> Move, <span class="key-badge">W</span> Rotate, <span class="key-badge">S</span> Soft, <span class="key-badge">Space</span> Hard, <span class="key-badge">Q</span> Hold</li>
+            <li><strong>P2:</strong> <span class="key-badge">&larr;</span><span class="key-badge">&rarr;</span> Move, <span class="key-badge">&uarr;</span> Rotate, <span class="key-badge">&darr;</span> Soft, <span class="key-badge">Enter</span> Hard, <span class="key-badge">Shift</span> Hold</li>
+            <li>Pause / Resume: <span class="key-badge">P</span></li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Scoring, Medals &amp; Rankings</div>
+          <ul class="instructions-list">
+            <li><strong>Line Clears:</strong> 1 Line = 100&times;Lvl, 2 Lines = 300&times;Lvl, 3 Lines = 500&times;Lvl, 4 Lines (Avengers Tetris!) = 800&times;Lvl + Combo Bonus.</li>
+            <li><strong>Match Medals:</strong></li>
+            <li><span class="medal-pill medal-bronze">&#129353; Bronze Medal</span> Reach <strong>1,000+</strong> points in a match (or Finish #3 on Leaderboard).</li>
+            <li><span class="medal-pill medal-silver">&#129352; Silver Medal</span> Reach <strong>3,500+</strong> points in a match (or Finish #2 on Leaderboard).</li>
+            <li><span class="medal-pill medal-gold">&#129351; Gold Medal</span> Reach <strong>7,500+</strong> points in a match, or defeat Omega Ultron AI (or #1 on Leaderboard).</li>
+            <li><strong>Marvel Rank Progression (by Rank Points):</strong> Recruit (0+) &rarr; S.H.I.E.L.D. Agent (1,500+) &rarr; Defender (4,000+) &rarr; Guardian (8,000+) &rarr; Avenger (15,000+) &rarr; Sorcerer Supreme (25,000+) &rarr; Cosmic Legend (40,000+).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Accounts &amp; Security Rules</div>
+          <ul class="instructions-list">
+            <li><strong>Username Format:</strong> Must be <strong>2 to 20 characters</strong> containing only <strong>letters and numbers</strong> (A-Z, a-z, 0-9).</li>
+            <li><strong>Password Rule:</strong> Must be at least <strong>4 characters</strong> long.</li>
+            <li><strong>Forgot Password:</strong> Use your registered Security Hero Answer (or the Stark Recovery Code generator) inside the <em>Agent Account</em> tab to reset your password anytime.</li>
+            <li><strong>Persistence:</strong> All accounts, high scores, rank points, and Gold/Silver/Bronze medals are saved locally in your browser.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AGENT ACCOUNT -->
+    <section id="tab-account" class="view-section">
+      <div class="auth-grid">
+        <!-- Auth Forms Card -->
+        <div class="card" id="authFormsCard">
+          <div class="auth-tabs">
+            <button class="btn btn-sm auth-tab-btn" data-auth="login">Sign In</button>
+            <button class="btn btn-sm btn-secondary auth-tab-btn" data-auth="signup">Create Account</button>
+            <button class="btn btn-sm btn-secondary auth-tab-btn" data-auth="forgot">Forgot Password</button>
+          </div>
+
+          <div id="authAlert" class="alert"></div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm">
+            <div class="card-title" style="font-size:0.95rem;">Agent Sign In</div>
+            <div class="form-group">
+              <label for="loginUsername">Username</label>
+              <input type="text" id="loginUsername" placeholder="e.g. Stark99" required />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" placeholder="Minimum 4 characters" required />
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <button type="submit" class="btn">Sign In</button>
+              <button type="button" class="link-btn" onclick="switchAuthTab('forgot')">Forgot password?</button>
+            </div>
+          </form>
+
+          <!-- SIGN UP FORM -->
+          <form id="signupForm" style="display:none;">
+            <div class="card-title" style="font-size:0.95rem;">Register S.H.I.E.L.D. Account</div>
+            <div class="form-group">
+              <label for="signupUsername">Username (2-20 letters &amp; numbers)</label>
+              <input type="text" id="signupUsername" placeholder="e.g. IronAgent07" maxlength="20" required />
+              <span class="form-hint">Allowed: A-Z, a-z, 0-9 only (2 to 20 chars).</span>
+            </div>
+            <div class="form-group">
+              <label for="signupPassword">Password (min 4 characters)</label>
+              <input type="password" id="signupPassword" placeholder="At least 4 characters" required />
+            </div>
+            <div class="form-group">
+              <label for="signupConfirm">Confirm Password</label>
+              <input type="password" id="signupConfirm" placeholder="Re-enter password" required />
+            </div>
+            <div class="form-group">
+              <label for="signupHero">Recovery Question: Favorite Marvel Hero?</label>
+              <input type="text" id="signupHero" placeholder="e.g. Spider-Man (used for password reset)" required />
+            </div>
+            <button type="submit" class="btn">Create Agent Account</button>
+          </form>
+
+          <!-- FORGOT PASSWORD FORM -->
+          <form id="forgotForm" style="display:none;">
+            <div class="card-title" style="font-size:0.95rem;">Password Recovery</div>
+            <div class="form-group">
+              <label for="forgotUsername">Agent Username</label>
+              <input type="text" id="forgotUsername" placeholder="Enter your username" required />
+            </div>
+            <div class="form-group">
+              <label for="forgotHero">Favorite Marvel Hero (Security Answer) OR Recovery Code</label>
+              <input type="text" id="forgotHero" placeholder="Enter your security hero or generated code" required />
+              <div style="margin-top:4px;">
+                <button type="button" class="link-btn" id="sendRecoveryCodeBtn">Forgot security answer? Generate Stark Recovery Code</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="forgotNewPass">New Password (min 4 characters)</label>
+              <input type="password" id="forgotNewPass" placeholder="At least 4 characters" required />
+            </div>
+            <button type="submit" class="btn">Reset Password</button>
+          </form>
+        </div>
+
+        <!-- Logged-In Profile / Medal Showcase Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Agent Dossier &amp; Medals</span>
+            <button class="btn btn-sm btn-danger" id="logoutBtn" style="display:none;">Sign Out</button>
+          </div>
+          <div id="profileSummary">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // MARVEL TETRIS - STORAGE, ACCOUNTS, RANKINGS & MEDALS
+    // =========================================================
+    const STORAGE_USERS_KEY = 'marvel_tetris_users_v1';
+    const STORAGE_SESSION_KEY = 'marvel_tetris_session_v1';
+
+    const USERNAME_REGEX = /^[A-Za-z0-9]{2,20}$/;
+
+    const RANK_TIERS = [
+      { name: 'Cosmic Legend', min: 40000 },
+      { name: 'Sorcerer Supreme', min: 25000 },
+      { name: 'Avenger', min: 15000 },
+      { name: 'Guardian', min: 8000 },
+      { name: 'Defender', min: 4000 },
+      { name: 'S.H.I.E.L.D. Agent', min: 1500 },
+      { name: 'Recruit', min: 0 }
+    ];
+
+    function getRankTitle(points) {
+      for (const tier of RANK_TIERS) {
+        if (points >= tier.min) return tier.name;
+      }
+      return 'Recruit';
+    }
+
+    function getDefaultUsers() {
+      return [
+        {
+          username: 'TonyStark',
+          password: 'iron',
+          securityHero: 'iron man',
+          bestScore: 9800,
+          rankPoints: 28400,
+          botWins: 9,
+          pvpWins: 5,
+          medals: { gold: 3, silver: 4, bronze: 6 },
+          gamesPlayed: 18
+        },
+        {
+          username: 'SteveRogers',
+          password: 'cap1',
+          securityHero: 'captain america',
+          bestScore: 6400,
+          rankPoints: 16200,
+          botWins: 6,
+          pvpWins: 4,
+          medals: { gold: 1, silver: 5, bronze: 5 },
+          gamesPlayed: 14
+        },
+        {
+          username: 'NatashaR',
+          password: 'widow',
+          securityHero: 'black widow',
+          bestScore: 4900,
+          rankPoints: 11200,
+          botWins: 4,
+          pvpWins: 3,
+          medals: { gold: 0, silver: 4, bronze: 7 },
+          gamesPlayed: 13
+        },
+        {
+          username: 'PeterParker',
+          password: 'web9',
+          securityHero: 'spider-man',
+          bestScore: 2800,
+          rankPoints: 5300,
+          botWins: 2,
+          pvpWins: 2,
+          medals: { gold: 0, silver: 1, bronze: 4 },
+          gamesPlayed: 9
+        },
+        {
+          username: 'BruceBanner',
+          password: 'hulk',
+          securityHero: 'hulk',
+          bestScore: 1650,
+          rankPoints: 2600,
+          botWins: 1,
+          pvpWins: 1,
+          medals: { gold: 0, silver: 0, bronze: 3 },
+          gamesPlayed: 6
+        }
+      ];
+    }
+
+    function loadUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS_KEY);
+        if (!raw) {
+          const seed = getDefaultUsers();
+          localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(seed));
+          return seed;
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : getDefaultUsers();
+      } catch {
+        return getDefaultUsers();
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+    }
+
+    function getCurrentUsername() {
+      return localStorage.getItem(STORAGE_SESSION_KEY) || null;
+    }
+
+    function setCurrentUsername(username) {
+      if (username) localStorage.setItem(STORAGE_SESSION_KEY, username);
+      else localStorage.removeItem(STORAGE_SESSION_KEY);
+    }
+
+    function getCurrentUser() {
+      const uname = getCurrentUsername();
+      if (!uname) return null;
+      const users = loadUsers();
+      return users.find(u => u.username.toLowerCase() === uname.toLowerCase()) || null;
+    }
+
+    function updateUserRecord(username, updater) {
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+      if (idx === -1) return null;
+      updater(users[idx]);
+      saveUsers(users);
+      return users[idx];
+    }
+
+    // Toast notification
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function showAuthAlert(msg, type = 'error') {
+      const box = document.getElementById('authAlert');
+      box.textContent = msg;
+      box.className = `alert show ${type}`;
+    }
+
+    function clearAuthAlert() {
+      const box = document.getElementById('authAlert');
+      box.className = 'alert';
+      box.textContent = '';
+    }
+
+    // Temporary Stark Recovery Code store
+    let pendingRecovery = { username: null, code: null };
+
+    // =========================================================
+    // NAVIGATION & AUTH UI HANDLERS
+    // =========================================================
+    function switchMainTab(tabName) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `tab-${tabName}`);
+      });
+      if (tabName === 'leaderboard') renderLeaderboard();
+      if (tabName === 'account') renderAccountProfile();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+    });
+
+    document.getElementById('headerAuthBtn').addEventListener('click', () => {
+      switchMainTab('account');
+    });
+
+    function switchAuthTab(mode) {
+      clearAuthAlert();
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('forgotForm').style.display = mode === 'forgot' ? 'block' : 'none';
+      document.querySelectorAll('.auth-tab-btn').forEach(b => {
+        if (b.dataset.auth === mode) b.classList.remove('btn-secondary');
+        else b.classList.add('btn-secondary');
+      });
+    }
+
+    document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchAuthTab(btn.dataset.auth));
+    });
+
+    // Sign Up validation & handler
+    document.getElementById('signupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      clearAuthAlert();
+      const username = document.getElementById('signupUsername').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const confirm = document.getElementById('signupConfirm').value;
+      const hero = document.getElementById('signupHero').value.trim();
+
+      if (!USERNAME_REGEX.test(username)) {
+        showAuthAlert('Username must be 2 to 20 characters and contain only letters and numbers (no spaces or symbols).');
+        return;
+      }
+      if (password.length < 4) {
+        showAuthAlert('Password must be at least 4 characters long.');
+        return;
+      }
+      if (password !== confirm) {
+        showAuthAlert('Passwords do not match.');
+        return;
+      }
+      if (hero.length < 2) {
+        showAuthAlert('Please enter your Favorite Marvel Hero (at least 2 characters) for password recovery.');
+        return;
+      }
+
+      const users = loadUsers();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showAuthAlert('That Agent username is already registered. Try signing in.');
+        return;
+      }
+
+      const newUser = {
+        username,
+        password,
+        securityHero: hero.toLowerCase(),
+        bestScore: 0,
+        rankPoints: 0,
+        botWins: 0,
+        pvpWins: 0,
+        medals: { gold: 0, silver: 0, bronze: 0 },
+        gamesPlayed: 0
+      };
+      users.push(newUser);
+      saveUsers(users);
+      setCurrentUsername(username);
+      e.target.reset();
+      showAuthAlert(`Welcome to S.H.I.E.L.D., Agent ${username}!`, 'success');
+      refreshHeaderAndProfile();
+      showToast(`Signed in as ${username}`);
+    });
+
+    // Login handler
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      clearAuthAlert();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!USERNAME_REGEX.test(username)) {
+        showAuthAlert('Username must be 2-20 letters and numbers.');
+        return;
+      }
+      if (password.length < 4) {
+        showAuthAlert('Password must be at least 4 characters.');
+        return;
+      }
+
+      const users = loadUsers();
+      const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (!user || user.password !== password) {
+        showAuthAlert('Invalid Agent username or password.');
+        return;
+      }
+
+      setCurrentUsername(user.username);
+      e.target.reset();
+      showAuthAlert(`Welcome back, Agent ${user.username}!`, 'success');
+      refreshHeaderAndProfile();
+      showToast(`Agent ${user.username} authenticated`);
+    });
+
+    // Forgot Password - Generate Stark Recovery Code
+    document.getElementById('sendRecoveryCodeBtn').addEventListener('click', () => {
+      clearAuthAlert();
+      const uname = document.getElementById('forgotUsername').value.trim();
+      if (!uname) {
+        showAuthAlert('Enter your username first to generate a Stark Recovery Code.');
+        return;
+      }
+      const users = loadUsers();
+      const user = users.find(u => u.username.toLowerCase() === uname.toLowerCase());
+      if (!user) {
+        showAuthAlert('No registered Agent found with that username.');
+        return;
+      }
+      const code = 'STARK-' + Math.floor(1000 + Math.random() * 9000);
+      pendingRecovery = { username: user.username.toLowerCase(), code };
+      showAuthAlert(`Stark Recovery Code for ${user.username}: ${code} — Paste this code into the recovery field below.`, 'info');
+    });
+
+    // Forgot Password submit
+    document.getElementById('forgotForm').addEventListener('submit', e => {
+      e.preventDefault();
+      clearAuthAlert();
+      const username = document.getElementById('forgotUsername').value.trim();
+      const answer = document.getElementById('forgotHero').value.trim();
+      const newPass = document.getElementById('forgotNewPass').value;
+
+      if (newPass.length < 4) {
+        showAuthAlert('New password must be at least 4 characters.');
+        return;
+      }
+
+      const users = loadUsers();
+      const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+      if (idx === -1) {
+        showAuthAlert('Agent username not found.');
+        return;
+      }
+
+      const user = users[idx];
+      const matchesHero = user.securityHero && answer.toLowerCase() === user.securityHero.toLowerCase();
+      const matchesCode = pendingRecovery.username === user.username.toLowerCase() && answer.toUpperCase() === pendingRecovery.code;
+
+      if (!matchesHero && !matchesCode) {
+        showAuthAlert('Security Hero answer or Recovery Code did not match.');
+        return;
+      }
+
+      users[idx].password = newPass;
+      saveUsers(users);
+      pendingRecovery = { username: null, code: null };
+      e.target.reset();
+      showAuthAlert(`Password reset successful for ${user.username}! You can now Sign In.`, 'success');
+      switchAuthTab('login');
+      document.getElementById('loginUsername').value = user.username;
+      showAuthAlert(`Password updated for ${user.username}. Sign in with your new password.`, 'success');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      setCurrentUsername(null);
+      refreshHeaderAndProfile();
+      showToast('Signed out. Playing as Guest Agent.');
+    });
+
+    function refreshHeaderAndProfile() {
+      const user = getCurrentUser();
+      const hName = document.getElementById('headerUsername');
+      const hRank = document.getElementById('headerRank');
+      const hBtn = document.getElementById('headerAuthBtn');
+      const sbAgent = document.getElementById('sbAgent');
+      const sbBest = document.getElementById('sbBest');
+      const p1Label = document.getElementById('p1Label');
+
+      if (user) {
+        hName.textContent = user.username;
+        hRank.textContent = getRankTitle(user.rankPoints);
+        hBtn.textContent = 'Profile';
+        sbAgent.textContent = user.username;
+        sbBest.textContent = user.bestScore.toLocaleString();
+        p1Label.textContent = `P1 // ${user.username}`;
+      } else {
+        hName.textContent = 'Guest Agent';
+        hRank.textContent = 'Recruit';
+        hBtn.textContent = 'Sign In';
+        sbAgent.textContent = 'Guest Agent';
+        sbBest.textContent = '0';
+        p1Label.textContent = 'P1 // Guest';
+      }
+      renderAccountProfile();
+    }
+
+    function renderAccountProfile() {
+      const user = getCurrentUser();
+      const box = document.getElementById('profileSummary');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (!user) {
+        logoutBtn.style.display = 'none';
+        box.innerHTML = `
+          <p style="color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+            You are currently playing as a <strong>Guest Agent</strong>. Create an account or sign in to save your high scores, earn <strong>Gold, Silver, and Bronze medals</strong>, and climb the global Marvel Rankings!
+          </p>
+          <div class="stat-list">
+            <div class="stat-row"><span>Username Policy</span><strong>2-20 Letters &amp; Numbers</strong></div>
+            <div class="stat-row"><span>Password Policy</span><strong>Minimum 4 Characters</strong></div>
+            <div class="stat-row"><span>Recovery</span><strong>Forgot Password Supported</strong></div>
+          </div>
+        `;
+        return;
+      }
+
+      logoutBtn.style.display = 'inline-block';
+      const rank = getRankTitle(user.rankPoints);
+      const totalMedals = user.medals.gold + user.medals.silver + user.medals.bronze;
+
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:1.25rem; font-weight:800; color:#fff;">${escapeHtml(user.username)}</div>
+            <div style="font-size:0.84rem; color:var(--neon-blue);">${rank}</div>
+          </div>
+          <span class="rank-badge">${totalMedals} Total Medals</span>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <span class="medal-pill medal-gold">&#129351; Gold: ${user.medals.gold}</span>
+          <span class="medal-pill medal-silver">&#129352; Silver: ${user.medals.silver}</span>
+          <span class="medal-pill medal-bronze">&#129353; Bronze: ${user.medals.bronze}</span>
+        </div>
+
+        <div class="stat-list">
+          <div class="stat-row"><span>High Score</span><strong>${user.bestScore.toLocaleString()}</strong></div>
+          <div class="stat-row"><span>Rank Points</span><strong>${user.rankPoints.toLocaleString()}</strong></div>
+          <div class="stat-row"><span>Games Played</span><strong>${user.gamesPlayed}</strong></div>
+          <div class="stat-row"><span>Bot Arena Wins</span><strong>${user.botWins}</strong></div>
+          <div class="stat-row"><span>PvP Arena Wins</span><strong>${user.pvpWins}</strong></div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    // =========================================================
+    // LEADERBOARD & RANKINGS RENDERING
+    // =========================================================
+    let currentLbSort = 'bestScore';
+
+    document.querySelectorAll('.lb-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLbSort = btn.dataset.sort;
+        document.querySelectorAll('.lb-filter').forEach(b => {
+          if (b === btn) b.classList.remove('btn-secondary');
+          else b.classList.add('btn-secondary');
+        });
+        renderLeaderboard();
+      });
+    });
+
+    function renderLeaderboard() {
+      const users = loadUsers().slice();
+      users.sort((a, b) => {
+        if (currentLbSort === 'medals') {
+          const ma = a.medals.gold * 100 + a.medals.silver * 10 + a.medals.bronze;
+          const mb = b.medals.gold * 100 + b.medals.silver * 10 + b.medals.bronze;
+          return mb - ma || b.bestScore - a.bestScore;
+        }
+        if (currentLbSort === 'rankPoints') {
+          return b.rankPoints - a.rankPoints || b.bestScore - a.bestScore;
+        }
+        return b.bestScore - a.bestScore || b.rankPoints - a.rankPoints;
+      });
+
+      const current = getCurrentUser();
+      document.getElementById('lbCountLabel').textContent = `${users.length} Registered Agents`;
+
+      // Top 3 Podium with Gold / Silver / Bronze standing medals
+      const podiumLabels = [
+        { cls: 'rank-1', icon: '&#129351;', label: '1st Place // Gold Champion' },
+        { cls: 'rank-2', icon: '&#129352;', label: '2nd Place // Silver Vanguard' },
+        { cls: 'rank-3', icon: '&#129353;', label: '3rd Place // Bronze Striker' }
+      ];
+      const podiumEl = document.getElementById('podiumGrid');
+      podiumEl.innerHTML = users.slice(0, 3).map((u, i) => `
+        <div class="podium-card ${podiumLabels[i].cls}">
+          <div class="podium-icon">${podiumLabels[i].icon}</div>
+          <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:4px;">${podiumLabels[i].label}</div>
+          <div style="font-size:1.15rem; font-weight:800; color:#fff;">${escapeHtml(u.username)}</div>
+          <div style="font-size:0.82rem; color:var(--neon-blue); margin:4px 0 8px;">${getRankTitle(u.rankPoints)}</div>
+          <div style="font-size:0.95rem; font-weight:700;">Best: ${u.bestScore.toLocaleString()} pts</div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">
+            &#129351; ${u.medals.gold} &bull; &#129352; ${u.medals.silver} &bull; &#129353; ${u.medals.bronze}
+          </div>
+        </div>
+      `).join('');
+
+      const tbody = document.getElementById('leaderboardBody');
+      tbody.innerHTML = users.map((u, idx) => {
+        const isMe = current && current.username.toLowerCase() === u.username.toLowerCase();
+        const rankIcon = idx === 0 ? '&#129351; #1' : idx === 1 ? '&#129352; #2' : idx === 2 ? '&#129353; #3' : `#${idx + 1}`;
+        return `
+          <tr class="${isMe ? 'current-user-row' : ''}">
+            <td><strong>${rankIcon}</strong></td>
+            <td>${escapeHtml(u.username)} ${isMe ? '<span class="rank-badge">YOU</span>' : ''}</td>
+            <td>${getRankTitle(u.rankPoints)}</td>
+            <td><strong>${u.bestScore.toLocaleString()}</strong></td>
+            <td>${u.rankPoints.toLocaleString()}</td>
+            <td>${u.botWins}</td>
+            <td>${u.pvpWins}</td>
+            <td>
+              <span class="medal-pill medal-gold">&#129351; ${u.medals.gold}</span>
+              <span class="medal-pill medal-silver">&#129352; ${u.medals.silver}</span>
+              <span class="medal-pill medal-bronze">&#129353; ${u.medals.bronze}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // MARVEL TETRIS ENGINE
+    // =========================================================
+    const COLS = 10;
+    const ROWS = 20;
+    const BLOCK_SIZE = 26;
+
+    const PIECES = {
+      I: {
+        hero: 'Iron Man',
+        color: '#00f0ff',
+        glow: '#00aaff',
+        matrix: [
+          [0, 0, 0, 0],
+          [1, 1, 1, 1],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0]
+        ]
+      },
+      O: {
+        hero: 'Captain Marvel',
+        color: '#ffd700',
+        glow: '#ffae00',
+        matrix: [
+          [1, 1],
+          [1, 1]
+        ]
+      },
+      T: {
+        hero: 'Thanos',
+        color: '#c04cfd',
+        glow: '#9d00ff',
+        matrix: [
+          [0, 1, 0],
+          [1, 1, 1],
+          [0, 0, 0]
+        ]
+      },
+      S: {
+        hero: 'Hulk',
+        color: '#2eff7b',
+        glow: '#00c853',
+        matrix: [
+          [0, 1, 1],
+          [1, 1, 0],
+          [0, 0, 0]
+        ]
+      },
+      Z: {
+        hero: 'Spider-Man',
+        color: '#ff3b5c',
+        glow: '#ff0033',
+        matrix: [
+          [1, 1, 0],
+          [0, 1, 1],
+          [0, 0, 0]
+        ]
+      },
+      J: {
+        hero: 'Captain America',
+        color: '#2f80ff',
+        glow: '#0055ff',
+        matrix: [
+          [1, 0, 0],
+          [1, 1, 1],
+          [0, 0, 0]
+        ]
+      },
+      L: {
+        hero: 'Doctor Strange',
+        color: '#ff9500',
+        glow: '#ff6200',
+        matrix: [
+          [0, 0, 1],
+          [1, 1, 1],
+          [0, 0, 0]
+        ]
+      },
+      GARBAGE: {
+        hero: 'Ultron Alloy',
+        color: '#4b6584',
+        glow: '#1e272e'
+      }
+    };
+
+    const PIECE_KEYS = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+
+    function cloneMatrix(m) {
+      return m.map(row => row.slice());
+    }
+
+    function rotateMatrixCW(matrix) {
+      const N = matrix.length;
+      const res = Array.from({ length: N }, () => Array(N).fill(0));
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          res[c][N - 1 - r] = matrix[r][c];
+        }
+      }
+      return res;
+    }
+
+    function createEmptyBoard() {
+      return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    }
+
+    class TetrisPlayer {
+      constructor(opts) {
+        this.id = opts.id;
+        this.isBot = !!opts.isBot;
+        this.canvas = document.getElementById(opts.canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.nextCtx = document.getElementById(opts.nextId).getContext('2d');
+        this.holdCtx = document.getElementById(opts.holdId).getContext('2d');
+        this.scoreEl = document.getElementById(opts.scoreId);
+        this.linesLvlEl = document.getElementById(opts.linesLvlId);
+        this.garbageBar = document.getElementById(opts.garbageBarId);
+        this.statusBadge = document.getElementById(opts.statusBadgeId);
+        this.overlay = document.getElementById(opts.overlayId);
+        this.overlayTitle = document.getElementById(opts.overlayTitleId);
+        this.overlayDesc = document.getElementById(opts.overlayDescId);
+        this.resetState();
+      }
+
+      resetState() {
+        this.board = createEmptyBoard();
+        this.bag = [];
+        this.score = 0;
+        this.lines = 0;
+        this.level = 1;
+        this.combo = 0;
+        this.alive = true;
+        this.active = null;
+        this.nextKey = this.drawFromBag();
+        this.holdKey = null;
+        this.canHold = true;
+        this.pendingGarbage = 0;
+        this.dropAccumulator = 0;
+        this.botThinkTimer = 0;
+        this.botPlan = null;
+        this.spawnNextPiece();
+        this.updateUI();
+        this.render();
+      }
+
+      drawFromBag() {
+        if (this.bag.length === 0) {
+          this.bag = PIECE_KEYS.slice();
+          for (let i = this.bag.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
+          }
+        }
+        return this.bag.pop();
+      }
+
+      spawnNextPiece() {
+        const key = this.nextKey || this.drawFromBag();
+        this.nextKey = this.drawFromBag();
+        const def = PIECES[key];
+        const matrix = cloneMatrix(def.matrix);
+        const x = Math.floor((COLS - matrix[0].length) / 2);
+        const y = key === 'I' ? -1 : 0;
+
+        this.active = { key, matrix, x, y };
+        this.canHold = true;
+        this.botPlan = null;
+
+        if (this.collides(this.active.matrix, this.active.x, this.active.y)) {
+          this.alive = false;
+        }
+        this.drawPreviews();
+      }
+
+      collides(matrix, offsetX, offsetY, board = this.board) {
+        for (let r = 0; r < matrix.length; r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            if (!matrix[r][c]) continue;
+            const nx = offsetX + c;
+            const ny = offsetY + r;
+            if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+            if (ny >= 0 && board[ny][nx]) return true;
+          }
+        }
+        return false;
+      }
+
+      move(dx) {
+        if (!this.alive || !this.active) return false;
+        if (!this.collides(this.active.matrix, this.active.x + dx, this.active.y)) {
+          this.active.x += dx;
+          return true;
+        }
+        return false;
+      }
+
+      rotate() {
+        if (!this.alive || !this.active) return false;
+        const rotated = rotateMatrixCW(this.active.matrix);
+        const kicks = [0, -1, 1, -2, 2];
+        for (const k of kicks) {
+          if (!this.collides(rotated, this.active.x + k, this.active.y)) {
+            this.active.matrix = rotated;
+            this.active.x += k;
+            return true;
+          }
+        }
+        return false;
+      }
+
+      softDrop() {
+        if (!this.alive || !this.active) return false;
+        if (!this.collides(this.active.matrix, this.active.x, this.active.y + 1)) {
+          this.active.y++;
+          this.score += 1;
+          this.updateUI();
+          return true;
+        } else {
+          this.lockPiece();
+          return false;
+        }
+      }
+
+      hardDrop() {
+        if (!this.alive || !this.active) return;
+        let dropped = 0;
+        while (!this.collides(this.active.matrix, this.active.x, this.active.y + 1)) {
+          this.active.y++;
+          dropped++;
+        }
+        this.score += dropped * 2;
+        this.lockPiece();
+      }
+
+      holdPiece() {
+        if (!this.alive || !this.active || !this.canHold) return;
+        const currentKey = this.active.key;
+        if (this.holdKey) {
+          const swapKey = this.holdKey;
+          this.holdKey = currentKey;
+          const matrix = cloneMatrix(PIECES[swapKey].matrix);
+          const x = Math.floor((COLS - matrix[0].length) / 2);
+          const y = swapKey === 'I' ? -1 : 0;
+          this.active = { key: swapKey, matrix, x, y };
+          if (this.collides(this.active.matrix, this.active.x, this.active.y)) {
+            this.alive = false;
+            handlePlayerTopOut(this);
+          }
+        } else {
+          this.holdKey = currentKey;
+          this.spawnNextPiece();
+        }
+        this.canHold = false;
+        this.drawPreviews();
+      }
+
+      lockPiece() {
+        const { matrix, x, y, key } = this.active;
+        let toppedOut = false;
+        for (let r = 0; r < matrix.length; r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            if (!matrix[r][c]) continue;
+            const ny = y + r;
+            const nx = x + c;
+            if (ny < 0) {
+              toppedOut = true;
+            } else {
+              this.board[ny][nx] = key;
+            }
+          }
+        }
+        if (toppedOut) {
+          this.alive = false;
+          handlePlayerTopOut(this);
+          return;
+        }
+
+        // Check cleared lines
+        let cleared = 0;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (this.board[r].every(cell => cell !== null)) {
+            this.board.splice(r, 1);
+            this.board.unshift(Array(COLS).fill(null));
+            cleared++;
+            r++;
+          }
+        }
+
+        if (cleared > 0) {
+          this.combo++;
+          const basePoints = [0, 100, 300, 500, 800][cleared] || 800;
+          const gained = basePoints * this.level + (this.combo > 1 ? (this.combo - 1) * 50 * this.level : 0);
+          this.score += gained;
+          this.lines += cleared;
+          this.level = Math.floor(this.lines / 10) + 1;
+
+          const heroName = PIECES[key].hero;
+          if (cleared === 4) {
+            addCombatLog(`${this.id.toUpperCase()} unleashed ${heroName} AVENGERS TETRIS! (+${gained} pts)`);
+          } else {
+            addCombatLog(`${this.id.toUpperCase()} cleared ${cleared} line(s) with ${heroName}! (+${gained} pts)`);
+          }
+
+          // Attack logic in Bot or PvP mode
+          if (gameState.mode !== 'solo') {
+            let attack = [0, 0, 1, 2, 4][cleared] || 4;
+            if (this.pendingGarbage > 0) {
+              const countered = Math.min(this.pendingGarbage, attack);
+              this.pendingGarbage -= countered;
+              attack -= countered;
+            }
+            if (attack > 0) {
+              sendGarbageToOpponent(this, attack);
+            }
+          }
+        } else {
+          this.combo = 0;
+          // Apply incoming garbage if any
+          if (this.pendingGarbage > 0) {
+            this.applyGarbageLines(this.pendingGarbage);
+            this.pendingGarbage = 0;
+          }
+        }
+
+        this.spawnNextPiece();
+        if (!this.alive) {
+          handlePlayerTopOut(this);
+        }
+        this.updateUI();
+      }
+
+      applyGarbageLines(count) {
+        const hole = Math.floor(Math.random() * COLS);
+        for (let i = 0; i < count; i++) {
+          this.board.shift();
+          const row = Array(COLS).fill('GARBAGE');
+          row[hole] = null;
+          this.board.push(row);
+        }
+        addCombatLog(`${this.id.toUpperCase()} absorbed ${count} garbage line(s)!`);
+      }
+
+      getDropIntervalMs() {
+        return Math.max(95, 760 - (this.level - 1) * 65);
+      }
+
+      getGhostY() {
+        if (!this.active) return 0;
+        let gy = this.active.y;
+        while (!this.collides(this.active.matrix, this.active.x, gy + 1)) {
+          gy++;
+        }
+        return gy;
+      }
+
+      // Ultron AI heuristic planner
+      computeBotPlan(difficulty) {
+        if (!this.active) return null;
+        let bestScore = -Infinity;
+        let bestMove = { rot: 0, x: this.active.x };
+
+        let testMatrix = cloneMatrix(this.active.matrix);
+        for (let rot = 0; rot < 4; rot++) {
+          for (let tx = -2; tx < COLS + 1; tx++) {
+            if (this.collides(testMatrix, tx, 0)) continue;
+            let ty = 0;
+            while (!this.collides(testMatrix, tx, ty + 1)) ty++;
+
+            const sim = this.board.map(r => r.slice());
+            let valid = true;
+            for (let r = 0; r < testMatrix.length; r++) {
+              for (let c = 0; c < testMatrix[r].length; c++) {
+                if (!testMatrix[r][c]) continue;
+                const ny = ty + r;
+                const nx = tx + c;
+                if (ny < 0 || ny >= ROWS || nx < 0 || nx >= COLS) {
+                  valid = false;
+                } else {
+                  sim[ny][nx] = this.active.key;
+                }
+              }
+            }
+            if (!valid) continue;
+
+            const evalScore = evaluateBoardHeuristic(sim, difficulty);
+            if (evalScore > bestScore) {
+              bestScore = evalScore;
+              bestMove = { rot, x: tx };
+            }
+          }
+          testMatrix = rotateMatrixCW(testMatrix);
+        }
+        return bestMove;
+      }
+
+      stepBot(dt, difficulty) {
+        if (!this.alive || !this.active) return;
+        const speedMap = { easy: 260, medium: 120, hard: 55 };
+        this.botThinkTimer += dt;
+        const interval = speedMap[difficulty] || 120;
+        if (this.botThinkTimer < interval) return;
+        this.botThinkTimer = 0;
+
+        if (!this.botPlan) {
+          this.botPlan = this.computeBotPlan(difficulty);
+        }
+        if (!this.botPlan) {
+          this.softDrop();
+          return;
+        }
+
+        if (this.botPlan.rot > 0) {
+          this.rotate();
+          this.botPlan.rot--;
+          return;
+        }
+        if (this.active.x < this.botPlan.x) {
+          this.move(1);
+          return;
+        }
+        if (this.active.x > this.botPlan.x) {
+          this.move(-1);
+          return;
+        }
+        // Aligned: hard drop on medium/hard, fast soft drop on easy
+        if (difficulty === 'easy') {
+          this.softDrop();
+        } else {
+          this.hardDrop();
+        }
+      }
+
+      updateUI() {
+        this.scoreEl.textContent = this.score.toLocaleString();
+        this.linesLvlEl.textContent = `${this.lines} / ${this.level}`;
+        const pct = Math.min(100, this.pendingGarbage * 12.5);
+        this.garbageBar.style.width = `${pct}%`;
+
+        if (this.id === 'p1') {
+          document.getElementById('sbScore').textContent = this.score.toLocaleString();
+          document.getElementById('sbLines').textContent = this.lines;
+          document.getElementById('sbLevel').textContent = this.level;
+          document.getElementById('sbCombo').textContent = `${this.combo}x`;
+
+          const medalEl = document.getElementById('sbMedal');
+          if (this.score >= 7500) {
+            medalEl.textContent = '🥇 Gold Tier';
+            medalEl.className = 'medal-pill medal-gold';
+          } else if (this.score >= 3500) {
+            medalEl.textContent = '🥈 Silver Tier';
+            medalEl.className = 'medal-pill medal-silver';
+          } else if (this.score >= 1000) {
+            medalEl.textContent = '🥉 Bronze Tier';
+            medalEl.className = 'medal-pill medal-bronze';
+          } else {
+            medalEl.textContent = 'Unranked';
+            medalEl.className = 'medal-pill';
+          }
+        }
+      }
+
+      drawCell(ctx, x, y, key, size = BLOCK_SIZE, alpha = 1) {
+        const def = PIECES[key] || PIECES.GARBAGE;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = def.color;
+        ctx.shadowColor = def.glow;
+        ctx.shadowBlur = alpha < 1 ? 0 : 10;
+        const px = x * size + 1;
+        const py = y * size + 1;
+        const s = size - 2;
+        ctx.fillRect(px, py, s, s);
+
+        // Inner Stark neon bevel
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 1, py + 1, s - 2, s - 2);
+        ctx.restore();
+      }
+
+      drawPreviews() {
+        const renderMini = (ctx, key) => {
+          ctx.clearRect(0, 0, 84, 84);
+          if (!key) return;
+          const m = PIECES[key].matrix;
+          const size = 18;
+          const w = m[0].length * size;
+          const h = m.length * size;
+          const ox = Math.floor((84 - w) / 2);
+          const oy = Math.floor((84 - h) / 2);
+          for (let r = 0; r < m.length; r++) {
+            for (let c = 0; c < m[r].length; c++) {
+              if (!m[r][c]) continue;
+              ctx.save();
+              ctx.fillStyle = PIECES[key].color;
+              ctx.shadowColor = PIECES[key].glow;
+              ctx.shadowBlur = 8;
+              ctx.fillRect(ox + c * size + 1, oy + r * size + 1, size - 2, size - 2);
+              ctx.restore();
+            }
+          }
+        };
+        renderMini(this.nextCtx, this.nextKey);
+        renderMini(this.holdCtx, this.holdKey);
+      }
+
+      render() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Subtle neon grid lines
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
+        ctx.lineWidth = 1;
+        for (let c = 1; c < COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(c * BLOCK_SIZE, 0);
+          ctx.lineTo(c * BLOCK_SIZE, ROWS * BLOCK_SIZE);
+          ctx.stroke();
+        }
+        for (let r = 1; r < ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * BLOCK_SIZE);
+          ctx.lineTo(COLS * BLOCK_SIZE, r * BLOCK_SIZE);
+          ctx.stroke();
+        }
+
+        // Locked board blocks
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (this.board[r][c]) {
+              this.drawCell(ctx, c, r, this.board[r][c]);
+            }
+          }
+        }
+
+        // Ghost & Active Piece
+        if (this.active && this.alive) {
+          const gy = this.getGhostY();
+          const { matrix, x, y, key } = this.active;
+          for (let r = 0; r < matrix.length; r++) {
+            for (let c = 0; c < matrix[r].length; c++) {
+              if (!matrix[r][c]) continue;
+              if (gy + r >= 0) this.drawCell(ctx, x + c, gy + r, key, BLOCK_SIZE, 0.22);
+            }
+          }
+          for (let r = 0; r < matrix.length; r++) {
+            for (let c = 0; c < matrix[r].length; c++) {
+              if (!matrix[r][c]) continue;
+              if (y + r >= 0) this.drawCell(ctx, x + c, y + r, key, BLOCK_SIZE, 1);
+            }
+          }
+        }
+      }
+    }
+
+    function evaluateBoardHeuristic(board, difficulty) {
+      let aggregateHeight = 0;
+      let completeLines = 0;
+      let holes = 0;
+      let bumpiness = 0;
+      const heights = Array(COLS).fill(0);
+
+      for (let c = 0; c < COLS; c++) {
+        let foundTop = false;
+        for (let r = 0; r < ROWS; r++) {
+          if (board[r][c]) {
+            if (!foundTop) {
+              heights[c] = ROWS - r;
+              aggregateHeight += heights[c];
+              foundTop = true;
+            }
+          } else if (foundTop) {
+            holes++;
+          }
+        }
+      }
+
+      for (let r = 0; r < ROWS; r++) {
+        if (board[r].every(cell => cell !== null)) completeLines++;
+      }
+
+      for (let c = 0; c < COLS - 1; c++) {
+        bumpiness += Math.abs(heights[c] - heights[c + 1]);
+      }
+
+      let noise = 0;
+      if (difficulty === 'easy') noise = (Math.random() - 0.5) * 6;
+      else if (difficulty === 'medium') noise = (Math.random() - 0.5) * 1.2;
+
+      return (-0.51 * aggregateHeight) + (0.76 * completeLines) - (0.36 * holes) - (0.18 * bumpiness) + noise;
+    }
+
+    // =========================================================
+    // GAME CONTROLLER & LOOP
+    // =========================================================
+    const player1 = new TetrisPlayer({
+      id: 'p1',
+      isBot: false,
+      canvasId: 'canvasP1',
+      nextId: 'nextP1',
+      holdId: 'holdP1',
+      scoreId: 'p1Score',
+      linesLvlId: 'p1LinesLvl',
+      garbageBarId: 'p1GarbageBar',
+      statusBadgeId: 'p1StatusBadge',
+      overlayId: 'overlayP1',
+      overlayTitleId: 'overlayP1Title',
+      overlayDescId: 'overlayP1Desc'
+    });
+
+    const player2 = new TetrisPlayer({
+      id: 'p2',
+      isBot: true,
+      canvasId: 'canvasP2',
+      nextId: 'nextP2',
+      holdId: 'holdP2',
+      scoreId: 'p2Score',
+      linesLvlId: 'p2LinesLvl',
+      garbageBarId: 'p2GarbageBar',
+      statusBadgeId: 'p2StatusBadge',
+      overlayId: 'overlayP2',
+      overlayTitleId: 'overlayP2Title',
+      overlayDescId: 'overlayP2Desc'
+    });
+
+    const gameState = {
+      mode: 'solo', // 'solo' | 'bot' | 'pvp'
+      running: false,
+      paused: false,
+      rafId: null,
+      lastTime: 0
+    };
+
+    function addCombatLog(text) {
+      const log = document.getElementById('combatLog');
+      const div = document.createElement('div');
+      div.textContent = '• ' + text;
+      log.prepend(div);
+      while (log.children.length > 25) {
+        log.removeChild(log.lastChild);
+      }
+    }
+
+    function sendGarbageToOpponent(sender, lines) {
+      const target = sender === player1 ? player2 : player1;
+      if (!target.alive || gameState.mode === 'solo') return;
+      target.pendingGarbage = Math.min(8, target.pendingGarbage + lines);
+      target.updateUI();
+      addCombatLog(`${sender.id.toUpperCase()} sent ${lines} hazard line(s) to ${target.id.toUpperCase()}!`);
+    }
+
+    function setMode(mode) {
+      if (gameState.running) stopMatchLoop();
+      gameState.mode = mode;
+      gameState.running = false;
+      gameState.paused = false;
+
+      document.querySelectorAll('.mode-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.mode === mode);
+      });
+
+      const stageP2 = document.getElementById('stageP2');
+      const botDiffWrap = document.getElementById('botDiffWrap');
+      const p2Label = document.getElementById('p2Label');
+      const arenaGrid = document.getElementById('arenaGrid');
+      const soloLeftPanel = document.getElementById('soloLeftPanel');
+      const modeTag = document.getElementById('scoreboardModeTag');
+      const quickControls = document.getElementById('quickControlsBox');
+
+      if (mode === 'solo') {
+        stageP2.style.display = 'none';
+        botDiffWrap.style.display = 'none';
+        arenaGrid.classList.remove('dual-mode');
+        soloLeftPanel.style.display = 'block';
+        modeTag.textContent = 'SOLO';
+        quickControls.innerHTML = `
+          <div><span class="key-badge">&larr;/&rarr;</span> or <span class="key-badge">A/D</span> Move</div>
+          <div><span class="key-badge">&uarr;</span> or <span class="key-badge">W</span> Rotate</div>
+          <div><span class="key-badge">&darr;</span> or <span class="key-badge">S</span> Soft Drop</div>
+          <div><span class="key-badge">Space</span> Hard Drop &bull; <span class="key-badge">C</span> Hold</div>
+        `;
+      } else if (mode === 'bot') {
+        stageP2.style.display = 'flex';
+        stageP2.className = 'player-stage bot-stage';
+        botDiffWrap.style.display = 'inline-block';
+        p2Label.textContent = 'ULTRON AI';
+        p2Label.style.color = '#ff6b81';
+        player2.isBot = true;
+        arenaGrid.classList.add('dual-mode');
+        soloLeftPanel.style.display = 'none';
+        modeTag.textContent = 'VS BOT';
+        quickControls.innerHTML = `
+          <div><strong>Player 1:</strong> <span class="key-badge">&larr;&uarr;&darr;&rarr;</span> or <span class="key-badge">WASD</span></div>
+          <div><span class="key-badge">Space</span> Hard Drop &bull; <span class="key-badge">C</span> Hold</div>
+          <div style="margin-top:4px;color:#ff8fa3;"><strong>Ultron AI:</strong> Auto-targets lines &amp; attacks!</div>
+        `;
+      } else {
+        stageP2.style.display = 'flex';
+        stageP2.className = 'player-stage p2-stage';
+        botDiffWrap.style.display = 'none';
+        p2Label.textContent = 'P2 // Challenger';
+        p2Label.style.color = '#c084fc';
+        player2.isBot = false;
+        arenaGrid.classList.add('dual-mode');
+        soloLeftPanel.style.display = 'none';
+        modeTag.textContent = '1P VS 2P';
+        quickControls.innerHTML = `
+          <div><strong>P1:</strong> <span class="key-badge">A/D</span> Move, <span class="key-badge">W</span> Rot, <span class="key-badge">S</span> Drop, <span class="key-badge">Space</span> Hard, <span class="key-badge">Q</span> Hold</div>
+          <div style="margin-top:4px;"><strong>P2:</strong> <span class="key-badge">&larr;/&rarr;</span> Move, <span class="key-badge">&uarr;</span> Rot, <span class="key-badge">&darr;</span> Drop, <span class="key-badge">Enter</span> Hard, <span class="key-badge">Shift</span> Hold</div>
+        `;
+      }
+
+      resetMatch();
+    }
+
+    document.querySelectorAll('.mode-pill').forEach(p => {
+      p.addEventListener('click', () => setMode(p.dataset.mode));
+    });
+
+    function startMatch() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      stopMatchLoop();
+      player1.resetState();
+      if (gameState.mode !== 'solo') player2.resetState();
+
+      gameState.running = true;
+      gameState.paused = false;
+      gameState.lastTime = performance.now();
+
+      player1.overlay.classList.remove('visible');
+      player2.overlay.classList.remove('visible');
+      player1.statusBadge.textContent = 'ACTIVE';
+      player2.statusBadge.textContent = gameState.mode === 'bot' ? 'AI ONLINE' : 'ACTIVE';
+
+      document.getElementById('pauseGameBtn').disabled = false;
+      document.getElementById('pauseGameBtn').textContent = 'Pause';
+      addCombatLog(`Mission started in ${gameState.mode.toUpperCase()} mode!`);
+
+      gameState.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    function stopMatchLoop() {
+      if (gameState.rafId) {
+        cancelAnimationFrame(gameState.rafId);
+        gameState.rafId = null;
+      }
+    }
+
+    function resetMatch() {
+      stopMatchLoop();
+      gameState.running = false;
+      gameState.paused = false;
+      player1.resetState();
+      player2.resetState();
+
+      player1.statusBadge.textContent = 'READY';
+      player2.statusBadge.textContent = 'STANDBY';
+      player1.overlayTitle.textContent = 'Stark Grid Ready';
+      player1.overlayDesc.textContent = 'Press Start Mission to deploy Marvel Tetrominoes.';
+      player1.overlay.classList.add('visible');
+
+      player2.overlayTitle.textContent = gameState.mode === 'bot' ? 'Ultron AI Ready' : 'Player 2 Ready';
+      player2.overlayDesc.textContent = 'Clear 2+ lines to send hazard attacks!';
+      player2.overlay.classList.add('visible');
+
+      document.getElementById('pauseGameBtn').disabled = true;
+      document.getElementById('pauseGameBtn').textContent = 'Pause';
+    }
+
+    function togglePause() {
+      if (!gameState.running) return;
+      gameState.paused = !gameState.paused;
+      const btn = document.getElementById('pauseGameBtn');
+      if (gameState.paused) {
+        btn.textContent = 'Resume';
+        player1.overlayTitle.textContent = 'Mission Paused';
+        player1.overlayDesc.textContent = 'Press P or Resume to continue.';
+        player1.overlay.classList.add('visible');
+        if (gameState.mode !== 'solo') {
+          player2.overlayTitle.textContent = 'Paused';
+          player2.overlayDesc.textContent = 'Awaiting resume...';
+          player2.overlay.classList.add('visible');
+        }
+      } else {
+        btn.textContent = 'Pause';
+        player1.overlay.classList.remove('visible');
+        player2.overlay.classList.remove('visible');
+        gameState.lastTime = performance.now();
+      }
+    }
+
+    document.getElementById('startGameBtn').addEventListener('click', startMatch);
+    document.getElementById('pauseGameBtn').addEventListener('click', togglePause);
+    document.getElementById('resetGameBtn').addEventListener('click', resetMatch);
+
+    function handlePlayerTopOut(loser) {
+      if (!gameState.running) return;
+      gameState.running = false;
+      stopMatchLoop();
+      document.getElementById('pauseGameBtn').disabled = true;
+
+      let p1Won = false;
+      if (gameState.mode === 'solo') {
+        player1.statusBadge.textContent = 'GAME OVER';
+        player1.overlayTitle.textContent = 'Grid Overloaded!';
+        player1.overlayDesc.textContent = `Final Score: ${player1.score.toLocaleString()} | Lines: ${player1.lines}`;
+        player1.overlay.classList.add('visible');
+      } else {
+        p1Won = loser === player2;
+        if (p1Won) {
+          player1.statusBadge.textContent = 'VICTORY';
+          player2.statusBadge.textContent = 'DEFEATED';
+          player1.overlayTitle.textContent = 'Avengers Victory!';
+          player1.overlayDesc.textContent = `Score: ${player1.score.toLocaleString()} — Opponent topped out!`;
+          player2.overlayTitle.textContent = 'System Critical';
+          player2.overlayDesc.textContent = `Final Score: ${player2.score.toLocaleString()}`;
+        } else {
+          player1.statusBadge.textContent = 'DEFEATED';
+          player2.statusBadge.textContent = 'VICTORY';
+          player1.overlayTitle.textContent = 'Mission Failed';
+          player1.overlayDesc.textContent = `Final Score: ${player1.score.toLocaleString()}`;
+          player2.overlayTitle.textContent = gameState.mode === 'bot' ? 'Ultron Prevails!' : 'Player 2 Wins!';
+          player2.overlayDesc.textContent = `Score: ${player2.score.toLocaleString()}`;
+        }
+        player1.overlay.classList.add('visible');
+        player2.overlay.classList.add('visible');
+      }
+
+      recordMatchResult(player1.score, p1Won);
+    }
+
+    function recordMatchResult(score, p1Won) {
+      const user = getCurrentUser();
+      if (!user) {
+        addCombatLog(`Match ended (Score: ${score.toLocaleString()}). Sign in to save scores & medals!`);
+        return;
+      }
+
+      const botDiff = document.getElementById('botDifficulty').value;
+      let earnedMedal = null;
+
+      if (score >= 7500 || (gameState.mode === 'bot' && p1Won && botDiff === 'hard')) {
+        earnedMedal = 'gold';
+      } else if (score >= 3500 || (gameState.mode === 'bot' && p1Won)) {
+        earnedMedal = 'silver';
+      } else if (score >= 1000 || (gameState.mode === 'pvp' && p1Won)) {
+        earnedMedal = 'bronze';
+      }
+
+      const rankGain = Math.floor(score / 2) + (p1Won ? 600 : 100);
+
+      updateUserRecord(user.username, u => {
+        u.gamesPlayed += 1;
+        u.rankPoints += rankGain;
+        if (score > u.bestScore) u.bestScore = score;
+        if (gameState.mode === 'bot' && p1Won) u.botWins += 1;
+        if (gameState.mode === 'pvp' && p1Won) u.pvpWins += 1;
+        if (earnedMedal) u.medals[earnedMedal] += 1;
+      });
+
+      refreshHeaderAndProfile();
+
+      if (earnedMedal) {
+        const medalNames = { gold: '🥇 Gold Medal', silver: '🥈 Silver Medal', bronze: '🥉 Bronze Medal' };
+        showToast(`Earned ${medalNames[earnedMedal]}! (+${rankGain} Rank Pts)`);
+        addCombatLog(`Agent ${user.username} earned a ${medalNames[earnedMedal]} and +${rankGain} Rank Pts!`);
+      } else {
+        showToast(`Score saved: ${score.toLocaleString()} (+${rankGain} Rank Pts)`);
+        addCombatLog(`Agent ${user.username} scored ${score.toLocaleString()} (+${rankGain} Rank Pts).`);
+      }
+    }
+
+    function gameLoop(now) {
+      if (!gameState.running) return;
+      const dt = now - gameState.lastTime;
+      gameState.lastTime = now;
+
+      if (!gameState.paused) {
+        // Player 1 gravity
+        player1.dropAccumulator += dt;
+        if (player1.dropAccumulator >= player1.getDropIntervalMs()) {
+          player1.dropAccumulator = 0;
+          player1.softDrop();
+        }
+        player1.render();
+
+        // Player 2 or Ultron AI
+        if (gameState.mode !== 'solo' && gameState.running) {
+          player2.dropAccumulator += dt;
+          if (player2.dropAccumulator >= player2.getDropIntervalMs()) {
+            player2.dropAccumulator = 0;
+            player2.softDrop();
+          }
+          if (gameState.mode === 'bot') {
+            const diff = document.getElementById('botDifficulty').value;
+            player2.stepBot(dt, diff);
+          }
+          player2.render();
+        }
+      }
+
+      if (gameState.running) {
+        gameState.rafId = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    // =========================================================
+    // KEYBOARD CONTROLS (SOLO, BOT & 1P vs 2P)
+    // =========================================================
+    document.addEventListener('keydown', e => {
+      // Do not intercept typing in inputs
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === 'p' || e.key === 'P') {
+        if (gameState.running) {
+          e.preventDefault();
+          togglePause();
+        }
+        return;
+      }
+
+      if (!gameState.running || gameState.paused) return;
+
+      const mode = gameState.mode;
+      const key = e.key;
+
+      // Prevent page scroll or accidental button clicks on arrows / space / enter during active play
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'Enter'].includes(key)) {
+        e.preventDefault();
+      }
+
+      if (mode === 'solo' || mode === 'bot') {
+        // Player 1 accepts both Arrow keys and WASD
+        if (key === 'ArrowLeft' || key === 'a' || key === 'A') player1.move(-1);
+        else if (key === 'ArrowRight' || key === 'd' || key === 'D') player1.move(1);
+        else if (key === 'ArrowUp' || key === 'w' || key === 'W') player1.rotate();
+        else if (key === 'ArrowDown' || key === 's' || key === 'S') player1.softDrop();
+        else if (key === ' ') player1.hardDrop();
+        else if (key === 'c' || key === 'C' || key === 'Shift') player1.holdPiece();
+      } else if (mode === 'pvp') {
+        // Player 1: WASD + Space + Q/E
+        if (key === 'a' || key === 'A') player1.move(-1);
+        else if (key === 'd' || key === 'D') player1.move(1);
+        else if (key === 'w' || key === 'W') player1.rotate();
+        else if (key === 's' || key === 'S') player1.softDrop();
+        else if (key === ' ') player1.hardDrop();
+        else if (key === 'q' || key === 'Q' || key === 'e' || key === 'E') player1.holdPiece();
+
+        // Player 2: Arrows + Enter + Shift
+        else if (key === 'ArrowLeft') player2.move(-1);
+        else if (key === 'ArrowRight') player2.move(1);
+        else if (key === 'ArrowUp') player2.rotate();
+        else if (key === 'ArrowDown') player2.softDrop();
+        else if (key === 'Enter' || key === '/') player2.hardDrop();
+        else if (key === 'Shift') player2.holdPiece();
+      }
+
+      player1.render();
+      if (mode !== 'solo') player2.render();
+    });
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    loadUsers();
+    refreshHeaderAndProfile();
+    setMode('solo');
+    renderLeaderboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Strike Arena</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script>
+  <style>
+    :root {
+      --bg-1: #070b19;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --p1: #f43f5e;
+      --p2: #22c55e;
+      --gold: #facc15;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, #070b19 68%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .hidden-panel { display: none !important; }
+
+    /* ================= STARTING AUTH SCREEN ================= */
+    .auth-container {
+      width: 100%;
+      max-width: 450px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-header { text-align: center; display: flex; flex-direction: column; gap: 6px; }
+
+    .auth-title {
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, var(--accent), var(--purple), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-sub { font-size: 0.88rem; color: var(--muted); }
+
+    .quick-resume-box {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quick-resume-text { font-size: 0.86rem; font-weight: 700; color: #86efac; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(7, 11, 25, 0.75);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .choice-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .choice-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .choice-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .auth-form { display: flex; flex-direction: column; gap: 12px; }
+    .auth-field { display: flex; flex-direction: column; gap: 6px; }
+    .auth-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+
+    .auth-input {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 25, 0.9);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .auth-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); }
+
+    .auth-submit-btn {
+      height: 48px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .auth-submit-btn.signup {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+    }
+
+    .auth-submit-btn:hover { transform: translateY(-2px); }
+
+    .auth-message {
+      min-height: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--p1);
+    }
+
+    .auth-message.ok { color: var(--p2); }
+
+    .saved-accounts-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .saved-accounts-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .saved-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 25, 0.8);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-chip:hover { border-color: var(--accent); }
+
+    /* ================= MAIN GAME CONTAINER ================= */
+    .game-container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .account-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: rgba(7, 11, 25, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .account-user-info { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.86rem; font-weight: 700; }
+
+    .account-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+    }
+
+    .account-stats { color: var(--muted); font-size: 0.82rem; }
+    .account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .bar-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .bar-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .bar-btn.manual { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .bar-btn.badges { border-color: rgba(250, 204, 21, 0.45); background: rgba(250, 204, 21, 0.12); color: var(--gold); }
+
+    .badge-toast {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(56, 189, 248, 0.16));
+      border: 1px solid rgba(250, 204, 21, 0.65);
+      color: var(--gold);
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* ================= MANUAL & BADGES DRAWERS ================= */
+    .drawer-panel {
+      background: rgba(7, 11, 25, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .drawer-panel.gold { border-color: rgba(250, 204, 21, 0.35); }
+
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .drawer-title { font-size: 0.96rem; font-weight: 800; color: var(--accent); }
+    .drawer-panel.gold .drawer-title { color: var(--gold); }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .manual-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .manual-card h3 { font-size: 0.88rem; font-weight: 800; color: var(--accent); }
+    .manual-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 0.79rem; color: var(--muted); line-height: 1.4; }
+    .manual-card strong { color: var(--text); }
+
+    .badges-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+
+    .badge-card {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .badge-card.locked { opacity: 0.48; filter: grayscale(0.75); }
+    .badge-card.unlocked { border-color: rgba(250, 204, 21, 0.55); background: rgba(250, 204, 21, 0.08); }
+    .badge-icon { font-size: 1.45rem; line-height: 1.1; flex-shrink: 0; }
+    .badge-name { font-size: 0.84rem; font-weight: 800; color: var(--text); }
+    .badge-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+
+    /* ================= HUD & MODE BAR ================= */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      background: rgba(7, 11, 25, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .hud-item { display: flex; flex-direction: column; gap: 3px; }
+    .hud-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .hud-value { font-size: 1.3rem; font-weight: 900; color: var(--text); }
+    .hud-value.gold { color: var(--gold); }
+    .hud-value.rose { color: var(--p1); }
+    .hud-value.green { color: var(--p2); }
+    .hud-value.blue { color: var(--accent); }
+
+    .top-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .choice-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(7, 11, 25, 0.65);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    /* ================= ONLINE LOBBY ================= */
+    .online-lobby-card {
+      background: rgba(7, 11, 25, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .lobby-box { background: rgba(30, 41, 59, 0.55); border: 1px solid var(--border); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .lobby-row { display: flex; gap: 8px; align-items: center; }
+
+    .room-code-box {
+      flex: 1;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(7, 11, 25, 0.95);
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+    }
+
+    .code-input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(7, 11, 25, 0.95);
+      color: var(--text);
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+    }
+
+    .mp-btn {
+      height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mp-btn.join { background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; }
+    .mp-btn.secondary { background: rgba(148, 163, 184, 0.16); color: var(--text); border: 1px solid var(--border); }
+    .mp-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .lobby-status { font-size: 0.85rem; font-weight: 700; color: var(--accent); text-align: center; }
+    .lobby-status.error { color: var(--p1); }
+    .lobby-status.ok { color: var(--p2); }
+
+    .online-room-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(7, 11, 25, 0.72);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* ================= ARENA CANVAS & OVERLAY ================= */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #040712;
+      box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.08);
+    }
+
+    #arenaCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      cursor: crosshair;
+    }
+
+    .arena-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 25, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+    }
+
+    .overlay-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-sub { max-width: 520px; font-size: 0.94rem; color: var(--muted); line-height: 1.45; }
+
+    .play-btn {
+      height: 48px;
+      padding: 0 26px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      font-size: 1.02rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.32);
+      transition: transform 0.15s ease;
+    }
+
+    .play-btn:hover { transform: translateY(-2px); }
+
+    .footer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .hud-bar { grid-template-columns: repeat(3, 1fr); }
+      .lobby-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STARTING LOGIN / SIGN UP SCREEN -->
+  <section class="auth-container" id="authScreen" aria-label="Account Login or Sign Up">
+    <div class="auth-header">
+      <div class="auth-title">CYBER STRIKE ARENA</div>
+      <div class="auth-sub">Neon Space Survival • Sign in or create an account to save scores &amp; badges</div>
+    </div>
+
+    <div class="quick-resume-box hidden-panel" id="quickResumeBox">
+      <span class="quick-resume-text" id="quickResumeText">Welcome back!</span>
+      <button class="mp-btn join" id="quickResumeBtn" type="button" style="height:34px;font-size:0.82rem;">Continue</button>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button class="choice-btn active" id="tabLoginBtn" type="button">Login</button>
+      <button class="choice-btn" id="tabSignupBtn" type="button">Sign Up</button>
+    </div>
+
+    <form class="auth-form" id="loginForm">
+      <div class="auth-field">
+        <label class="auth-label" for="loginUsername">Username</label>
+        <input class="auth-input" id="loginUsername" type="text" maxlength="16" placeholder="Enter your username" autocomplete="username" required />
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="loginPassword">Password</label>
+        <input class="auth-input" id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+      </div>
+      <button class="auth-submit-btn" type="submit">Login &amp; Enter Arena</button>
+    </form>
+
+    <form class="auth-form hidden-panel" id="signupForm">
+      <div class="auth-field">
+        <label class="auth-label" for="signupUsername">Choose Pilot Name (3–16 chars)</label>
+        <input class="auth-input" id="signupUsername" type="text" maxlength="16" placeholder="Pick a callsign" autocomplete="username" required />
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="signupPassword">Password (min 4 chars)</label>
+        <input class="auth-input" id="signupPassword" type="password" placeholder="Create a password" autocomplete="new-password" required />
+      </div>
+      <div class="auth-field">
+        <label class="auth-label" for="signupConfirm">Confirm Password</label>
+        <input class="auth-input" id="signupConfirm" type="password" placeholder="Re-enter password" autocomplete="new-password" required />
+      </div>
+      <button class="auth-submit-btn signup" type="submit">Sign Up &amp; Enter Arena</button>
+    </form>
+
+    <div class="auth-message" id="authStatus"></div>
+
+    <div class="saved-accounts-wrap hidden-panel" id="savedAccountsWrap">
+      <span class="auth-label">Saved Pilots on This Browser:</span>
+      <div class="saved-accounts-chips" id="savedAccountsChips"></div>
+    </div>
+  </section>
+
+  <!-- MAIN GAME CONTAINER -->
+  <main class="game-container hidden-panel" id="gameContainer">
+    <div class="account-bar">
+      <div class="account-user-info">
+        <span class="account-badge" id="accountUserBadge">Pilot</span>
+        <span class="account-stats" id="accountStatsText">Best Score: 0 • Best Wave: 1 • Runs: 0</span>
+      </div>
+      <div class="account-actions">
+        <button class="bar-btn manual" id="manualBtn" type="button">📖 Manual</button>
+        <button class="bar-btn badges" id="badgesBtn" type="button">🏅 Badges (0/8)</button>
+        <button class="bar-btn" id="soundBtn" type="button">🔊 Sound: On</button>
+        <button class="bar-btn" id="logoutBtn" type="button">Log Out</button>
+      </div>
+    </div>
+
+    <div class="badge-toast hidden-panel" id="badgeToast"></div>
+
+    <!-- INSTRUCTION MANUAL PANEL -->
+    <section class="drawer-panel hidden-panel" id="manualPanel" aria-label="Instruction Manual">
+      <div class="drawer-header">
+        <span class="drawer-title">📖 Cyber Strike Arena — Instruction Manual</span>
+        <button class="bar-btn" id="closeManualBtn" type="button">Close</button>
+      </div>
+      <div class="manual-grid">
+        <div class="manual-card">
+          <h3>1. Controls</h3>
+          <ul>
+            <li><strong>Player 1 (Rose Ship):</strong> Move with <strong>W A S D</strong> (or Arrows in 1P). Aim with <strong>Mouse</strong> or shoot forward; hold <strong>Space</strong> or toggle <strong>Auto-Fire</strong>.</li>
+            <li><strong>Dash:</strong> Press <strong>Shift</strong> (or Right-Click) for a brief invulnerable boost!</li>
+            <li><strong>Player 2 (2P Co-Op):</strong> Move with <strong>Arrow Keys</strong>, fire with <strong>Enter</strong> (or Auto-Fire), Dash with <strong>/</strong>.</li>
+            <li><strong>Pause:</strong> Press <strong>P</strong> or <strong>Esc</strong> anytime.</li>
+          </ul>
+        </div>
+        <div class="manual-card">
+          <h3>2. Enemies &amp; Bosses</h3>
+          <ul>
+            <li><strong>Drone (Red):</strong> Chases your ship directly.</li>
+            <li><strong>Weaver (Purple):</strong> Zig-zags rapidly across the arena.</li>
+            <li><strong>Sniper (Amber):</strong> Stops at range and fires glowing plasma bolts.</li>
+            <li><strong>Dreadnought Boss (Every 5 Waves):</strong> Huge armored boss with radial bullet barrages and big bonus points!</li>
+          </ul>
+        </div>
+        <div class="manual-card">
+          <h3>3. Power-Ups &amp; Combos</h3>
+          <ul>
+            <li><strong>🛡️ Shield:</strong> Grants +1 extra hit shield (up to 3).</li>
+            <li><strong>⚡ Rapid Fire:</strong> Doubles fire rate for 8 seconds.</li>
+            <li><strong>🔱 Spread Shot:</strong> Fires a 3-way laser fan for 8 seconds.</li>
+            <li><strong>💥 EMP Nova:</strong> Blasts all enemies on screen!</li>
+            <li><strong>Combos:</strong> Rapid kills raise your multiplier up to <strong>5x</strong>!</li>
+          </ul>
+        </div>
+        <div class="manual-card">
+          <h3>4. Modes &amp; Badges</h3>
+          <ul>
+            <li><strong>1P Solo:</strong> Survive waves and climb the high-score ladder.</li>
+            <li><strong>2P Local Co-Op:</strong> Two ships on one screen sharing the fight!</li>
+            <li><strong>Online Race:</strong> Create or join a 5-character room code to race a friend live and see their score &amp; wave in real time!</li>
+            <li><strong>Badges:</strong> Earn 8 pilot achievements saved to your account.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- BADGES DRAWER -->
+    <section class="drawer-panel gold hidden-panel" id="badgesPanel" aria-label="Pilot Badges">
+      <div class="drawer-header">
+        <span class="drawer-title" id="badgesPanelTitle">🏅 Pilot Badges (0 / 8 Unlocked)</span>
+        <button class="bar-btn" id="closeBadgesBtn" type="button">Close</button>
+      </div>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </section>
+
+    <!-- TOP HUD -->
+    <header class="hud-bar">
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span class="hud-value gold" id="hudScore">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Wave</span>
+        <span class="hud-value blue" id="hudWave">1</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Hull / Shield</span>
+        <span class="hud-value rose" id="hudHp">3 • 0🛡️</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Combo</span>
+        <span class="hud-value green" id="hudCombo">x1</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label" id="hudExtraLabel">Active Buff</span>
+        <span class="hud-value" id="hudExtraValue" style="font-size:0.95rem;padding-top:4px;">Standard</span>
+      </div>
+    </header>
+
+    <!-- MODE & OPTIONS ROW -->
+    <div class="top-options">
+      <div class="choice-group" role="group" aria-label="Game Mode">
+        <button class="choice-btn active" id="mode1pBtn" type="button">1P Solo</button>
+        <button class="choice-btn" id="mode2pBtn" type="button">2P Local Co-Op</button>
+        <button class="choice-btn" id="modeOnlineBtn" type="button">Online Race</button>
+      </div>
+      <div class="choice-group">
+        <button class="choice-btn active" id="autoFireBtn" type="button">Auto-Fire: On</button>
+        <button class="choice-btn" id="pauseBtn" type="button">Pause (P)</button>
+      </div>
+    </div>
+
+    <!-- ONLINE ROOM BAR -->
+    <div class="online-room-bar hidden-panel" id="onlineRoomBar">
+      <span id="onlineRoomSummary">🟢 Connected • Room: ----- • Opponent Score: 0 (Wave 1)</span>
+      <button class="bar-btn" id="leaveRoomBtn" type="button">Leave Room</button>
+    </div>
+
+    <!-- ONLINE LOBBY -->
+    <section class="online-lobby-card hidden-panel" id="onlineLobbyCard">
+      <div class="lobby-grid">
+        <div class="lobby-box">
+          <div style="font-weight:800;font-size:0.92rem;">Host Online Race</div>
+          <div style="font-size:0.8rem;color:var(--muted);">Create a room and share the 5-char code with a friend.</div>
+          <div class="lobby-row" id="hostCreateRow">
+            <button class="mp-btn" id="createRoomBtn" type="button" style="width:100%;">Create Room</button>
+          </div>
+          <div class="lobby-row hidden-panel" id="hostCodeRow">
+            <div class="room-code-box" id="hostRoomCodeDisplay">-----</div>
+            <button class="mp-btn secondary" id="copyRoomBtn" type="button">Copy</button>
+            <button class="mp-btn secondary" id="cancelHostBtn" type="button">Cancel</button>
+          </div>
+        </div>
+        <div class="lobby-box">
+          <div style="font-weight:800;font-size:0.92rem;">Join Online Race</div>
+          <div style="font-size:0.8rem;color:var(--muted);">Enter the host's room code to start together!</div>
+          <div class="lobby-row">
+            <input class="code-input" id="joinCodeInput" type="text" maxlength="5" placeholder="CODE" autocomplete="off" />
+            <button class="mp-btn join" id="joinRoomBtn" type="button">Join</button>
+          </div>
+        </div>
+      </div>
+      <div class="lobby-status" id="mpLobbyStatus">Create a room or enter a code to race live!</div>
+    </section>
+
+    <!-- ARENA CANVAS -->
+    <div class="canvas-wrap">
+      <canvas id="arenaCanvas" width="880" height="495"></canvas>
+      <div class="arena-overlay" id="arenaOverlay">
+        <div class="overlay-title" id="overlayTitle">READY TO LAUNCH</div>
+        <div class="overlay-sub" id="overlaySub">
+          Dodge enemy swarms, defeat Dreadnought Bosses every 5 waves, grab neon power-ups, and unlock all 8 pilot badges!
+        </div>
+        <button class="play-btn" id="startGameBtn" type="button">Launch Mission (Enter)</button>
+      </div>
+    </div>
+
+    <div class="footer-controls">
+      <span id="controlsHint">1P: WASD / Arrows to move • Mouse aims • Space / Auto-Fire shoots • Shift to Dash • P to Pause</span>
+      <span>Click <strong>📖 Manual</strong> anytime for full guide</span>
+    </div>
+  </main>
+
+  <script>
+    // ---------- 1. ACCOUNTS & BADGES ----------
+    const ACCOUNTS_KEY = "cyberStrikeAccounts_v1";
+    const SESSION_KEY = "cyberStrikeSession_v1";
+    let currentUserKey = null;
+    let badgeToastTimer = null;
+
+    const BADGE_DEFS = [
+      { id: "first_sortie", icon: "🚀", name: "First Flight", desc: "Finish your first mission." },
+      { id: "wave_5", icon: "⚔️", name: "Boss Slayer", desc: "Defeat the Wave 5 Dreadnought Boss." },
+      { id: "wave_10", icon: "👑", name: "Arena Legend", desc: "Reach Wave 10." },
+      { id: "score_5k", icon: "💎", name: "High Roller", desc: "Score 5,000+ points in one run." },
+      { id: "combo_15", icon: "⚡", name: "Untouchable", desc: "Reach a 15-kill streak combo." },
+      { id: "power_collector", icon: "🔋", name: "Overcharged", desc: "Collect 5 power-ups in a single run." },
+      { id: "coop_hero", icon: "🤝", name: "Wingman", desc: "Complete a 2P Co-Op or Online Race." },
+      { id: "no_hit_wave", icon: "🛡️", name: "Ghost Pilot", desc: "Clear any wave without taking damage." }
+    ];
+
+    const authScreen = document.getElementById("authScreen");
+    const gameContainer = document.getElementById("gameContainer");
+    const quickResumeBox = document.getElementById("quickResumeBox");
+    const quickResumeText = document.getElementById("quickResumeText");
+    const quickResumeBtn = document.getElementById("quickResumeBtn");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabSignupBtn = document.getElementById("tabSignupBtn");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const loginUsername = document.getElementById("loginUsername");
+    const loginPassword = document.getElementById("loginPassword");
+    const signupUsername = document.getElementById("signupUsername");
+    const signupPassword = document.getElementById("signupPassword");
+    const signupConfirm = document.getElementById("signupConfirm");
+    const authStatus = document.getElementById("authStatus");
+    const savedAccountsWrap = document.getElementById("savedAccountsWrap");
+    const savedAccountsChips = document.getElementById("savedAccountsChips");
+
+    const accountUserBadge = document.getElementById("accountUserBadge");
+    const accountStatsText = document.getElementById("accountStatsText");
+    const manualBtn = document.getElementById("manualBtn");
+    const manualPanel = document.getElementById("manualPanel");
+    const closeManualBtn = document.getElementById("closeManualBtn");
+    const badgesBtn = document.getElementById("badgesBtn");
+    const badgesPanel = document.getElementById("badgesPanel");
+    const badgesPanelTitle = document.getElementById("badgesPanelTitle");
+    const badgesGrid = document.getElementById("badgesGrid");
+    const closeBadgesBtn = document.getElementById("closeBadgesBtn");
+    const badgeToast = document.getElementById("badgeToast");
+    const soundBtn = document.getElementById("soundBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function hashPassword(password) {
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < password.length; i++) {
+        const ch = password.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+
+    function loadAccounts() {
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveAccounts(accs) {
+      try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accs)); } catch (e) {}
+    }
+
+    function getCurrentAccount() {
+      if (!currentUserKey) return null;
+      return loadAccounts()[currentUserKey] || null;
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      tabLoginBtn.classList.toggle("active", isLogin);
+      tabSignupBtn.classList.toggle("active", !isLogin);
+      loginForm.classList.toggle("hidden-panel", !isLogin);
+      signupForm.classList.toggle("hidden-panel", isLogin);
+      authStatus.textContent = "";
+      (isLogin ? loginUsername : signupUsername).focus();
+    }
+
+    function renderSavedAccounts() {
+      const accs = loadAccounts();
+      const keys = Object.keys(accs);
+      savedAccountsChips.innerHTML = "";
+      savedAccountsWrap.classList.toggle("hidden-panel", keys.length === 0);
+      keys.forEach((k) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "saved-chip";
+        chip.textContent = `${accs[k].username} (W${accs[k].bestWave || 1})`;
+        chip.addEventListener("click", () => {
+          switchAuthTab("login");
+          loginUsername.value = accs[k].username;
+          loginPassword.focus();
+        });
+        savedAccountsChips.appendChild(chip);
+      });
+
+      let last = "";
+      try { last = localStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+      if (last && accs[last]) {
+        quickResumeText.textContent = `Welcome back, ${accs[last].username}!`;
+        quickResumeBox.classList.remove("hidden-panel");
+        quickResumeBox.dataset.userKey = last;
+      } else {
+        quickResumeBox.classList.add("hidden-panel");
+      }
+    }
+
+    function renderBadgesGrid(acc) {
+      const unlocked = new Set(Array.isArray(acc && acc.badges) ? acc.badges : []);
+      const count = BADGE_DEFS.filter((b) => unlocked.has(b.id)).length;
+      badgesBtn.textContent = `🏅 Badges (${count}/${BADGE_DEFS.length})`;
+      badgesPanelTitle.textContent = `🏅 Pilot Badges (${count} / ${BADGE_DEFS.length} Unlocked)`;
+      badgesGrid.innerHTML = "";
+      BADGE_DEFS.forEach((b) => {
+        const ok = unlocked.has(b.id);
+        const card = document.createElement("div");
+        card.className = `badge-card ${ok ? "unlocked" : "locked"}`;
+        card.innerHTML = `
+          <div class="badge-icon">${b.icon}</div>
+          <div>
+            <div class="badge-name">${b.name} ${ok ? "✓" : "🔒"}</div>
+            <div class="badge-desc">${b.desc}</div>
+          </div>
+        `;
+        badgesGrid.appendChild(card);
+      });
+    }
+
+    function refreshAccountBar() {
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      accountUserBadge.textContent = `🚀 ${acc.username}`;
+      accountStatsText.textContent = `Best Score: ${acc.bestScore || 0} • Best Wave: ${acc.bestWave || 1} • Runs: ${acc.runs || 0}`;
+      renderBadgesGrid(acc);
+    }
+
+    function unlockBadges(ids) {
+      if (!currentUserKey || !ids.length) return;
+      const accs = loadAccounts();
+      const acc = accs[currentUserKey];
+      if (!acc) return;
+      if (!Array.isArray(acc.badges)) acc.badges = [];
+      const newly = [];
+      ids.forEach((id) => {
+        if (!acc.badges.includes(id)) {
+          const def = BADGE_DEFS.find((b) => b.id === id);
+          if (def) { acc.badges.push(id); newly.push(def); }
+        }
+      });
+      if (newly.length) {
+        saveAccounts(accs);
+        refreshAccountBar();
+        badgeToast.textContent = `🏅 Badge Unlocked: ${newly.map((b) => `${b.icon} ${b.name}`).join(" • ")}!`;
+        badgeToast.classList.remove("hidden-panel");
+        clearTimeout(badgeToastTimer);
+        badgeToastTimer = setTimeout(() => badgeToast.classList.add("hidden-panel"), 4500);
+      }
+    }
+
+    function enterGameAs(key) {
+      const acc = loadAccounts()[key];
+      if (!acc) return;
+      currentUserKey = key;
+      try { localStorage.setItem(SESSION_KEY, key); } catch (e) {}
+      refreshAccountBar();
+      authScreen.classList.add("hidden-panel");
+      gameContainer.classList.remove("hidden-panel");
+      resetToReadyScreen();
+    }
+
+    tabLoginBtn.addEventListener("click", () => switchAuthTab("login"));
+    tabSignupBtn.addEventListener("click", () => switchAuthTab("signup"));
+    quickResumeBtn.addEventListener("click", () => {
+      const k = quickResumeBox.dataset.userKey;
+      if (k) enterGameAs(k);
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = loginUsername.value.trim();
+      const pw = loginPassword.value;
+      const key = name.toLowerCase();
+      const acc = loadAccounts()[key];
+      if (!acc) { authStatus.textContent = "Pilot not found. Switch to Sign Up to create an account!"; return; }
+      if (acc.passwordHash !== hashPassword(pw)) { authStatus.textContent = "Incorrect password."; return; }
+      loginPassword.value = "";
+      authStatus.textContent = "";
+      enterGameAs(key);
+    });
+
+    signupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = signupUsername.value.trim();
+      const pw = signupPassword.value;
+      const confirm = signupConfirm.value;
+      const key = name.toLowerCase();
+      if (name.length < 3 || name.length > 16) { authStatus.textContent = "Username must be 3–16 characters."; return; }
+      if (pw.length < 4) { authStatus.textContent = "Password must be at least 4 characters."; return; }
+      if (pw !== confirm) { authStatus.textContent = "Passwords do not match."; return; }
+      const accs = loadAccounts();
+      if (accs[key]) { authStatus.textContent = "That pilot name already exists. Try Login!"; return; }
+      accs[key] = { username: name, passwordHash: hashPassword(pw), bestScore: 0, bestWave: 1, runs: 0, badges: [] };
+      saveAccounts(accs);
+      signupPassword.value = "";
+      signupConfirm.value = "";
+      authStatus.textContent = "";
+      enterGameAs(key);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      stopGameLoop();
+      leaveOnlineRoom(false);
+      currentUserKey = null;
+      manualPanel.classList.add("hidden-panel");
+      badgesPanel.classList.add("hidden-panel");
+      gameContainer.classList.add("hidden-panel");
+      authScreen.classList.remove("hidden-panel");
+      renderSavedAccounts();
+      switchAuthTab("login");
+    });
+
+    manualBtn.addEventListener("click", () => {
+      badgesPanel.classList.add("hidden-panel");
+      manualPanel.classList.toggle("hidden-panel");
+    });
+    closeManualBtn.addEventListener("click", () => manualPanel.classList.add("hidden-panel"));
+    badgesBtn.addEventListener("click", () => {
+      manualPanel.classList.add("hidden-panel");
+      badgesPanel.classList.toggle("hidden-panel");
+    });
+    closeBadgesBtn.addEventListener("click", () => badgesPanel.classList.add("hidden-panel"));
+
+    // ---------- 2. PROCEDURAL WEB AUDIO SYNTHESIZER ----------
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function playTone(freq, type, duration, vol = 0.08, slideTo = null) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? "🔊 Sound: On" : "🔇 Sound: Off";
+    });
+
+    // ---------- 3. ONLINE RACE TRANSPORT (PEERJS + BROADCAST FALLBACK) ----------
+    const onlineRoomBar = document.getElementById("onlineRoomBar");
+    const onlineRoomSummary = document.getElementById("onlineRoomSummary");
+    const leaveRoomBtn = document.getElementById("leaveRoomBtn");
+    const onlineLobbyCard = document.getElementById("onlineLobbyCard");
+    const hostCreateRow = document.getElementById("hostCreateRow");
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const hostCodeRow = document.getElementById("hostCodeRow");
+    const hostRoomCodeDisplay = document.getElementById("hostRoomCodeDisplay");
+    const copyRoomBtn = document.getElementById("copyRoomBtn");
+    const cancelHostBtn = document.getElementById("cancelHostBtn");
+    const joinCodeInput = document.getElementById("joinCodeInput");
+    const joinRoomBtn = document.getElementById("joinRoomBtn");
+    const mpLobbyStatus = document.getElementById("mpLobbyStatus");
+
+    const mp = {
+      peer: null, conn: null, channel: null, usingFallback: false,
+      role: null, roomCode: "", connected: false,
+      oppName: "Opponent", oppScore: 0, oppWave: 1, oppAlive: true
+    };
+
+    function genCode() {
+      const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 5 }, () => c[Math.floor(Math.random() * c.length)]).join("");
+    }
+
+    function sendMp(payload) {
+      if (mp.usingFallback && mp.channel) { mp.channel.postMessage({ sender: mp.role, payload }); return; }
+      if (mp.conn && mp.conn.open) mp.conn.send(payload);
+    }
+
+    function updateOnlineRoomBar() {
+      if (!mp.connected) return;
+      const status = mp.oppAlive ? `Wave ${mp.oppWave}` : "Defeated";
+      onlineRoomSummary.textContent = `🟢 Room ${mp.roomCode} • ${mp.oppName}: ${mp.oppScore} pts (${status})`;
+    }
+
+    function closeOnlineTransport() {
+      if (mp.conn) { try { mp.conn.close(); } catch (e) {} mp.conn = null; }
+      if (mp.peer) { try { mp.peer.destroy(); } catch (e) {} mp.peer = null; }
+      if (mp.channel) { try { mp.channel.close(); } catch (e) {} mp.channel = null; }
+      mp.usingFallback = false;
+      mp.connected = false;
+      mp.role = null;
+      mp.roomCode = "";
+      mp.oppScore = 0;
+      mp.oppWave = 1;
+      mp.oppAlive = true;
+      hostCreateRow.classList.remove("hidden-panel");
+      hostCodeRow.classList.add("hidden-panel");
+      createRoomBtn.disabled = false;
+      joinRoomBtn.disabled = false;
+    }
+
+    function leaveOnlineRoom(disconnected = false) {
+      closeOnlineTransport();
+      if (game.mode === "online") {
+        stopGameLoop();
+        resetToReadyScreen();
+        mpLobbyStatus.className = `lobby-status ${disconnected ? "error" : ""}`;
+        mpLobbyStatus.textContent = disconnected ? "Opponent disconnected. Create or join a room again." : "Create a room or enter a code to race live!";
+      }
+    }
+
+    function onMpMessage(msg) {
+      if (!msg || !msg.type) return;
+      const myName = getCurrentAccount()?.username || "Pilot";
+      if (msg.type === "HELLO" && mp.role === "host") {
+        mp.oppName = msg.name || "Guest";
+        mp.connected = true;
+        sendMp({ type: "WELCOME", name: myName });
+        updateOnlineRoomBar();
+        renderModeUI();
+        startGame();
+      } else if (msg.type === "WELCOME" && mp.role === "guest") {
+        mp.oppName = msg.name || "Host";
+        mp.connected = true;
+        updateOnlineRoomBar();
+        renderModeUI();
+        startGame();
+      } else if (msg.type === "SYNC") {
+        mp.oppScore = msg.score;
+        mp.oppWave = msg.wave;
+        mp.oppAlive = msg.alive;
+        updateOnlineRoomBar();
+      }
+    }
+
+    function createOnlineRoom() {
+      closeOnlineTransport();
+      const code = genCode();
+      mp.role = "host";
+      mp.roomCode = code;
+      createRoomBtn.disabled = true;
+      joinRoomBtn.disabled = true;
+
+      if (typeof Peer === "undefined") {
+        mp.usingFallback = true;
+        mp.channel = new BroadcastChannel(`cyber-strike-bc-${code}`);
+        mp.channel.onmessage = (ev) => { if (ev.data?.sender !== "host") onMpMessage(ev.data.payload); };
+        hostCreateRow.classList.add("hidden-panel");
+        hostCodeRow.classList.remove("hidden-panel");
+        hostRoomCodeDisplay.textContent = code;
+        mpLobbyStatus.className = "lobby-status ok";
+        mpLobbyStatus.textContent = `Offline tab-sync active. Share code ${code}.`;
+        return;
+      }
+
+      mpLobbyStatus.className = "lobby-status";
+      mpLobbyStatus.textContent = "Creating room...";
+      const peer = new Peer(`cyber-strike-arena-${code}`, {
+        config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] }
+      });
+      mp.peer = peer;
+      peer.on("open", () => {
+        hostCreateRow.classList.add("hidden-panel");
+        hostCodeRow.classList.remove("hidden-panel");
+        hostRoomCodeDisplay.textContent = code;
+        mpLobbyStatus.className = "lobby-status ok";
+        mpLobbyStatus.textContent = `Room ${code} ready! Waiting for opponent...`;
+      });
+      peer.on("connection", (conn) => {
+        if (mp.conn && mp.conn.open) { conn.close(); return; }
+        mp.conn = conn;
+        conn.on("data", onMpMessage);
+        conn.on("close", () => leaveOnlineRoom(true));
+      });
+      peer.on("error", () => {
+        mpLobbyStatus.className = "lobby-status error";
+        mpLobbyStatus.textContent = "Could not host online room. Try again.";
+        closeOnlineTransport();
+      });
+    }
+
+    function joinOnlineRoom() {
+      const code = joinCodeInput.value.trim().toUpperCase();
+      if (code.length < 4) { mpLobbyStatus.className = "lobby-status error"; mpLobbyStatus.textContent = "Enter the 5-character room code."; return; }
+      closeOnlineTransport();
+      mp.role = "guest";
+      mp.roomCode = code;
+      createRoomBtn.disabled = true;
+      joinRoomBtn.disabled = true;
+      const myName = getCurrentAccount()?.username || "Pilot";
+
+      if (typeof Peer === "undefined") {
+        mp.usingFallback = true;
+        mp.channel = new BroadcastChannel(`cyber-strike-bc-${code}`);
+        mp.channel.onmessage = (ev) => { if (ev.data?.sender !== "guest") onMpMessage(ev.data.payload); };
+        sendMp({ type: "HELLO", name: myName });
+        return;
+      }
+
+      mpLobbyStatus.className = "lobby-status";
+      mpLobbyStatus.textContent = `Joining ${code}...`;
+      const peer = new Peer({ config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] } });
+      mp.peer = peer;
+      peer.on("open", () => {
+        const conn = peer.connect(`cyber-strike-arena-${code}`, { reliable: true });
+        mp.conn = conn;
+        conn.on("open", () => sendMp({ type: "HELLO", name: myName }));
+        conn.on("data", onMpMessage);
+        conn.on("close", () => leaveOnlineRoom(true));
+        conn.on("error", () => leaveOnlineRoom(true));
+      });
+      peer.on("error", () => {
+        mpLobbyStatus.className = "lobby-status error";
+        mpLobbyStatus.textContent = "Room not found or network error.";
+        closeOnlineTransport();
+      });
+    }
+
+    createRoomBtn.addEventListener("click", createOnlineRoom);
+    joinRoomBtn.addEventListener("click", joinOnlineRoom);
+    cancelHostBtn.addEventListener("click", () => leaveOnlineRoom(false));
+    leaveRoomBtn.addEventListener("click", () => leaveOnlineRoom(false));
+    joinCodeInput.addEventListener("input", () => { joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+    copyRoomBtn.addEventListener("click", () => {
+      if (mp.roomCode && navigator.clipboard) {
+        navigator.clipboard.writeText(mp.roomCode).then(() => {
+          copyRoomBtn.textContent = "Copied!";
+          setTimeout(() => { copyRoomBtn.textContent = "Copy"; }, 1400);
+        }).catch(() => {});
+      }
+    });
+
+    // ---------- 4. CYBER STRIKE ARENA ENGINE ----------
+    const canvas = document.getElementById("arenaCanvas");
+    const ctx = canvas.getContext("2d");
+    const arenaOverlay = document.getElementById("arenaOverlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlaySub = document.getElementById("overlaySub");
+    const startGameBtn = document.getElementById("startGameBtn");
+
+    const hudScore = document.getElementById("hudScore");
+    const hudWave = document.getElementById("hudWave");
+    const hudHp = document.getElementById("hudHp");
+    const hudCombo = document.getElementById("hudCombo");
+    const hudExtraValue = document.getElementById("hudExtraValue");
+
+    const mode1pBtn = document.getElementById("mode1pBtn");
+    const mode2pBtn = document.getElementById("mode2pBtn");
+    const modeOnlineBtn = document.getElementById("modeOnlineBtn");
+    const autoFireBtn = document.getElementById("autoFireBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const controlsHint = document.getElementById("controlsHint");
+
+    const keys = {};
+    const mouse = { x: canvas.width / 2, y: canvas.height / 3, active: false };
+    let rafId = null;
+
+    const stars = Array.from({ length: 75 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.6 + 0.5,
+      s: Math.random() * 0.9 + 0.3
+    }));
+
+    const game = {
+      mode: "1p",
+      running: false,
+      paused: false,
+      autoFire: true,
+      score: 0,
+      wave: 1,
+      combo: 1,
+      streak: 0,
+      comboTimer: 0,
+      powerupsCollected: 0,
+      waveDamageTaken: false,
+      shake: 0,
+      players: [],
+      bullets: [],
+      enemyBullets: [],
+      enemies: [],
+      powerups: [],
+      particles: [],
+      popups: [],
+      spawnQueue: 0,
+      spawnTimer: 0,
+      lastTime: 0,
+      syncTimer: 0
+    };
+
+    function createPlayer(id, x, y, color, glow) {
+      return {
+        id, x, y, r: 15, speed: 290, color, glow,
+        hp: 3, shield: 0, fireCd: 0, rapidTimer: 0, spreadTimer: 0,
+        dashCd: 0, invuln: 0, angle: -Math.PI / 2, alive: true
+      };
+    }
+
+    function renderModeUI() {
+      mode1pBtn.classList.toggle("active", game.mode === "1p");
+      mode2pBtn.classList.toggle("active", game.mode === "2p");
+      modeOnlineBtn.classList.toggle("active", game.mode === "online");
+
+      const showLobby = game.mode === "online" && !mp.connected;
+      onlineLobbyCard.classList.toggle("hidden-panel", !showLobby);
+      onlineRoomBar.classList.toggle("hidden-panel", !(game.mode === "online" && mp.connected));
+      startGameBtn.classList.toggle("hidden-panel", showLobby);
+
+      if (game.mode === "2p") {
+        controlsHint.textContent = "P1 (Rose): WASD + Space + Shift Dash • P2 (Green): Arrows + Enter + / Dash • P to Pause";
+      } else {
+        controlsHint.textContent = "Move: WASD / Arrows • Aim: Mouse • Fire: Space / Auto-Fire • Dash: Shift / Right-Click • P: Pause";
+      }
+    }
+
+    function setMode(m) {
+      stopGameLoop();
+      if (game.mode === "online" && m !== "online") closeOnlineTransport();
+      game.mode = m;
+      resetToReadyScreen();
+    }
+
+    function resetToReadyScreen() {
+      game.running = false;
+      game.paused = false;
+      game.score = 0;
+      game.wave = 1;
+      game.combo = 1;
+      updateHud();
+      renderModeUI();
+      overlayTitle.textContent = game.mode === "online" && !mp.connected ? "ONLINE RACE LOBBY" : "READY TO LAUNCH";
+      overlaySub.textContent = game.mode === "online" && !mp.connected
+        ? "Create a room or join with your friend's 5-character code below!"
+        : "Dodge enemy swarms, defeat Dreadnought Bosses every 5 waves, and unlock all 8 pilot badges!";
+      startGameBtn.textContent = "Launch Mission (Enter)";
+      arenaOverlay.classList.remove("hidden-panel");
+      drawFrame();
+    }
+
+    function startWave(w) {
+      game.wave = w;
+      game.waveDamageTaken = false;
+      if (w % 5 === 0) {
+        game.enemies.push({
+          type: "boss",
+          x: canvas.width / 2,
+          y: -55,
+          r: 36,
+          hp: 28 + w * 4,
+          maxHp: 28 + w * 4,
+          speed: 55,
+          fireCd: 1.2,
+          vx: 95,
+          color: "#facc15"
+        });
+        game.spawnQueue = 3;
+        game.popups.push({ x: canvas.width / 2, y: 120, text: `⚠ DREADNOUGHT BOSS (WAVE ${w})!`, color: "#facc15", life: 2.2 });
+        playTone(140, "sawtooth", 0.35, 0.12, 75);
+      } else {
+        game.spawnQueue = 6 + w * 3;
+        game.popups.push({ x: canvas.width / 2, y: 110, text: `WAVE ${w}`, color: "#38bdf8", life: 1.4 });
+      }
+    }
+
+    function startGame() {
+      if (game.mode === "online" && !mp.connected) return;
+      stopGameLoop();
+      game.running = true;
+      game.paused = false;
+      game.score = 0;
+      game.combo = 1;
+      game.streak = 0;
+      game.comboTimer = 0;
+      game.powerupsCollected = 0;
+      game.bullets = [];
+      game.enemyBullets = [];
+      game.enemies = [];
+      game.powerups = [];
+      game.particles = [];
+      game.popups = [];
+
+      if (game.mode === "2p") {
+        game.players = [
+          createPlayer(1, canvas.width * 0.35, canvas.height * 0.72, "#f43f5e", "rgba(244,63,94,0.45)"),
+          createPlayer(2, canvas.width * 0.65, canvas.height * 0.72, "#22c55e", "rgba(34,197,94,0.45)")
+        ];
+      } else {
+        game.players = [createPlayer(1, canvas.width / 2, canvas.height * 0.72, "#f43f5e", "rgba(244,63,94,0.45)")];
+      }
+
+      startWave(1);
+      arenaOverlay.classList.add("hidden-panel");
+      updateHud();
+      game.lastTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopGameLoop() {
+      if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      game.running = false;
+    }
+
+    function updateHud() {
+      const alivePlayers = game.players.filter((p) => p.alive);
+      const totalHp = alivePlayers.reduce((s, p) => s + p.hp, 0);
+      const totalShield = alivePlayers.reduce((s, p) => s + p.shield, 0);
+      hudScore.textContent = String(game.score);
+      hudWave.textContent = String(game.wave);
+      hudHp.textContent = `${totalHp} • ${totalShield}🛡️`;
+      hudCombo.textContent = `x${game.combo}`;
+
+      const buffs = [];
+      if (game.players.some((p) => p.rapidTimer > 0)) buffs.push("⚡Rapid");
+      if (game.players.some((p) => p.spreadTimer > 0)) buffs.push("🔱Spread");
+      hudExtraValue.textContent = buffs.length ? buffs.join(" ") : "Standard";
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 50 + Math.random() * 190;
+        game.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 3, color, life: 0.45 + Math.random() * 0.35 });
+      }
+    }
+
+    function spawnEnemy() {
+      const side = Math.floor(Math.random() * 4);
+      let x = Math.random() * canvas.width, y = -20;
+      if (side === 1) { x = canvas.width + 20; y = Math.random() * canvas.height * 0.7; }
+      else if (side === 2) { x = -20; y = Math.random() * canvas.height * 0.7; }
+
+      const roll = Math.random();
+      if (game.wave >= 3 && roll < 0.25) {
+        game.enemies.push({ type: "sniper", x, y, r: 15, hp: 2 + Math.floor(game.wave / 4), maxHp: 2 + Math.floor(game.wave / 4), speed: 65 + game.wave * 3, fireCd: 1.5, color: "#f59e0b" });
+      } else if (game.wave >= 2 && roll < 0.58) {
+        game.enemies.push({ type: "weaver", x, y, r: 13, hp: 1 + Math.floor(game.wave / 5), maxHp: 1 + Math.floor(game.wave / 5), speed: 120 + game.wave * 6, phase: Math.random() * 6, color: "#a855f7" });
+      } else {
+        game.enemies.push({ type: "drone", x, y, r: 14, hp: 1 + Math.floor(game.wave / 6), maxHp: 1 + Math.floor(game.wave / 6), speed: 95 + game.wave * 7, color: "#ef4444" });
+      }
+    }
+
+    function maybeDropPowerup(x, y, force = false) {
+      if (!force && Math.random() > 0.16) return;
+      const types = ["shield", "rapid", "spread", "emp"];
+      const kind = types[Math.floor(Math.random() * types.length)];
+      game.powerups.push({ x, y, kind, r: 12, life: 9 });
+    }
+
+    function triggerDash(p) {
+      if (!p.alive || p.dashCd > 0) return;
+      p.dashCd = 1.6;
+      p.invuln = 0.45;
+      p.x = Math.max(20, Math.min(canvas.width - 20, p.x + Math.cos(p.angle) * 85));
+      p.y = Math.max(20, Math.min(canvas.height - 20, p.y + Math.sin(p.angle) * 85));
+      spawnParticles(p.x, p.y, "#38bdf8", 14);
+      playTone(520, "triangle", 0.12, 0.08, 860);
+    }
+
+    function firePlayerWeapon(p) {
+      const rate = p.rapidTimer > 0 ? 0.11 : 0.22;
+      p.fireCd = rate;
+      const angles = p.spreadTimer > 0 ? [p.angle - 0.2, p.angle, p.angle + 0.2] : [p.angle];
+      angles.forEach((a) => {
+        game.bullets.push({ x: p.x + Math.cos(a) * 16, y: p.y + Math.sin(a) * 16, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, color: p.id === 1 ? "#fb7185" : "#4ade80" });
+      });
+      playTone(680, "square", 0.05, 0.03, 420);
+    }
+
+    function damagePlayer(p) {
+      if (!p.alive || p.invuln > 0) return;
+      p.invuln = 1.1;
+      game.waveDamageTaken = true;
+      game.shake = 0.25;
+      if (p.shield > 0) {
+        p.shield--;
+        spawnParticles(p.x, p.y, "#38bdf8", 16);
+        playTone(300, "sine", 0.18, 0.09, 140);
+      } else {
+        p.hp--;
+        game.streak = 0;
+        game.combo = 1;
+        spawnParticles(p.x, p.y, "#f43f5e", 22);
+        playTone(180, "sawtooth", 0.24, 0.11, 70);
+        if (p.hp <= 0) p.alive = false;
+      }
+      if (game.players.every((pl) => !pl.alive)) endMission();
+    }
+
+    function endMission() {
+      stopGameLoop();
+      if (game.mode === "online" && mp.connected) {
+        sendMp({ type: "SYNC", score: game.score, wave: game.wave, alive: false });
+        mp.alive = false;
+      }
+
+      if (currentUserKey) {
+        const accs = loadAccounts();
+        const acc = accs[currentUserKey];
+        if (acc) {
+          acc.runs = (acc.runs || 0) + 1;
+          acc.bestScore = Math.max(acc.bestScore || 0, game.score);
+          acc.bestWave = Math.max(acc.bestWave || 1, game.wave);
+          saveAccounts(accs);
+          refreshAccountBar();
+        }
+      }
+
+      const earned = ["first_sortie"];
+      if (game.score >= 5000) earned.push("score_5k");
+      if (game.wave >= 10) earned.push("wave_10");
+      if (game.mode === "2p" || game.mode === "online") earned.push("coop_hero");
+      unlockBadges(earned);
+
+      overlayTitle.textContent = "MISSION OVER";
+      overlaySub.textContent = `Final Score: ${game.score} • Reached Wave ${game.wave}`;
+      startGameBtn.textContent = "Play Again (Enter)";
+      arenaOverlay.classList.remove("hidden-panel");
+      updateHud();
+    }
+
+    function step(dt) {
+      if (game.shake > 0) game.shake = Math.max(0, game.shake - dt);
+      if (game.comboTimer > 0) {
+        game.comboTimer -= dt;
+        if (game.comboTimer <= 0) { game.streak = 0; game.combo = 1; }
+      }
+
+      stars.forEach((st) => {
+        st.y += st.s * 36 * dt;
+        if (st.y > canvas.height) { st.y = 0; st.x = Math.random() * canvas.width; }
+      });
+
+      // Spawn enemies for current wave
+      if (game.spawnQueue > 0) {
+        game.spawnTimer -= dt;
+        if (game.spawnTimer <= 0) {
+          spawnEnemy();
+          game.spawnQueue--;
+          game.spawnTimer = Math.max(0.28, 0.95 - game.wave * 0.05);
+        }
+      } else if (game.enemies.length === 0) {
+        if (!game.waveDamageTaken) unlockBadges(["no_hit_wave"]);
+        const nextWave = game.wave + 1;
+        if (nextWave >= 10) unlockBadges(["wave_10"]);
+        startWave(nextWave);
+      }
+
+      // Move & fire players
+      game.players.forEach((p) => {
+        if (!p.alive) return;
+        p.fireCd = Math.max(0, p.fireCd - dt);
+        p.rapidTimer = Math.max(0, p.rapidTimer - dt);
+        p.spreadTimer = Math.max(0, p.spreadTimer - dt);
+        p.dashCd = Math.max(0, p.dashCd - dt);
+        p.invuln = Math.max(0, p.invuln - dt);
+
+        let dx = 0, dy = 0;
+        if (p.id === 1) {
+          if (keys["KeyW"] || (game.mode !== "2p" && keys["ArrowUp"])) dy -= 1;
+          if (keys["KeyS"] || (game.mode !== "2p" && keys["ArrowDown"])) dy += 1;
+          if (keys["KeyA"] || (game.mode !== "2p" && keys["ArrowLeft"])) dx -= 1;
+          if (keys["KeyD"] || (game.mode !== "2p" && keys["ArrowRight"])) dx += 1;
+          if (mouse.active && game.mode !== "2p") {
+            p.angle = Math.atan2(mouse.y - p.y, mouse.x - p.x);
+          } else if (dx || dy) {
+            p.angle = Math.atan2(dy, dx);
+          }
+          if ((game.autoFire || keys["Space"]) && p.fireCd <= 0) firePlayerWeapon(p);
+        } else {
+          if (keys["ArrowUp"]) dy -= 1;
+          if (keys["ArrowDown"]) dy += 1;
+          if (keys["ArrowLeft"]) dx -= 1;
+          if (keys["ArrowRight"]) dx += 1;
+          if (dx || dy) p.angle = Math.atan2(dy, dx);
+          if ((game.autoFire || keys["Enter"]) && p.fireCd <= 0) firePlayerWeapon(p);
+        }
+
+        if (dx || dy) {
+          const len = Math.hypot(dx, dy);
+          p.x = Math.max(18, Math.min(canvas.width - 18, p.x + (dx / len) * p.speed * dt));
+          p.y = Math.max(18, Math.min(canvas.height - 18, p.y + (dy / len) * p.speed * dt));
+        }
+      });
+
+      // Player bullets
+      for (let i = game.bullets.length - 1; i >= 0; i--) {
+        const b = game.bullets[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        if (b.x < -10 || b.x > canvas.width + 10 || b.y < -10 || b.y > canvas.height + 10) {
+          game.bullets.splice(i, 1);
+          continue;
+        }
+        for (let j = game.enemies.length - 1; j >= 0; j--) {
+          const en = game.enemies[j];
+          if (Math.hypot(b.x - en.x, b.y - en.y) < en.r + 5) {
+            game.bullets.splice(i, 1);
+            en.hp--;
+            spawnParticles(b.x, b.y, en.color, 5);
+            if (en.hp <= 0) {
+              game.enemies.splice(j, 1);
+              game.streak++;
+              game.comboTimer = 2.6;
+              game.combo = Math.min(5, 1 + Math.floor(game.streak / 4));
+              const pts = (en.type === "boss" ? 800 : 100) * game.combo;
+              game.score += pts;
+              if (game.score >= 5000) unlockBadges(["score_5k"]);
+              if (game.streak >= 15) unlockBadges(["combo_15"]);
+              if (en.type === "boss") {
+                unlockBadges(["wave_5"]);
+                maybeDropPowerup(en.x, en.y, true);
+              } else {
+                maybeDropPowerup(en.x, en.y, false);
+              }
+              spawnParticles(en.x, en.y, en.color, en.type === "boss" ? 36 : 14);
+              game.popups.push({ x: en.x, y: en.y, text: `+${pts}`, color: "#facc15", life: 0.7 });
+              playTone(en.type === "boss" ? 120 : 280, "triangle", 0.14, 0.08, 90);
+            }
+            break;
+          }
+        }
+      }
+
+      // Enemies
+      const alivePlayers = game.players.filter((p) => p.alive);
+      for (let i = game.enemies.length - 1; i >= 0; i--) {
+        const en = game.enemies[i];
+        const target = alivePlayers[i % Math.max(1, alivePlayers.length)];
+        if (!target) continue;
+        const ang = Math.atan2(target.y - en.y, target.x - en.x);
+
+        if (en.type === "boss") {
+          if (en.y < 90) en.y += en.speed * dt;
+          else {
+            en.x += en.vx * dt;
+            if (en.x < 60 || en.x > canvas.width - 60) en.vx *= -1;
+          }
+          en.fireCd -= dt;
+          if (en.fireCd <= 0) {
+            en.fireCd = 1.05;
+            for (let k = 0; k < 8; k++) {
+              const ba = (Math.PI * 2 * k) / 8 + (performance.now() * 0.001);
+              game.enemyBullets.push({ x: en.x, y: en.y, vx: Math.cos(ba) * 195, vy: Math.sin(ba) * 195 });
+            }
+          }
+        } else if (en.type === "sniper") {
+          const dist = Math.hypot(target.x - en.x, target.y - en.y);
+          if (dist > 220) {
+            en.x += Math.cos(ang) * en.speed * dt;
+            en.y += Math.sin(ang) * en.speed * dt;
+          }
+          en.fireCd -= dt;
+          if (en.fireCd <= 0) {
+            en.fireCd = 2.0;
+            game.enemyBullets.push({ x: en.x, y: en.y, vx: Math.cos(ang) * 240, vy: Math.sin(ang) * 240 });
+          }
+        } else if (en.type === "weaver") {
+          en.phase += dt * 5;
+          const perp = ang + Math.PI / 2;
+          en.x += (Math.cos(ang) * en.speed + Math.cos(perp) * Math.sin(en.phase) * 110) * dt;
+          en.y += (Math.sin(ang) * en.speed + Math.sin(perp) * Math.sin(en.phase) * 110) * dt;
+        } else {
+          en.x += Math.cos(ang) * en.speed * dt;
+          en.y += Math.sin(ang) * en.speed * dt;
+        }
+
+        for (const p of alivePlayers) {
+          if (Math.hypot(p.x - en.x, p.y - en.y) < p.r + en.r - 2) {
+            damagePlayer(p);
+            if (en.type !== "boss") {
+              game.enemies.splice(i, 1);
+              break;
+            }
+          }
+        }
+      }
+
+      // Enemy bullets
+      for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+        const eb = game.enemyBullets[i];
+        eb.x += eb.vx * dt;
+        eb.y += eb.vy * dt;
+        if (eb.x < -10 || eb.x > canvas.width + 10 || eb.y < -10 || eb.y > canvas.height + 10) {
+          game.enemyBullets.splice(i, 1);
+          continue;
+        }
+        for (const p of alivePlayers) {
+          if (Math.hypot(eb.x - p.x, eb.y - p.y) < p.r + 5) {
+            game.enemyBullets.splice(i, 1);
+            damagePlayer(p);
+            break;
+          }
+        }
+      }
+
+      // Powerups
+      for (let i = game.powerups.length - 1; i >= 0; i--) {
+        const pu = game.powerups[i];
+        pu.life -= dt;
+        if (pu.life <= 0) { game.powerups.splice(i, 1); continue; }
+        for (const p of alivePlayers) {
+          if (Math.hypot(pu.x - p.x, pu.y - p.y) < p.r + pu.r + 4) {
+            game.powerups.splice(i, 1);
+            game.powerupsCollected++;
+            if (game.powerupsCollected >= 5) unlockBadges(["power_collector"]);
+            if (pu.kind === "shield") p.shield = Math.min(3, p.shield + 1);
+            else if (pu.kind === "rapid") p.rapidTimer = 8;
+            else if (pu.kind === "spread") p.spreadTimer = 8;
+            else if (pu.kind === "emp") {
+              game.enemies.forEach((en) => {
+                if (en.type !== "boss") en.hp = 0;
+                else en.hp -= 10;
+              });
+              game.enemies = game.enemies.filter((en) => en.hp > 0);
+              game.enemyBullets = [];
+              game.shake = 0.2;
+            }
+            game.popups.push({ x: p.x, y: p.y - 20, text: pu.kind.toUpperCase() + "!", color: "#22c55e", life: 0.9 });
+            playTone(580, "sine", 0.16, 0.08, 960);
+            break;
+          }
+        }
+      }
+
+      // Particles & popups
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        const pp = game.popups[i];
+        pp.y -= 28 * dt; pp.life -= dt;
+        if (pp.life <= 0) game.popups.splice(i, 1);
+      }
+
+      // Online live sync every 0.4s
+      if (game.mode === "online" && mp.connected) {
+        game.syncTimer += dt;
+        if (game.syncTimer >= 0.4) {
+          game.syncTimer = 0;
+          sendMp({ type: "SYNC", score: game.score, wave: game.wave, alive: true });
+        }
+      }
+      updateHud();
+    }
+
+    function drawFrame() {
+      ctx.save();
+      if (game.shake > 0) {
+        ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+      }
+      ctx.fillStyle = "#040712";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Stars
+      ctx.fillStyle = "rgba(226, 232, 240, 0.7)";
+      stars.forEach((st) => { ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill(); });
+
+      // Powerups
+      const puIcons = { shield: "🛡️", rapid: "⚡", spread: "🔱", emp: "💥" };
+      ctx.font = "18px Segoe UI Emoji, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      game.powerups.forEach((pu) => {
+        ctx.beginPath();
+        ctx.arc(pu.x, pu.y, 15, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.stroke();
+        ctx.fillText(puIcons[pu.kind], pu.x, pu.y + 1);
+      });
+
+      // Player bullets
+      game.bullets.forEach((b) => {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Enemy bullets
+      game.enemyBullets.forEach((eb) => {
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(eb.x, eb.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Enemies
+      game.enemies.forEach((en) => {
+        ctx.save();
+        ctx.translate(en.x, en.y);
+        ctx.fillStyle = en.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, en.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = en.type === "boss" ? 3 : 1.5;
+        ctx.stroke();
+        if (en.type === "boss") {
+          ctx.fillStyle = "rgba(15,23,42,0.8)";
+          ctx.fillRect(-45, -en.r - 16, 90, 8);
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(-45, -en.r - 16, 90 * Math.max(0, en.hp / en.maxHp), 8);
+        }
+        ctx.restore();
+      });
+
+      // Players
+      game.players.forEach((p) => {
+        if (!p.alive) return;
+        if (p.invuln > 0 && Math.floor(p.invuln * 15) % 2 === 0) return;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        if (p.shield > 0) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r + 7, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        ctx.rotate(p.angle + Math.PI / 2);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(14, 14);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-14, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Particles & popups
+      game.particles.forEach((pt) => {
+        ctx.globalAlpha = Math.max(0, pt.life * 1.4);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.font = "bold 14px Segoe UI, sans-serif";
+      game.popups.forEach((pp) => {
+        ctx.fillStyle = pp.color;
+        ctx.fillText(pp.text, pp.x, pp.y);
+      });
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (!game.running) return;
+      const dt = Math.min(0.05, (now - game.lastTime) / 1000);
+      game.lastTime = now;
+      if (!game.paused) step(dt);
+      drawFrame();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // ---------- 5. INPUTS & EVENT WIRING ----------
+    window.addEventListener("keydown", (e) => {
+      if (!authScreen.classList.contains("hidden-panel")) return;
+      if (document.activeElement === joinCodeInput) {
+        if (e.code === "Enter") { e.preventDefault(); joinOnlineRoom(); }
+        return;
+      }
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+        e.preventDefault();
+      }
+      keys[e.code] = true;
+
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight") {
+        if (game.players[0]) triggerDash(game.players[0]);
+      }
+      if (e.code === "Slash" && game.players[1]) {
+        triggerDash(game.players[1]);
+      }
+      if ((e.code === "KeyP" || e.code === "Escape") && game.running) {
+        togglePause();
+      }
+      if (e.code === "Enter" && !game.running && !(game.mode === "online" && !mp.connected)) {
+        e.preventDefault();
+        startGame();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      mouse.active = true;
+    });
+
+    canvas.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      if (game.running && game.players[0]) triggerDash(game.players[0]);
+    });
+
+    function togglePause() {
+      if (!game.running) return;
+      game.paused = !game.paused;
+      pauseBtn.textContent = game.paused ? "Resume (P)" : "Pause (P)";
+      if (game.paused) {
+        overlayTitle.textContent = "PAUSED";
+        overlaySub.textContent = "Press P, Esc, or click Resume to jump back into the arena.";
+        startGameBtn.textContent = "Resume Mission";
+        arenaOverlay.classList.remove("hidden-panel");
+      } else {
+        arenaOverlay.classList.add("hidden-panel");
+      }
+    }
+
+    startGameBtn.addEventListener("click", () => {
+      if (game.paused) togglePause();
+      else startGame();
+    });
+    pauseBtn.addEventListener("click", togglePause);
+    autoFireBtn.addEventListener("click", () => {
+      game.autoFire = !game.autoFire;
+      autoFireBtn.classList.toggle("active", game.autoFire);
+      autoFireBtn.textContent = game.autoFire ? "Auto-Fire: On" : "Auto-Fire: Off";
+    });
+    mode1pBtn.addEventListener("click", () => setMode("1p"));
+    mode2pBtn.addEventListener("click", () => setMode("2p"));
+    modeOnlineBtn.addEventListener("click", () => setMode("online"));
+
+    // Startup
+    renderSavedAccounts();
+    switchAuthTab("login");
+  </script>
+</body>
+</html>

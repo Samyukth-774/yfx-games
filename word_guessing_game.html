@@ -1,0 +1,3270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Guess Arcade — Colourful Animated Edition</title>
+  <style>
+    /* =========================================================================
+       1. THEME VARIABLES & ANIMATED BACKGROUND
+       ========================================================================= */
+    :root {
+      --bg-1: #d7f5b5;
+      --bg-2: #90cbec;
+      --bg-3: #f0d0b6;
+      --card-bg: rgba(243, 183, 223, 0.84);
+      --card-border: rgba(177, 39, 39, 0.911);
+      --text-main: #f8fafc;
+      --text-muted: #a5b4fc;
+      --accent: #38bdf8;
+      --accent-glow: rgba(226, 126, 126, 0.904);
+      --green: #22c55e;
+      --yellow: #facc15;
+      --red: #f43f5e;
+      --purple: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
+      background-size: 300% 300%;
+      animation: gradientShift 14s ease infinite;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 48px;
+    }
+
+    /* Smooth shifting gradient backdrop */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating glowing background orbs for depth */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 320px; height: 320px; background: #ec4899; top: -60px; left: -60px; }
+    .orb-2 { width: 360px; height: 360px; background: #38bdf8; bottom: -80px; right: -60px; animation-delay: -4s; }
+    .orb-3 { width: 260px; height: 260px; background: #a855f7; top: 45%; left: 60%; animation-delay: -8s; }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(30px, -35px) scale(1.12); }
+    }
+
+    /* Confetti canvas sits above everything when the player wins */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* =========================================================================
+       2. LAYOUT CONTAINER & HEADER
+       ========================================================================= */
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6, #facc15);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmerText 5s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 200% center; }
+    }
+
+    .title-group p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sound-btn {
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .sound-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* =========================================================================
+       3. CARDS & SCREEN TRANSITIONS
+       ========================================================================= */
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+      animation: fadeSlideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+
+    .count-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .count-badge.villain {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    /* =========================================================================
+       4. CHARACTER & VILLAIN GRIDS
+       ========================================================================= */
+    .character-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .char-card {
+      position: relative;
+      cursor: pointer;
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      color: var(--text-main);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .char-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .char-card.selected {
+      border-color: var(--char-color, var(--accent));
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--char-color, #38bdf8) 45%, transparent);
+    }
+
+    .char-avatar {
+      font-size: 1.9rem;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .char-card.selected .char-avatar,
+    .char-card:hover .char-avatar {
+      animation: bounceAvatar 1s ease infinite;
+    }
+
+    @keyframes bounceAvatar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px) scale(1.08); }
+    }
+
+    .char-name {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--char-color, #fff);
+    }
+
+    .char-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       5. DIFFICULTY, MODE & 2-PLAYER SETUP CONTROLS
+       ========================================================================= */
+    .setup-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      flex: 1;
+      min-width: 90px;
+      cursor: pointer;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .choice-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .choice-btn.active {
+      border-color: var(--btn-color, var(--accent));
+      background: color-mix(in srgb, var(--btn-color, #38bdf8) 18%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--btn-color, #38bdf8) 35%, transparent);
+    }
+
+    .custom-word-box {
+      margin-bottom: 20px;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed rgba(192, 132, 252, 0.5);
+      animation: fadeSlideIn 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      flex: 1;
+      width: 100%;
+      min-width: 160px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .primary-btn {
+      cursor: pointer;
+      width: 100%;
+      padding: 15px 22px;
+      border: none;
+      border-radius: 16px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #0f172a;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+      background-size: 200% auto;
+      box-shadow: 0 10px 28px rgba(192, 132, 252, 0.35);
+      transition: transform 0.2s ease, background-position 0.4s ease, box-shadow 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      background-position: right center;
+      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.45);
+    }
+
+    .secondary-btn {
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      color: #fda4af;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. PASS-THE-SCREEN HANDOFF PANEL (FOR 2-PLAYER MODE)
+       ========================================================================= */
+    .handoff-box {
+      text-align: center;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .handoff-icon {
+      font-size: 3.4rem;
+      animation: bounceAvatar 1.6s ease infinite;
+    }
+
+    .handoff-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .handoff-sub {
+      color: var(--text-muted);
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       7. GAME BOARD, HERO VS VILLAIN BANNER, CLUES & ANIMATED TILES
+       ========================================================================= */
+    .matchup-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.12), rgba(244, 63, 94, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .matchup-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .villain-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid var(--villain-color, #f43f5e);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--villain-color, #f43f5e) 45%, transparent);
+      transition: transform 0.25s ease, filter 0.3s ease, opacity 0.3s ease;
+    }
+
+    .villain-badge.rattled {
+      animation: boardShake 0.4s ease;
+      border-color: #fb923c;
+    }
+
+    .villain-badge.laughing {
+      animation: bounceAvatar 0.45s ease 2;
+      box-shadow: 0 0 26px color-mix(in srgb, var(--villain-color, #f43f5e) 75%, transparent);
+    }
+
+    .villain-badge.defeated {
+      filter: grayscale(0.8);
+      opacity: 0.6;
+      transform: rotate(-10deg) scale(0.92);
+      border-color: #94a3b8;
+      box-shadow: none;
+    }
+
+    .villain-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #fecdd3;
+      background: rgba(244, 63, 94, 0.24);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+    }
+
+    .game-header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    @media (max-width: 680px) {
+      .game-header {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+      .active-villain {
+        flex-direction: row-reverse;
+        text-align: left !important;
+      }
+    }
+
+    .active-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: start;
+    }
+
+    .active-villain {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: end;
+      text-align: right;
+    }
+
+    @media (max-width: 680px) {
+      .active-hero,
+      .active-villain {
+        justify-self: center;
+      }
+    }
+
+    .vs-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vs-pill {
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.25), rgba(244, 63, 94, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #f8fafc;
+    }
+
+    .hero-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      background: rgba(255, 255, 255, 0.09);
+      border: 2px solid var(--hero-color, var(--accent));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--hero-color, #38bdf8) 40%, transparent);
+      animation: bounceAvatar 2.2s ease-in-out infinite;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-top: 2px;
+    }
+
+    .lives-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 175px;
+    }
+
+    .villain-taunt {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      margin-top: 12px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .villain-taunt.rattled {
+      background: rgba(251, 146, 60, 0.14);
+      border-color: rgba(251, 146, 60, 0.45);
+      color: #fed7aa;
+    }
+
+    .villain-taunt.defeated {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
+    }
+
+    .hearts-row {
+      display: flex;
+      gap: 5px;
+      font-size: 1.25rem;
+    }
+
+    .heart {
+      transition: transform 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+    }
+
+    .heart.lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+      transform: scale(0.75);
+    }
+
+    .lives-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .lives-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    /* Word Tiles */
+    .word-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 24px 0 14px;
+      min-height: 68px;
+    }
+
+    .tile {
+      width: clamp(44px, 8vw, 58px);
+      height: clamp(54px, 9vw, 66px);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+      font-weight: 900;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .tile.revealed {
+      color: #ffffff;
+      border-color: #4ade80;
+      background: linear-gradient(160deg, rgba(34, 197, 94, 0.35), rgba(16, 185, 129, 0.18));
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35), inset 0 -4px 0 rgba(21, 128, 61, 0.5);
+      animation: tilePop 0.42s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    .tile.missed-reveal {
+      color: #fecdd3;
+      border-color: #fb7185;
+      background: rgba(244, 63, 94, 0.25);
+      animation: tilePop 0.4s ease;
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(0.7) rotateX(90deg); }
+      60% { transform: scale(1.14) rotateX(0deg); }
+      100% { transform: scale(1) rotateX(0deg); }
+    }
+
+    .shake {
+      animation: boardShake 0.4s ease;
+    }
+
+    @keyframes boardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    /* Revealed Related-Word Clue Pills */
+    .clue-shelf {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .clue-chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(192, 132, 252, 0.2);
+      border: 1px solid rgba(216, 180, 254, 0.55);
+      color: #f3e8ff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    /* Speech bubble feedback */
+    .speech-bubble {
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .speech-bubble.hit {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(74, 222, 128, 0.5);
+      color: #bbf7d0;
+    }
+
+    .speech-bubble.miss {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+    }
+
+    .speech-bubble.hint {
+      background: rgba(192, 132, 252, 0.18);
+      border-color: rgba(216, 180, 254, 0.55);
+      color: #f3e8ff;
+    }
+
+    /* =========================================================================
+       8. QUESTION INPUT, QUICK CHIPS, Q&A LOG & GUESS BAR
+       ========================================================================= */
+    .qa-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .question-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ask-btn {
+      cursor: pointer;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.94rem;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease;
+    }
+
+    .ask-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.4);
+    }
+
+    .ask-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .quick-questions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .quick-chip {
+      cursor: pointer;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .quick-chip:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .quick-chip.asked {
+      opacity: 0.48;
+      border-style: dashed;
+    }
+
+    .quick-chip:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .qa-log {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .qa-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 10px 6px;
+      opacity: 0.85;
+    }
+
+    .qa-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.88rem;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .qa-q {
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .qa-a {
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .qa-a.yes {
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+    }
+
+    .qa-a.no {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(251, 113, 133, 0.5);
+      color: #fecdd3;
+    }
+
+    .qa-a.info {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+    }
+
+    .questions-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    select.styled-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .quick-start-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.14), rgba(192, 132, 252, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+
+    .quick-start-btn {
+      cursor: pointer;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f472b6);
+      background-size: 200% auto;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+      transition: transform 0.18s ease, background-position 0.35s ease;
+    }
+
+    .quick-start-btn:hover {
+      transform: translateY(-2px);
+      background-position: right center;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .end-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .end-actions .primary-btn {
+      flex: 2;
+      min-width: 180px;
+    }
+
+    .end-actions .secondary-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 14px 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating ambient background lights -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="app">
+    <!-- Top Header & Live Scoreboard -->
+    <header class="top-bar">
+      <div class="title-group">
+        <h1>Word Guess Arcade</h1>
+        <p>Ask clever questions to unmask the secret word before your chances run out!</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill">🏆 Wins: <span id="stat-wins">0/0</span></div>
+        <div class="stat-pill">🔥 Streak: <span id="stat-streak">0</span></div>
+        <button id="sound-toggle" class="sound-btn" type="button">🔊 Sound On</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP (Hero, Villain, Difficulty, Mode) -->
+    <section id="setup-screen" class="panel">
+      <div class="quick-start-bar">
+        <div id="top-matchup-preview" class="matchup-side" style="flex-wrap: wrap; gap: 10px;"></div>
+        <button id="quick-start-btn" class="quick-start-btn" type="button">⚡ Pick a Word &amp; Play Now</button>
+      </div>
+
+      <div class="section-title">
+        1. Choose Your Hero
+        <span id="char-count" class="count-badge"></span>
+      </div>
+      <div id="character-grid" class="character-grid"></div>
+
+      <div class="section-title">
+        2. Choose Your Villain Rival
+        <span id="villain-count" class="count-badge villain"></span>
+      </div>
+      <div id="villain-grid" class="character-grid"></div>
+
+      <div class="setup-row">
+        <div>
+          <div class="section-title">3. Difficulty Level</div>
+          <div id="difficulty-group" class="pill-group">
+            <button class="choice-btn active" type="button" data-diff="easy" style="--btn-color: #22c55e">
+              Easy <small>12 Qs · 6 guesses</small>
+            </button>
+            <button class="choice-btn" type="button" data-diff="medium" style="--btn-color: #facc15">
+              Medium <small>10 Qs · 4 guesses</small>
+            </button>
+            <button class="choice-btn" type="button" data-diff="hard" style="--btn-color: #f43f5e">
+              Hard <small>8 Qs · 3 guesses</small>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title">4. Who Picks the Word?</div>
+          <div id="mode-group" class="pill-group">
+            <button class="choice-btn active" type="button" data-mode="computer" style="--btn-color: #f43f5e">
+              😈 Vs. Villain <small>Villain picks a word</small>
+            </button>
+            <button class="choice-btn" type="button" data-mode="custom" style="--btn-color: #c084fc">
+              👥 Pass &amp; Play <small>I create, friend guesses</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shown only when "Pass & Play" (custom word) mode is active -->
+      <div id="custom-word-box" class="custom-word-box hidden">
+        <div class="custom-grid">
+          <div>
+            <label class="field-label" for="creator-name-input">Your Name (Word Creator):</label>
+            <input id="creator-name-input" type="text" placeholder="Player 1" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="guesser-name-input">Other Person's Name (Guesser):</label>
+            <input id="guesser-name-input" type="text" placeholder="Player 2" autocomplete="off" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="custom-word-input">
+            Secret Word (hidden so the guesser can't peek!):
+          </label>
+          <div class="input-wrap">
+            <input id="custom-word-input" type="password" placeholder="Letters A-Z only (min 2)..." autocomplete="off" />
+            <button id="toggle-peek-btn" class="secondary-btn" type="button">👁️ Peek</button>
+          </div>
+        </div>
+
+        <div class="custom-grid">
+          <div>
+            <label class="field-label" for="custom-hint-input">
+              Related Hint Words (comma-separated, e.g. <em>ocean, mammal</em>):
+            </label>
+            <input id="custom-hint-input" type="text" placeholder="Optional clue words related to your secret word..." autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="custom-category-select">
+              Word Category (helps answer questions!):
+            </label>
+            <select id="custom-category-select" class="styled-select">
+              <option value="other">✨ General / Other</option>
+              <option value="animal">🐾 Animal / Creature</option>
+              <option value="food">🍔 Food / Drink</option>
+              <option value="nature">🌿 Nature / Space</option>
+              <option value="object">🛠️ Object / Tech</option>
+              <option value="place">🏰 Place / Building</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="setup-error" class="error-msg hidden"></div>
+      </div>
+
+      <div id="matchup-preview" class="matchup-banner"></div>
+      <button id="start-btn" class="primary-btn" type="button">🚀 Start Game</button>
+    </section>
+
+    <!-- SCREEN 1.5: PASS-THE-SCREEN HANDOFF (2-Player Pass & Play) -->
+    <section id="handoff-screen" class="panel hidden">
+      <div class="handoff-box">
+        <div class="handoff-icon">🤫</div>
+        <div id="handoff-title" class="handoff-title">Secret Word Locked In!</div>
+        <p id="handoff-sub" class="handoff-sub">
+          Pass the screen to Player 2! No peeking at the creator's secret.
+        </p>
+        <button id="ready-guess-btn" class="primary-btn" style="max-width: 340px;" type="button">
+          👀 I'm Ready to Guess!
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAME BOARD -->
+    <section id="game-screen" class="panel hidden">
+      <div class="game-header">
+        <div class="active-hero">
+          <div id="hero-badge" class="hero-badge">🧙</div>
+          <div>
+            <div style="font-size: 1.1rem; font-weight: 800;" id="hero-name">Nova</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="hero-role">Word Wizard</div>
+          </div>
+        </div>
+
+        <div class="vs-center">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;">
+            <span class="vs-pill">⚔️ VS</span>
+            <span id="round-diff-badge" class="badge-tag">Easy</span>
+            <span id="questions-left-pill" class="questions-pill">❓ 12/12 Qs</span>
+          </div>
+          <div class="lives-wrap">
+            <div id="hearts-row" class="hearts-row"></div>
+            <div class="lives-bar-bg">
+              <div id="lives-bar-fill" class="lives-bar-fill"></div>
+            </div>
+            <small id="lives-text" style="color: var(--text-muted); font-weight: 700;"></small>
+          </div>
+        </div>
+
+        <div class="active-villain">
+          <div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: #fb7185;" id="villain-name">Lord Cipher</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);" id="villain-role">The Word Villain</div>
+            <div style="font-size: 0.76rem; font-weight: 800; color: #fda4af; margin-top: 2px;" id="villain-lock">🔒 Vault Locked</div>
+          </div>
+          <div id="villain-badge" class="villain-badge">😈</div>
+        </div>
+      </div>
+
+      <!-- Villain Taunt Bar -->
+      <div id="villain-taunt" class="villain-taunt">😈 Lord Cipher: "My secret word vault is unbreakable!"</div>
+
+      <!-- Animated Letter Tiles -->
+      <div id="word-tiles" class="word-tiles"></div>
+
+      <!-- Related-Word Clue Chips (populated when player uses Hint) -->
+      <div id="clue-shelf" class="clue-shelf hidden"></div>
+
+      <!-- Character Reaction / Feedback Bubble -->
+      <div id="speech-bubble" class="speech-bubble">Type a question below to interrogate the villain, then guess the word!</div>
+
+      <!-- Question-Asking Panel & Q&A History -->
+      <div id="qa-panel" class="qa-panel">
+        <div class="question-bar">
+          <input
+            id="question-input"
+            type="text"
+            placeholder="Ask a question... (e.g. Is it alive? Is it in space? Does it contain E?)"
+            autocomplete="off"
+          />
+          <button id="ask-btn" class="ask-btn" type="button">❓ Ask Question</button>
+        </div>
+
+        <div id="quick-questions" class="quick-questions"></div>
+
+        <div id="qa-log" class="qa-log">
+          <div class="qa-empty">No questions asked yet—ask one above or click a quick question!</div>
+        </div>
+      </div>
+
+      <!-- Whole Word Guess & Hint Controls -->
+      <div id="play-controls" class="action-bar">
+        <input id="whole-word-input" type="text" placeholder="Ready to crack it? Type your word guess..." autocomplete="off" />
+        <button id="guess-word-btn" class="secondary-btn" type="button">🎯 Guess Word</button>
+        <button id="hint-btn" class="secondary-btn" type="button">💡 Word Clue (-1 life)</button>
+        <button id="quit-round-btn" class="secondary-btn" type="button">↩ Setup</button>
+      </div>
+
+      <!-- Shown after Win or Loss -->
+      <div id="end-actions" class="end-actions hidden">
+        <button id="play-again-btn" class="primary-btn" type="button">🔄 Play Again</button>
+        <button id="change-setup-btn" class="secondary-btn" type="button">🎭 Change Hero / Level</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. GAME DATA (Villains, Heroes, Words + Related-Word Hints)
+    // =========================================================================
+    const VILLAINS = [
+      {
+        id: "cipher",
+        name: "Lord Cipher",
+        role: "The Word Villain",
+        avatar: "😈",
+        defeatedAvatar: "😵",
+        color: "#f43f5e",
+        introLines: [
+          "My secret word vault is unbreakable!",
+          "Pick all the letters you want—you'll never crack my code!",
+          "One wrong move and your lives are mine!",
+        ],
+        hitLines: [
+          "Gah! Don't touch my letters!",
+          "Lucky guess, hero! That won't save you!",
+          "No! My word lock is cracking!",
+        ],
+        missLines: [
+          "MWAHAHA! Another life drained!",
+          "Wrong letter! My vault grows stronger!",
+          "Haha! You're falling right into my trap!",
+        ],
+        hintLines: [
+          "Hmph! Take a clue then—it still cost you a life!",
+          "Fine, peek at a clue! You'll never solve it in time!",
+        ],
+        winLine: "NOOO! My vault shattered! You defeated me!",
+        loseLine: "MWAHAHA! The secret word remains locked in my vault!",
+      },
+      {
+        id: "hex",
+        name: "Madam Hex",
+        role: "Curse Weaver",
+        avatar: "🧙‍♀️",
+        defeatedAvatar: "😵‍💫",
+        color: "#a855f7",
+        introLines: [
+          "Bubble, toil, and scrambled letters—good luck!",
+          "I cast a silence spell over this entire word!",
+        ],
+        hitLines: [
+          "Hiss! Who broke part of my hex?!",
+          "Stop unraveling my enchantment!",
+        ],
+        missLines: [
+          "Cackle! The curse claims another heart!",
+          "Wrong rune! My cauldron boils with glee!",
+        ],
+        hintLines: [
+          "Trading a life for a potion clue? How delicious!",
+        ],
+        winLine: "My spellbook! Shattered into stardust!",
+        loseLine: "Heeheehee! Sealed away by pure word magic!",
+      },
+      {
+        id: "kraken",
+        name: "Kraken",
+        role: "Abyssal Raider",
+        avatar: "🐙",
+        defeatedAvatar: "🫧",
+        color: "#06b6d4",
+        introLines: [
+          "My tentacles guard every letter in the deep!",
+          "Dive if you dare—this word sinks all heroes!",
+        ],
+        hitLines: [
+          "Blub! Let go of that letter!",
+          "Splash! A direct hit to the reef!",
+        ],
+        missLines: [
+          "SPLASH! Dragged beneath the waves!",
+          "Ink cloud! You missed by a nautical mile!",
+        ],
+        hintLines: [
+          "A message in a bottle? It'll cost you a life!",
+        ],
+        winLine: "Back to the abyss... you conquered the Kraken!",
+        loseLine: "Another ship sunk to the ocean floor!",
+      },
+      {
+        id: "fang",
+        name: "Count Fang",
+        role: "Night Baron",
+        avatar: "🧛",
+        defeatedAvatar: "🦇",
+        color: "#e11d48",
+        introLines: [
+          "I vant to lock your letters in the castle forever!",
+          "Midnight falls, and my secret word awakens!",
+        ],
+        hitLines: [
+          "Agh! Daylight burns my letters!",
+          "Stop poking holes in my cloak!",
+        ],
+        missLines: [
+          "Bwahaha! Another bite out of your lives!",
+          "Missed! The bats laugh in the rafters!",
+        ],
+        hintLines: [
+          "A silver clue? It drains your strength!",
+        ],
+        winLine: "Too bright! I vanish into the dawn!",
+        loseLine: "The castle doors lock until tomorrow night!",
+      },
+      {
+        id: "virusx",
+        name: "Virus X",
+        role: "Rogue Malware",
+        avatar: "🦠",
+        defeatedAvatar: "💥",
+        color: "#84cc16",
+        introLines: [
+          "ENCRYPTING WORD... DECRYPTION PROBABILITY: 0%!",
+          "I've infected the keyboard—watch your step!",
+        ],
+        hitLines: [
+          "ERROR! Firewall breached!",
+          "WARNING! Patch detected!",
+        ],
+        missLines: [
+          "GLITCH! Corrupted another life!",
+          "ACCESS DENIED! Try again, human!",
+        ],
+        hintLines: [
+          "Debug log unlocked—system life deducted!",
+        ],
+        winLine: "CRITICAL FAILURE! Virus X deleted!",
+        loseLine: "SYSTEM LOCKED! Virus X owns the mainframe!",
+      },
+      {
+        id: "malakor",
+        name: "Malakor",
+        role: "Shadow Knight",
+        avatar: "⚔️",
+        defeatedAvatar: "🏳️",
+        color: "#6366f1",
+        introLines: [
+          "Draw your blade, hero—this fortress word holds firm!",
+          "No knight has ever breached my iron cipher!",
+        ],
+        hitLines: [
+          "Clang! My armor cracked!",
+          "A worthy strike! Keep fighting!",
+        ],
+        missLines: [
+          "Parried! My shield deflects your guess!",
+          "You swing at shadows, challenger!",
+        ],
+        hintLines: [
+          "A scout's tip costs heavy stamina!",
+        ],
+        winLine: "I yield! You have bested the Shadow Knight!",
+        loseLine: "The fortress stands unbroken!",
+      },
+      {
+        id: "frostbite",
+        name: "Frostbite",
+        role: "Blizzard Queen",
+        avatar: "🥶",
+        defeatedAvatar: "💧",
+        color: "#38bdf8",
+        introLines: [
+          "Let's see how fast you guess in sub-zero silence!",
+          "Every tile is frozen solid in glacial ice!",
+        ],
+        hitLines: [
+          "Thaw?! Who turned up the heat?!",
+          "Crack! My ice wall is melting!",
+        ],
+        missLines: [
+          "Frozen solid! Another life iced over!",
+          "Brrr! Wrong letter in the blizzard!",
+        ],
+        hintLines: [
+          "A warm lantern clue—at a freezing price!",
+        ],
+        winLine: "Melted away! Spring returns to the board!",
+        loseLine: "Endless winter claims this puzzle!",
+      },
+      {
+        id: "pyroclast",
+        name: "Pyroclast",
+        role: "Magma Titan",
+        avatar: "🌋",
+        defeatedAvatar: "🪨",
+        color: "#f97316",
+        introLines: [
+          "Rumble! My volcanic word burns too hot to touch!",
+          "Step into the crater and face the heat!",
+        ],
+        hitLines: [
+          "Rumble! You cooled my lava!",
+          "Gah! Stop chipping my obsidian vault!",
+        ],
+        missLines: [
+          "ERUPTION! Watch those flying embers!",
+          "Scorched! That guess went up in smoke!",
+        ],
+        hintLines: [
+          "Sparks reveal a clue, but burn a heart!",
+        ],
+        winLine: "Cooled to stone! The volcano goes quiet!",
+        loseLine: "BOOM! The magma vault stays sealed!",
+      },
+      {
+        id: "grim",
+        name: "Reaper Grim",
+        role: "Riddle Keeper",
+        avatar: "💀",
+        defeatedAvatar: "🦴",
+        color: "#94a3b8",
+        introLines: [
+          "Tick-tock... your lives belong to the crypt!",
+          "Solve my riddle before the final chime!",
+        ],
+        hitLines: [
+          "Rattle! How did you know that letter?!",
+          "My bones are shaking!",
+        ],
+        missLines: [
+          "Dong! The bell tolls for one less life!",
+          "Wrong guess... the crypt echoes!",
+        ],
+        hintLines: [
+          "A whisper from the tomb costs dearly...",
+        ],
+        winLine: "My rattle stops... you outsmarted Grim!",
+        loseLine: "The crypt closes its iron gates!",
+      },
+      {
+        id: "jinx",
+        name: "Jinx",
+        role: "Chaos Jester",
+        avatar: "🤡",
+        defeatedAvatar: "😿",
+        color: "#ec4899",
+        introLines: [
+          "Hehe! I shuffled the dictionary just to mess with you!",
+          "Pop goes the puzzle! Ready for some tricks?",
+        ],
+        hitLines: [
+          "Hey! No fair being smart!",
+          "Whoops! Stop popping my balloons!",
+        ],
+        missLines: [
+          "HONK HONK! Wrong letter, silly hero!",
+          "Pie in the face! That cost a life!",
+        ],
+        hintLines: [
+          "Sneaking a peek at my cue cards? Costs a heart!",
+        ],
+        winLine: "Aw, no fair! You ruined my prank!",
+        loseLine: "TA-DA! The joke's on you this round!",
+      },
+      {
+        id: "zeph",
+        name: "Pharaoh Zeph",
+        role: "Tomb Guardian",
+        avatar: "🦂",
+        defeatedAvatar: "⏳",
+        color: "#eab308",
+        introLines: [
+          "My pyramid hieroglyphs have stood for 3,000 years!",
+          "Only a true scholar can read this chamber!",
+        ],
+        hitLines: [
+          "By the sands! You decoded a glyph!",
+          "Stop unlocking the golden sarcophagus!",
+        ],
+        missLines: [
+          "Sandstorm! Your trail is buried!",
+          "The scarabs swarm—one life lost!",
+        ],
+        hintLines: [
+          "Read the ancient scroll—for a tribute!",
+        ],
+        winLine: "The pyramid opens! Treasure belongs to you!",
+        loseLine: "Sealed beneath the desert dunes forever!",
+      },
+      {
+        id: "omega9",
+        name: "Omega-9",
+        role: "Doom Mech",
+        avatar: "🦾",
+        defeatedAvatar: "⚙️",
+        color: "#ef4444",
+        introLines: [
+          "TITANIUM LOCKS ENGAGED. DEFEAT PROBABILITY: 99%.",
+          "PREPARE FOR MAXIMUM LETTER RESISTANCE.",
+        ],
+        hitLines: [
+          "CLANG! ARMOR INTEGRITY DROPPING!",
+          "ALERT! TARGET HIT CORE CIPHER!",
+        ],
+        missLines: [
+          "LASER DEFLECTION SUCCESSFUL! LIFE REDUCED!",
+          "NEGATIVE MATCH. SHIELD AT FULL POWER!",
+        ],
+        hintLines: [
+          "SCANNER OVERRIDE ACCEPTED. ENERGY COST: 1 LIFE.",
+        ],
+        winLine: "SYSTEM OFFLINE... HERO VICTORY CONFIRMED.",
+        loseLine: "MISSION COMPLETE. OMEGA-9 REMAINS UNDEFEATED.",
+      },
+      {
+        id: "greedclaw",
+        name: "Greedclaw",
+        role: "Vault Goblin",
+        avatar: "👺",
+        defeatedAvatar: "💨",
+        color: "#22c55e",
+        introLines: [
+          "Shiny letters! Mine, all mine! Stay away!",
+          "You'll never get your hands on my word hoard!",
+        ],
+        hitLines: [
+          "Ack! Stop stealing my shiny letters!",
+          "Hands off the treasure!",
+        ],
+        missLines: [
+          "Heh heh! Clumsy hero—dropped a life!",
+          "Trapdoor! Greedclaw keeps the gold!",
+        ],
+        hintLines: [
+          "Pay one life toll for a tiny goblin hint!",
+        ],
+        winLine: "NOOO! My shiny treasure word is gone!",
+        loseLine: "Hehehe! Greedclaw hoards another win!",
+      },
+      {
+        id: "widow",
+        name: "Widow Silk",
+        role: "Web Master",
+        avatar: "🕷️",
+        defeatedAvatar: "🕸️",
+        color: "#c084fc",
+        introLines: [
+          "Step into my web of tangled syllables...",
+          "Every wrong letter weaves the trap tighter!",
+        ],
+        hitLines: [
+          "Snap! You cut one of my silk threads!",
+          "Stop wriggling free!",
+        ],
+        missLines: [
+          "Caught in the web! One life tangled!",
+          "Struggle all you want—that letter isn't here!",
+        ],
+        hintLines: [
+          "Pulling a thread reveals a clue—at a cost!",
+        ],
+        winLine: "My web is torn! You slipped right through!",
+        loseLine: "Wrapped up neatly in silk!",
+      },
+      {
+        id: "tempest",
+        name: "Tempest",
+        role: "Vortex Mage",
+        avatar: "🌪️",
+        defeatedAvatar: "☁️",
+        color: "#60a5fa",
+        introLines: [
+          "Hold onto your hat—this cyclone hides every clue!",
+          "My gale winds blow wrong guesses away!",
+        ],
+        hitLines: [
+          "Whoa! You pierced the eye of the storm!",
+          "My whirlwind is slowing down!",
+        ],
+        missLines: [
+          "WHOOSH! Swept away by the gale!",
+          "Thunderclap! One life blown off course!",
+        ],
+        hintLines: [
+          "A calm breeze brings a clue—for a life!",
+        ],
+        winLine: "Clear skies ahead... the storm is vanquished!",
+        loseLine: "Carried away into the tornado!",
+      },
+      {
+        id: "zorgon",
+        name: "Zorgon",
+        role: "Galaxy Invader",
+        avatar: "👽",
+        defeatedAvatar: "🛸",
+        color: "#4ade80",
+        introLines: [
+          "Greetings, Earthling! Crack this cosmic code or surrender!",
+          "My UFO tractor beam locks every letter tight!",
+        ],
+        hitLines: [
+          "Zorp! How do humans know our alphabet?!",
+          "Shields wavering on saucer deck!",
+        ],
+        missLines: [
+          "ZAP! Tractor beam took one of your lives!",
+          "Bleeb-blorp! Wrong Earth letter!",
+        ],
+        hintLines: [
+          "Translating alien clue... costs 1 life unit!",
+        ],
+        winLine: "Warp drive! Retreating back to Mars!",
+        loseLine: "Earth's word puzzle belongs to Zorgon!",
+      },
+      {
+        id: "kingjaw",
+        name: "King Jaw",
+        role: "Swamp Tyrant",
+        avatar: "🐊",
+        defeatedAvatar: "🫧",
+        color: "#10b981",
+        introLines: [
+          "Snap! Welcome to the murky word bayou!",
+          "Watch your fingers near these letter tiles!",
+        ],
+        hitLines: [
+          "Chomp! Hey, that tickled my scales!",
+          "Stop splashing in my swamp!",
+        ],
+        missLines: [
+          "SNAP! Lost a life in the mud!",
+          "Missed! King Jaw rules the bayou!",
+        ],
+        hintLines: [
+          "A firefly clue over the marsh—costs a heart!",
+        ],
+        winLine: "Swimming away... you tamed the swamp!",
+        loseLine: "Chomp chomp! Better stay out of the bayou!",
+      },
+      {
+        id: "specter",
+        name: "Specter",
+        role: "Void Phantom",
+        avatar: "👻",
+        defeatedAvatar: "✨",
+        color: "#a78bfa",
+        introLines: [
+          "Booo! These invisible letters haunt the board!",
+          "Can you catch a word made of pure mist?",
+        ],
+        hitLines: [
+          "Oooooh! You saw right through me!",
+          "Stop shining light on my secret!",
+        ],
+        missLines: [
+          "BOO! Scared away another life!",
+          "Your guess passed right through thin air!",
+        ],
+        hintLines: [
+          "A ghostly whisper echoes a clue...",
+        ],
+        winLine: "Poof! Vanishing into harmless sparkles!",
+        loseLine: "Haunted forever by the mystery word!",
+      },
+      {
+        id: "brutus",
+        name: "Brutus",
+        role: "Iron Crusher",
+        avatar: "🦍",
+        defeatedAvatar: "💫",
+        color: "#fb923c",
+        introLines: [
+          "ROAR! Nobody smashes through Brutus's iron padlock!",
+          "Bring your strongest hero—I dare you!",
+        ],
+        hitLines: [
+          "GRR! That actually dented my padlock!",
+          "Hey! Stop hitting so hard!",
+        ],
+        missLines: [
+          "SMASH! Brutus pounds the ground—minus one life!",
+          "Weak swing! Try harder, tiny hero!",
+        ],
+        hintLines: [
+          "Brutus throws a clue—and takes a life!",
+        ],
+        winLine: "Whoa... dizzy! You outmuscled Brutus!",
+        loseLine: "ROAR! Brutus remains undefeated champ!",
+      },
+    ];
+
+    const CHARACTERS = [
+      {
+        id: "nova",
+        name: "Nova",
+        role: "Word Wizard",
+        avatar: "🧙",
+        color: "#c084fc",
+        hintLine: "Nova gazes into the crystal ball for a clue!",
+        winLine: "Pure word magic! Nova salutes your brainpower!",
+        loseLine: "The spell fizzled out... Nova is ready for a rematch!",
+      },
+      {
+        id: "byte",
+        name: "Byte",
+        role: "Cyber Bot",
+        avatar: "🤖",
+        color: "#38bdf8",
+        hintLine: "Byte searches the dictionary database for a related word!",
+        winLine: "100% logic match! Byte awards you a golden microchip!",
+        loseLine: "System overload! Byte suggests rebooting for round two!",
+      },
+      {
+        id: "thorin",
+        name: "Thorin",
+        role: "Thunder Hero",
+        avatar: "⚡",
+        color: "#facc15",
+        hintLine: "Thorin strikes the sky and uncovers a clue word!",
+        winLine: "Thunderous victory! Thorin raises the hammer in cheer!",
+        loseLine: "The storm passed, hero. Grab your hammer and try again!",
+      },
+      {
+        id: "shadow",
+        name: "Shadow",
+        role: "Stealth Ninja",
+        avatar: "🥷",
+        color: "#818cf8",
+        hintLine: "Shadow whispers a secret clue word from the shadows!",
+        winLine: "Silent and deadly accuracy! Shadow bows respectfully.",
+        loseLine: "Vanished in a puff of smoke... Shadow awaits your return!",
+      },
+      {
+        id: "blaze",
+        name: "Blaze",
+        role: "Pixel Dragon",
+        avatar: "🐉",
+        color: "#f43f5e",
+        hintLine: "Blaze sparks up a fiery clue word!",
+        winLine: "ROAR! Blaze launches celebratory fireworks into the sky!",
+        loseLine: "Out of fire for now... Blaze wants another shot at that word!",
+      },
+      {
+        id: "luna",
+        name: "Luna",
+        role: "Space Explorer",
+        avatar: "👩‍🚀",
+        color: "#e2e8f0",
+        hintLine: "Luna radios back a clue word from orbit!",
+        winLine: "Mission accomplished! Luna plants a flag on victory planet!",
+        loseLine: "Lost in deep space... Luna plots a new course!",
+      },
+      {
+        id: "sherlock",
+        name: "Sherlock",
+        role: "Master Detective",
+        avatar: "🕵️",
+        color: "#4ade80",
+        hintLine: "Sherlock spots a connected clue in his notebook!",
+        winLine: "Elementary! Sherlock closes the case in record time!",
+        loseLine: "A baffling mystery! Sherlock reopens the case file!",
+      },
+      {
+        id: "fin",
+        name: "Fin",
+        role: "Sky Pirate",
+        avatar: "🏴‍☠️",
+        color: "#22d3ee",
+        hintLine: "Captain Fin reads a clue off the treasure map!",
+        winLine: "Ahoy! Captain Fin shares the treasure chest with you!",
+        loseLine: "Walked the plank this time—hoist the sails for another round!",
+      },
+      {
+        id: "aria",
+        name: "Aria",
+        role: "Starlight Bard",
+        avatar: "🎸",
+        color: "#f472b6",
+        hintLine: "Aria strums a melody that echoes a secret clue!",
+        winLine: "Encore! Aria plays a victory solo just for you!",
+        loseLine: "A snapped string... Aria tunes up for the next song!",
+      },
+      {
+        id: "rex",
+        name: "Rex",
+        role: "Dino Scholar",
+        avatar: "🦖",
+        color: "#84cc16",
+        hintLine: "Professor Rex digs up a fossilized clue word!",
+        winLine: "Dino-mite! Rex stomps with prehistoric joy!",
+        loseLine: "Extinct this round—Rex grabs his magnifying glass for another dig!",
+      },
+      {
+        id: "frost",
+        name: "Frost",
+        role: "Ice Guardian",
+        avatar: "❄️",
+        color: "#67e8f9",
+        hintLine: "Frost carves a shimmering clue into the ice!",
+        winLine: "Cool as ice! Frost crowns you champion of the tundra!",
+        loseLine: "Frozen out! Frost melts the board for a fresh start!",
+      },
+      {
+        id: "ember",
+        name: "Ember",
+        role: "Phoenix Spirit",
+        avatar: "🔥",
+        color: "#fb923c",
+        hintLine: "Ember illuminates a glowing clue in the flames!",
+        winLine: "Blazing glory! Ember rises in golden sparks!",
+        loseLine: "Ashes to victory next time—Ember reignites your courage!",
+      },
+      {
+        id: "pip",
+        name: "Pip",
+        role: "Acorn Knight",
+        avatar: "🐿️",
+        color: "#f59e0b",
+        hintLine: "Sir Pip pulls a hidden clue out of his oak stash!",
+        winLine: "Huzzah! Sir Pip salutes you with a golden acorn!",
+        loseLine: "Outsmarted by the forest! Pip readies his tiny shield again!",
+      },
+      {
+        id: "zara",
+        name: "Zara",
+        role: "Time Traveler",
+        avatar: "⏳",
+        color: "#a78bfa",
+        hintLine: "Zara peeks into the future to fetch a clue word!",
+        winLine: "Right on timeline! Zara logs a historic win!",
+        loseLine: "A temporal paradox! Zara rewinds the clock for round two!",
+      },
+      {
+        id: "mochi",
+        name: "Mochi",
+        role: "Pastry Chef",
+        avatar: "🧁",
+        color: "#f9a8d4",
+        hintLine: "Chef Mochi sprinkles a sweet clue onto the plate!",
+        winLine: "Chef's kiss! Mochi bakes a giant victory cupcake!",
+        loseLine: "Burnt the batch—Mochi preheats the oven for another try!",
+      },
+      {
+        id: "echo",
+        name: "Echo",
+        role: "Neon DJ",
+        avatar: "🎧",
+        color: "#2dd4bf",
+        hintLine: "DJ Echo drops a beat with a hidden clue sample!",
+        winLine: "Absolute banger! Echo lights up the whole dance floor!",
+        loseLine: "Track skipped! Echo cues up the remix for you!",
+      },
+      {
+        id: "atlas",
+        name: "Atlas",
+        role: "Titan Explorer",
+        avatar: "🧭",
+        color: "#fbbf24",
+        hintLine: "Atlas points the compass toward a helpful clue!",
+        winLine: "Uncharted territory conquered! Atlas cheers your skill!",
+        loseLine: "Lost in the canyon—Atlas unfolds a brand-new map!",
+      },
+      {
+        id: "coral",
+        name: "Coral",
+        role: "Ocean Mermaid",
+        avatar: "🧜‍♀️",
+        color: "#06b6d4",
+        hintLine: "Coral listens to a seashell and shares a clue!",
+        winLine: "Making waves! Coral celebrates with leaping dolphins!",
+        loseLine: "Swept out by the tide—Coral swims back for another round!",
+      },
+      {
+        id: "glitch",
+        name: "Glitch",
+        role: "Arcade Ghost",
+        avatar: "👾",
+        color: "#e879f9",
+        hintLine: "Glitch hacks the high-score screen to reveal a clue!",
+        winLine: "NEW HIGH SCORE! Glitch flashes in 8-bit rainbow!",
+        loseLine: "Insert coin to continue! Glitch resets the arcade cabinet!",
+      },
+      {
+        id: "oliver",
+        name: "Oliver",
+        role: "Wise Owl",
+        avatar: "🦉",
+        color: "#eab308",
+        hintLine: "Oliver hoots softly and shares an ancient clue!",
+        winLine: "Brilliant deduction! Oliver tips his spectacles in awe!",
+        loseLine: "A nocturnal riddle indeed—Oliver awaits your next guess!",
+      },
+      {
+        id: "vega",
+        name: "Vega",
+        role: "Comet Racer",
+        avatar: "🚀",
+        color: "#60a5fa",
+        hintLine: "Vega scans ahead at warp speed for a clue!",
+        winLine: "First across the galaxy! Vega pops the cosmic confetti!",
+        loseLine: "Engine stalled at Mach 5—Vega fuels up for another lap!",
+      },
+      {
+        id: "iris",
+        name: "Iris",
+        role: "Jungle Druid",
+        avatar: "🌿",
+        color: "#34d399",
+        hintLine: "Iris reads a clue whispered by the ancient vines!",
+        winLine: "In full bloom! Iris summons a shower of glowing petals!",
+        loseLine: "Tangling roots slowed us down—Iris clears the trail again!",
+      },
+      {
+        id: "leo",
+        name: "King Leo",
+        role: "Golden Lion",
+        avatar: "🦁",
+        color: "#fb923c",
+        hintLine: "King Leo issues a royal decree with a clue word!",
+        winLine: "Long live the word champion! King Leo roars with pride!",
+        loseLine: "The crown slipped—King Leo invites you back to the arena!",
+      },
+      {
+        id: "whiskers",
+        name: "Whiskers",
+        role: "Mystic Cat",
+        avatar: "🐱",
+        color: "#c4b5fd",
+        hintLine: "Whiskers bats a glowing yarn ball carrying a clue!",
+        winLine: "Purr-fect solve! Whiskers does a victorious tail flick!",
+        loseLine: "Curiosity got the cat this time—still 8 more lives to play!",
+      },
+    ];
+
+    // Each computer word includes related hints and traits used by the Question & Answer engine.
+    const DIFFICULTIES = {
+      easy: {
+        label: "Easy",
+        color: "#22c55e",
+        questions: 12,
+        attempts: 6,
+        words: [
+          {
+            word: "star",
+            hints: ["galaxy", "twinkle", "night"],
+            traits: { space: true, sky: true, light: true, hot: true, big: true, nature: true, science: true },
+            keywords: ["sun", "shine", "bright", "yellow", "white", "burn", "universe", "constellation"],
+          },
+          {
+            word: "moon",
+            hints: ["lunar", "crater", "night"],
+            traits: { space: true, sky: true, cold: true, big: true, nature: true, science: true, light: true },
+            keywords: ["orbit", "round", "white", "silver", "earth", "tide", "glow"],
+          },
+          {
+            word: "cake",
+            hints: ["dessert", "frosting", "birthday"],
+            traits: { food: true, edible: true, sweet: true, manmade: true, small: true, indoor: true },
+            keywords: ["bake", "oven", "sugar", "party", "slice", "candle", "flour"],
+          },
+          {
+            word: "tree",
+            hints: ["forest", "leaves", "trunk"],
+            traits: { alive: true, plant: true, big: true, outdoor: true, nature: true },
+            keywords: ["wood", "bark", "green", "brown", "branch", "roots", "shade", "tall"],
+          },
+          {
+            word: "frog",
+            hints: ["pond", "amphibian", "leap"],
+            traits: { alive: true, animal: true, water: true, swim: true, small: true, outdoor: true, nature: true },
+            keywords: ["jump", "green", "croak", "wet", "legs", "tongue", "swamp"],
+          },
+          {
+            word: "book",
+            hints: ["pages", "library", "story"],
+            traits: { manmade: true, small: true, indoor: true },
+            keywords: ["read", "paper", "words", "cover", "chapter", "school", "ink"],
+          },
+          {
+            word: "ship",
+            hints: ["ocean", "sail", "captain"],
+            traits: { manmade: true, water: true, big: true, outdoor: true },
+            keywords: ["boat", "sea", "voyage", "wood", "metal", "crew", "anchor", "float"],
+          },
+          {
+            word: "fish",
+            hints: ["swim", "gills", "aquarium"],
+            traits: { alive: true, animal: true, water: true, swim: true, edible: true, small: true, nature: true },
+            keywords: ["ocean", "sea", "scales", "fins", "pond", "river", "wet"],
+          },
+          {
+            word: "bird",
+            hints: ["wings", "feathers", "nest"],
+            traits: { alive: true, animal: true, sky: true, fly: true, small: true, outdoor: true, nature: true },
+            keywords: ["beak", "chirp", "sing", "eggs", "trees", "air"],
+          },
+          {
+            word: "lamp",
+            hints: ["light", "glow", "bulb"],
+            traits: { manmade: true, electric: true, light: true, small: true, indoor: true },
+            keywords: ["shade", "desk", "night", "bright", "switch", "glass", "room"],
+          },
+        ],
+      },
+      medium: {
+        label: "Medium",
+        color: "#facc15",
+        questions: 10,
+        attempts: 4,
+        words: [
+          {
+            word: "python",
+            hints: ["coding", "snake", "language"],
+            traits: { alive: true, animal: true, science: true, big: true, outdoor: true, nature: true },
+            keywords: ["reptile", "slither", "computer", "program", "scales", "long", "green", "tech"],
+          },
+          {
+            word: "planet",
+            hints: ["orbit", "space", "mars"],
+            traits: { space: true, sky: true, big: true, nature: true, science: true },
+            keywords: ["earth", "round", "sphere", "solar", "galaxy", "world", "gravity"],
+          },
+          {
+            word: "rocket",
+            hints: ["launch", "astronaut", "thruster"],
+            traits: { manmade: true, space: true, sky: true, fly: true, big: true, science: true, hot: true },
+            keywords: ["ship", "fire", "fast", "metal", "engine", "nasa", "orbit"],
+          },
+          {
+            word: "castle",
+            hints: ["kingdom", "knight", "moat"],
+            traits: { manmade: true, big: true, outdoor: true, place: true },
+            keywords: ["stone", "tower", "king", "queen", "medieval", "fortress", "wall", "building"],
+          },
+          {
+            word: "forest",
+            hints: ["woods", "wildlife", "pine"],
+            traits: { nature: true, outdoor: true, big: true, alive: true, plant: true, place: true },
+            keywords: ["trees", "green", "leaves", "animals", "trail", "jungle", "shade"],
+          },
+          {
+            word: "dragon",
+            hints: ["fire", "myth", "scales"],
+            traits: { mythical: true, animal: true, fly: true, sky: true, big: true, hot: true, dangerous: true },
+            keywords: ["wings", "fantasy", "treasure", "claw", "roar", "tail", "monster"],
+          },
+          {
+            word: "guitar",
+            hints: ["strings", "music", "chords"],
+            traits: { manmade: true, music: true, small: true, indoor: true },
+            keywords: ["instrument", "wood", "band", "rock", "sound", "play", "acoustic"],
+          },
+          {
+            word: "coffee",
+            hints: ["espresso", "morning", "beans"],
+            traits: { drink: true, food: true, edible: true, hot: true, manmade: true, small: true, indoor: true },
+            keywords: ["cup", "mug", "brown", "black", "caffeine", "liquid", "roast"],
+          },
+          {
+            word: "camera",
+            hints: ["photo", "lens", "shutter"],
+            traits: { manmade: true, electric: true, small: true, indoor: true, outdoor: true },
+            keywords: ["picture", "flash", "video", "click", "memory", "digital", "black"],
+          },
+          {
+            word: "bridge",
+            hints: ["river", "crossing", "arch"],
+            traits: { manmade: true, big: true, outdoor: true, water: true, place: true },
+            keywords: ["road", "steel", "stone", "car", "walk", "over", "canyon"],
+          },
+        ],
+      },
+      hard: {
+        label: "Hard",
+        color: "#f43f5e",
+        questions: 8,
+        attempts: 3,
+        words: [
+          {
+            word: "labyrinth",
+            hints: ["maze", "minotaur", "puzzle"],
+            traits: { manmade: true, big: true, mythical: true, place: true },
+            keywords: ["walls", "path", "lost", "turns", "myth", "stone", "trap"],
+          },
+          {
+            word: "astronomy",
+            hints: ["telescope", "cosmos", "stars"],
+            traits: { science: true, space: true, sky: true, nature: true, concept: true },
+            keywords: ["planets", "study", "galaxy", "night", "universe", "physics"],
+          },
+          {
+            word: "hurricane",
+            hints: ["storm", "cyclone", "wind"],
+            traits: { weather: true, nature: true, big: true, outdoor: true, water: true, sky: true, dangerous: true },
+            keywords: ["rain", "ocean", "spin", "eye", "disaster", "clouds"],
+          },
+          {
+            word: "chocolate",
+            hints: ["cocoa", "sweet", "truffle"],
+            traits: { food: true, edible: true, sweet: true, manmade: true, small: true, indoor: true },
+            keywords: ["candy", "brown", "bar", "dessert", "sugar", "milk", "dark"],
+          },
+          {
+            word: "adventure",
+            hints: ["journey", "quest", "explore"],
+            traits: { concept: true, outdoor: true },
+            keywords: ["travel", "trip", "exciting", "story", "discovery", "hero"],
+          },
+          {
+            word: "silhouette",
+            hints: ["shadow", "outline", "profile"],
+            traits: { concept: true, light: true },
+            keywords: ["dark", "black", "shape", "figure", "art"],
+          },
+          {
+            word: "algorithm",
+            hints: ["steps", "computer", "logic"],
+            traits: { science: true, manmade: true, electric: true, concept: true },
+            keywords: ["math", "code", "program", "solve", "rules", "software", "tech"],
+          },
+          {
+            word: "xylophone",
+            hints: ["percussion", "mallet", "keys"],
+            traits: { manmade: true, music: true, small: true, indoor: true },
+            keywords: ["instrument", "wood", "music", "notes", "sound", "rainbow"],
+          },
+          {
+            word: "avalanche",
+            hints: ["snowslide", "mountain", "rush"],
+            traits: { weather: true, nature: true, cold: true, big: true, outdoor: true, dangerous: true },
+            keywords: ["snow", "ice", "white", "winter", "slide", "fall"],
+          },
+          {
+            word: "quicksilver",
+            hints: ["mercury", "liquid", "metal"],
+            traits: { science: true, nature: true, cold: true, small: true },
+            keywords: ["silver", "element", "shiny", "toxic", "thermometer", "heavy"],
+          },
+        ],
+      },
+    };
+
+    const QUICK_QUESTIONS = [
+      { label: "🗂️ What category is it?", question: "What category is it?" },
+      { label: "📍 Where is it found?", question: "Where is it found?" },
+      { label: "🧬 Is it alive?", question: "Is it alive?" },
+      { label: "🐾 Is it an animal?", question: "Is it an animal?" },
+      { label: "🍔 Can you eat/drink it?", question: "Can you eat or drink it?" },
+      { label: "🛠️ Is it man-made?", question: "Is it man-made?" },
+      { label: "🌿 Found in nature?", question: "Is it found in nature?" },
+      { label: "🌌 Related to space?", question: "Is it in space?" },
+      { label: "💧 Related to water?", question: "Is it in water?" },
+      { label: "✈️ Can it fly?", question: "Can it fly?" },
+      { label: "📏 Big or small?", question: "Is it big or small?" },
+      { label: "🔢 How many vowels?", question: "How many vowels does it have?" },
+      { label: "🔤 Double letters?", question: "Does it have double letters?" },
+    ];
+
+    const TRAIT_RULES = [
+      { key: "person", regex: /\b(person|human|people|someone|man|woman|character)\b/, yes: "Yes, it is a person!", no: "No, it is not a person." },
+      { key: "alive", regex: /\b(alive|living|breathe|grow|grows)\b/, yes: "It is alive!", no: "It is not a living thing." },
+      { key: "animal", regex: /\b(animal|creature|beast|pet|wildlife|monster|mammal|reptile|amphibian|insect)\b/, yes: "It is an animal or creature!", no: "It is not an animal." },
+      { key: "plant", regex: /\b(plant|flora|leaf|leaves|wood|botanical)\b/, yes: "It is a plant or made of plants!", no: "It is not a plant." },
+      { key: "edible", regex: /\b(eat|food|edible|snack|meal|hungry|tasty|taste)\b/, yes: "You can eat or consume it!", no: "You cannot eat it." },
+      { key: "drink", regex: /\b(drink|beverage|sip|liquid)\b/, yes: "Yes, it is a drink or liquid!", no: "No, it is not a drink." },
+      { key: "sweet", regex: /\b(sweet|dessert|sugary|candy)\b/, yes: "Yes, it is sweet!", no: "No, it is not sweet." },
+      { key: "manmade", regex: /\b(man[-\s]?made|human[-\s]?made|invented|built|object|tool|device|item)\b/, yes: "Yes, it is man-made!", no: "No, it is not man-made." },
+      { key: "electric", regex: /\b(electric|electronic|electricity|battery|power|tech|technology|digital|computer)\b/, yes: "Yes, it involves electricity or tech!", no: "No, it doesn't use electricity." },
+      { key: "music", regex: /\b(music|musical|instrument|song|melody)\b/, yes: "Yes, it is related to music!", no: "No, it is not musical." },
+      { key: "space", regex: /\b(space|outer space|cosmos|universe|galaxy|astronaut|planet|star)\b/, yes: "Yes, it is connected to space!", no: "No, it is not from space." },
+      { key: "sky", regex: /\b(sky|air|cloud|clouds|atmosphere|heaven)\b/, yes: "Yes, you can find it in the sky!", no: "No, it is not found in the sky." },
+      { key: "fly", regex: /\b(fly|flies|flying|wings|soar)\b/, yes: "Yes, it can fly!", no: "No, it does not fly." },
+      { key: "water", regex: /\b(water|ocean|sea|river|lake|pond|wet|marine)\b/, yes: "Yes, it is linked to water!", no: "No, it is not linked to water." },
+      { key: "swim", regex: /\b(swim|swims|swimming|aquatic)\b/, yes: "Yes, it swims!", no: "No, it does not swim." },
+      { key: "nature", regex: /\b(nature|natural|wild|environment)\b/, yes: "Yes, it belongs to nature!", no: "No, it is not found naturally." },
+      { key: "outdoor", regex: /\b(outdoor|outdoors|outside)\b/, yes: "Yes, it is usually outdoors!", no: "No, it is not mainly outdoors." },
+      { key: "indoor", regex: /\b(indoor|indoors|inside|house|home|room)\b/, yes: "Yes, it is commonly indoors!", no: "No, it is not normally kept indoors." },
+      { key: "big", regex: /\b(big|huge|giant|large|enormous|massive|bigger|tall)\b/, yes: "Yes, it is big!", no: "No, it is not considered big." },
+      { key: "small", regex: /\b(small|tiny|little|mini|smaller|hand|pocket)\b/, yes: "Yes, it is fairly small!", no: "No, it is not small." },
+      { key: "hot", regex: /\b(hot|warm|heat|burn|burning|fire)\b/, yes: "Yes, it is hot!", no: "No, it is not hot." },
+      { key: "cold", regex: /\b(cold|cool|icy|ice|freezing|snow|winter)\b/, yes: "Yes, it is cold!", no: "No, it is not cold." },
+      { key: "light", regex: /\b(light|glow|glows|shine|shines|bright|lamp)\b/, yes: "Yes, it emits or involves light!", no: "No, it does not shine or glow." },
+      { key: "mythical", regex: /\b(myth|mythical|fantasy|legend|magic|magical|fictional|real)\b/, invertOnReal: true, yes: "Yes, it is mythical or legendary!", no: "No, it is real (not mythical)." },
+      { key: "dangerous", regex: /\b(danger|dangerous|deadly|scary|harmful|weapon)\b/, yes: "Yes, it can be dangerous!", no: "No, it is not dangerous." },
+      { key: "science", regex: /\b(science|scientific|math|study|physics|chemistry)\b/, yes: "Yes, it connects to science or logic!", no: "No, it is not a science topic." },
+      { key: "weather", regex: /\b(weather|climate|storm|rain|wind|snow)\b/, yes: "Yes, it is a weather event!", no: "No, it is not weather." },
+      { key: "place", regex: /\b(place|location|building|area|landmark)\b/, yes: "Yes, it is a place or structure!", no: "No, it is not a place." },
+      { key: "concept", regex: /\b(idea|concept|abstract|feeling|action|event)\b/, yes: "Yes, it is more of a concept or event!", no: "No, it is a concrete thing." },
+    ];
+
+    const COLOR_WORDS = ["green", "yellow", "white", "silver", "brown", "black", "blue", "red", "gold", "rainbow"];
+
+    const TRAIT_WORD_SET = new Set([
+      "alive", "living", "animal", "creature", "plant", "food", "edible", "drink", "sweet",
+      "manmade", "electric", "electronic", "music", "musical", "space", "sky", "water",
+      "nature", "natural", "outdoor", "indoor", "big", "large", "huge", "small", "tiny",
+      "hot", "cold", "light", "bright", "dark", "mythical", "real", "fictional", "dangerous",
+      "science", "weather", "place", "concept", "green", "red", "blue", "brown", "black", "white",
+    ]);
+
+    const STOP_WORDS = new Set([
+      "is", "it", "a", "an", "the", "does", "do", "can", "you", "in", "on", "of", "with",
+      "for", "to", "have", "has", "related", "made", "found", "word", "thing", "something",
+      "anything", "are", "there", "this", "that", "from", "used", "use", "like", "very",
+      "really", "usually", "often", "about", "what", "tell", "me", "please", "or", "and",
+    ]);
+
+    const HIT_MESSAGES = ["Sharp question!", "Great deduction!", "Getting closer!", "Clever thinking!"];
+    const MISS_MESSAGES = ["Not quite!", "Swing and a miss!", "Keep interrogating!", "Wrong word guess!"];
+
+    // =========================================================================
+    // 2. GAME STATE
+    // =========================================================================
+    const state = {
+      characterId: "nova",
+      villainId: "cipher",
+      difficulty: "easy",
+      mode: "computer",
+      creatorName: "Player 1",
+      guesserName: "Player 2",
+      secretWord: "",
+      wordTraits: null,
+      wordKeywords: [],
+      wordHints: [],
+      revealedHints: [],
+      guessedLetters: new Set(),
+      qaHistory: [],
+      askedQuickQuestions: new Set(),
+      usedWords: { easy: new Set(), medium: new Set(), hard: new Set() },
+      questionsLeft: 12,
+      maxQuestions: 12,
+      attemptsLeft: 6,
+      maxAttempts: 6,
+      roundOver: false,
+      wins: 0,
+      rounds: 0,
+      streak: 0,
+      soundOn: true,
+    };
+
+    // =========================================================================
+    // 3. SYNTHESIZED SOUND EFFECTS (Web Audio API — zero external files)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.12, type = "sine", delay = 0) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        const start = audioCtx.currentTime + delay;
+        gain.gain.setValueAtTime(0.12, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + duration);
+      } catch {
+        // Ignore audio errors if browser blocks autoplay before interaction.
+      }
+    }
+
+    const sfx = {
+      hit: () => { playTone(523.25, 0.1, "triangle"); playTone(659.25, 0.14, "triangle", 0.07); },
+      miss: () => { playTone(220, 0.14, "sawtooth"); playTone(165, 0.18, "sawtooth", 0.09); },
+      hint: () => { playTone(587.33, 0.1, "sine"); playTone(880, 0.18, "sine", 0.08); },
+      win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, "triangle", i * 0.09)); },
+      lose: () => { [330, 294, 262, 196].forEach((f, i) => playTone(f, 0.2, "sawtooth", i * 0.11)); },
+    };
+
+    // =========================================================================
+    // 4. DOM REFERENCES
+    // =========================================================================
+    const el = {
+      setupScreen: document.getElementById("setup-screen"),
+      handoffScreen: document.getElementById("handoff-screen"),
+      gameScreen: document.getElementById("game-screen"),
+      characterGrid: document.getElementById("character-grid"),
+      villainGrid: document.getElementById("villain-grid"),
+      matchupPreview: document.getElementById("matchup-preview"),
+      topMatchupPreview: document.getElementById("top-matchup-preview"),
+      quickStartBtn: document.getElementById("quick-start-btn"),
+      customWordBox: document.getElementById("custom-word-box"),
+      creatorNameInput: document.getElementById("creator-name-input"),
+      guesserNameInput: document.getElementById("guesser-name-input"),
+      customWordInput: document.getElementById("custom-word-input"),
+      customHintInput: document.getElementById("custom-hint-input"),
+      customCategorySelect: document.getElementById("custom-category-select"),
+      togglePeekBtn: document.getElementById("toggle-peek-btn"),
+      setupError: document.getElementById("setup-error"),
+      startBtn: document.getElementById("start-btn"),
+      handoffTitle: document.getElementById("handoff-title"),
+      handoffSub: document.getElementById("handoff-sub"),
+      readyGuessBtn: document.getElementById("ready-guess-btn"),
+      heroBadge: document.getElementById("hero-badge"),
+      heroName: document.getElementById("hero-name"),
+      heroRole: document.getElementById("hero-role"),
+      villainBadge: document.getElementById("villain-badge"),
+      villainName: document.getElementById("villain-name"),
+      villainRole: document.getElementById("villain-role"),
+      villainLock: document.getElementById("villain-lock"),
+      villainTaunt: document.getElementById("villain-taunt"),
+      roundDiffBadge: document.getElementById("round-diff-badge"),
+      questionsLeftPill: document.getElementById("questions-left-pill"),
+      heartsRow: document.getElementById("hearts-row"),
+      livesBarFill: document.getElementById("lives-bar-fill"),
+      livesText: document.getElementById("lives-text"),
+      wordTiles: document.getElementById("word-tiles"),
+      clueShelf: document.getElementById("clue-shelf"),
+      speechBubble: document.getElementById("speech-bubble"),
+      questionInput: document.getElementById("question-input"),
+      askBtn: document.getElementById("ask-btn"),
+      quickQuestions: document.getElementById("quick-questions"),
+      qaLog: document.getElementById("qa-log"),
+      playControls: document.getElementById("play-controls"),
+      wholeWordInput: document.getElementById("whole-word-input"),
+      guessWordBtn: document.getElementById("guess-word-btn"),
+      hintBtn: document.getElementById("hint-btn"),
+      quitRoundBtn: document.getElementById("quit-round-btn"),
+      endActions: document.getElementById("end-actions"),
+      playAgainBtn: document.getElementById("play-again-btn"),
+      changeSetupBtn: document.getElementById("change-setup-btn"),
+      statWins: document.getElementById("stat-wins"),
+      statStreak: document.getElementById("stat-streak"),
+      soundToggle: document.getElementById("sound-toggle"),
+      charCount: document.getElementById("char-count"),
+      villainCount: document.getElementById("villain-count"),
+    };
+
+    // =========================================================================
+    // 5. SETUP RENDERING (Heroes, Villains, Difficulty, Mode)
+    // =========================================================================
+    function getActiveCharacter() {
+      return CHARACTERS.find((c) => c.id === state.characterId) || CHARACTERS[0];
+    }
+
+    function getActiveVillain() {
+      return VILLAINS.find((v) => v.id === state.villainId) || VILLAINS[0];
+    }
+
+    function renderRosterGrid({ container, countBadge, countText, items, selectedId, onSelect, randomRole, randomColor }) {
+      countBadge.textContent = countText;
+      container.innerHTML = "";
+      items.forEach((item) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "char-card" + (selectedId === item.id ? " selected" : "");
+        card.style.setProperty("--char-color", item.color);
+        card.innerHTML = `
+          <span class="char-avatar">${item.avatar}</span>
+          <div class="char-name">${item.name}</div>
+          <div class="char-role">${item.role}</div>
+        `;
+        card.addEventListener("click", () => onSelect(item.id));
+        container.appendChild(card);
+      });
+
+      const randCard = document.createElement("button");
+      randCard.type = "button";
+      randCard.className = "char-card";
+      randCard.style.setProperty("--char-color", randomColor);
+      randCard.innerHTML = `
+        <span class="char-avatar">🎲</span>
+        <div class="char-name" style="color:${randomColor}">Random</div>
+        <div class="char-role">${randomRole}</div>
+      `;
+      randCard.addEventListener("click", () => {
+        const pool = items.filter((item) => item.id !== selectedId);
+        const pickFrom = pool.length > 0 ? pool : items;
+        onSelect(pickFrom[Math.floor(Math.random() * pickFrom.length)].id);
+      });
+      container.appendChild(randCard);
+    }
+
+    function updateMatchupPreview() {
+      const hero = getActiveCharacter();
+      const villain = getActiveVillain();
+      const markup = `
+        <span class="matchup-side" style="color:${hero.color}">${hero.avatar} ${hero.name}</span>
+        <span class="vs-pill">⚔️ VS</span>
+        <span class="matchup-side" style="color:${villain.color}">${villain.avatar} ${villain.name}</span>
+      `;
+      el.matchupPreview.innerHTML = markup;
+      el.topMatchupPreview.innerHTML = markup;
+    }
+
+    function renderCharacterGrid() {
+      renderRosterGrid({
+        container: el.characterGrid,
+        countBadge: el.charCount,
+        countText: `${CHARACTERS.length} Heroes`,
+        items: CHARACTERS,
+        selectedId: state.characterId,
+        randomRole: "Surprise hero!",
+        randomColor: "#38bdf8",
+        onSelect: (id) => {
+          state.characterId = id;
+          renderCharacterGrid();
+          updateMatchupPreview();
+        },
+      });
+    }
+
+    function renderVillainGrid() {
+      renderRosterGrid({
+        container: el.villainGrid,
+        countBadge: el.villainCount,
+        countText: `${VILLAINS.length} Villains`,
+        items: VILLAINS,
+        selectedId: state.villainId,
+        randomRole: "Surprise villain!",
+        randomColor: "#f43f5e",
+        onSelect: (id) => {
+          state.villainId = id;
+          renderVillainGrid();
+          updateMatchupPreview();
+        },
+      });
+    }
+
+    document.querySelectorAll("#difficulty-group .choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.difficulty = btn.dataset.diff;
+        document.querySelectorAll("#difficulty-group .choice-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("#mode-group .choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll("#mode-group .choice-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        el.customWordBox.classList.toggle("hidden", state.mode !== "custom");
+        el.setupError.classList.add("hidden");
+      });
+    });
+
+    el.togglePeekBtn.addEventListener("click", () => {
+      const hidden = el.customWordInput.type === "password";
+      el.customWordInput.type = hidden ? "text" : "password";
+      el.togglePeekBtn.textContent = hidden ? "🙈 Hide" : "👁️ Peek";
+    });
+
+    // =========================================================================
+    // 6. ROUND START, PASS-AND-PLAY HANDOFF & BOARD RENDERING
+    // =========================================================================
+    const CATEGORY_TRAITS = {
+      animal: { alive: true, animal: true, nature: true },
+      food: { food: true, edible: true },
+      nature: { nature: true, outdoor: true },
+      object: { manmade: true },
+      place: { place: true },
+      other: {},
+    };
+
+    function findKnownWordEntry(word) {
+      for (const diff of Object.values(DIFFICULTIES)) {
+        const match = diff.words.find((entry) => entry.word === word);
+        if (match) return match;
+      }
+      return null;
+    }
+
+    function startRound() {
+      el.setupError.classList.add("hidden");
+      const diff = DIFFICULTIES[state.difficulty];
+
+      if (state.mode === "custom") {
+        const raw = el.customWordInput.value.trim().toLowerCase();
+        // Only allow ASCII A-Z words with at least 2 letters.
+        if (raw.length < 2 || !/^[a-z]+$/.test(raw)) {
+          el.setupError.textContent = "Please enter a valid secret word (letters A-Z only, at least 2 characters).";
+          el.setupError.classList.remove("hidden");
+          el.customWordInput.focus();
+          return;
+        }
+
+        state.creatorName = el.creatorNameInput.value.trim() || "Player 1";
+        state.guesserName = el.guesserNameInput.value.trim() || "Player 2";
+        state.secretWord = raw;
+
+        // Parse optional comma-separated related clue words entered by the creator.
+        const rawHints = el.customHintInput.value
+          .split(",")
+          .map((h) => h.trim())
+          .filter(Boolean);
+        state.wordHints = rawHints.length > 0 ? rawHints : [`${raw.length}-letter mystery word`];
+
+        const knownEntry = findKnownWordEntry(raw);
+        const cat = el.customCategorySelect.value;
+        state.wordTraits = knownEntry ? { ...knownEntry.traits } : { ...(CATEGORY_TRAITS[cat] || {}) };
+        state.wordKeywords = [
+          ...(knownEntry ? knownEntry.keywords : []),
+          ...rawHints.map((h) => h.toLowerCase()),
+        ];
+
+        // Clear custom inputs immediately so the guesser cannot peek.
+        el.customWordInput.value = "";
+        el.customHintInput.value = "";
+        el.customCategorySelect.value = "other";
+        el.customWordInput.type = "password";
+        el.togglePeekBtn.textContent = "👁️ Peek";
+      } else {
+        const used = state.usedWords[state.difficulty];
+        let pool = diff.words.filter((entry) => !used.has(entry.word));
+        if (pool.length === 0) {
+          used.clear();
+          pool = diff.words;
+        }
+        const entry = pool[Math.floor(Math.random() * pool.length)];
+        used.add(entry.word);
+        state.secretWord = entry.word;
+        state.wordHints = [...entry.hints];
+        state.wordTraits = { ...entry.traits };
+        state.wordKeywords = [...entry.keywords, ...entry.hints];
+      }
+
+      state.revealedHints = [];
+      state.guessedLetters = new Set();
+      state.qaHistory = [];
+      state.askedQuickQuestions = new Set();
+      state.maxQuestions = diff.questions;
+      state.questionsLeft = diff.questions;
+      state.maxAttempts = diff.attempts;
+      state.attemptsLeft = diff.attempts;
+      state.roundOver = false;
+
+      if (state.mode === "custom") {
+        // Show the Pass & Play handoff screen before revealing the game board.
+        el.setupScreen.classList.add("hidden");
+        el.gameScreen.classList.add("hidden");
+        el.handoffScreen.classList.remove("hidden");
+        el.handoffTitle.textContent = `${state.creatorName} locked in a secret word!`;
+        el.handoffSub.textContent = `Pass the screen to ${state.guesserName} to ask up to ${diff.questions} questions and crack the ${state.secretWord.length}-letter ${diff.label} word (${diff.attempts} guesses). No peeking!`;
+      } else {
+        openGameBoard();
+      }
+    }
+
+    function openGameBoard() {
+      const diff = DIFFICULTIES[state.difficulty];
+      const hero = getActiveCharacter();
+      const villain = getActiveVillain();
+
+      el.setupScreen.classList.add("hidden");
+      el.handoffScreen.classList.add("hidden");
+      el.gameScreen.classList.remove("hidden");
+      el.playControls.classList.remove("hidden");
+      el.endActions.classList.add("hidden");
+      el.wholeWordInput.value = "";
+      el.questionInput.value = "";
+
+      el.heroBadge.textContent = hero.avatar;
+      el.heroBadge.style.setProperty("--hero-color", hero.color);
+      el.heroName.textContent = state.mode === "custom" ? `${state.guesserName} (${hero.name})` : hero.name;
+      el.heroName.style.color = hero.color;
+      el.heroRole.textContent = state.mode === "custom"
+        ? `Guessing ${state.creatorName}'s secret word`
+        : hero.role;
+
+      el.villainName.textContent = villain.name;
+      el.villainName.style.color = villain.color;
+      el.villainRole.textContent = state.mode === "custom"
+        ? `Guarding ${state.creatorName}'s vault`
+        : villain.role;
+      el.villainBadge.textContent = villain.avatar;
+      el.villainBadge.style.setProperty("--villain-color", villain.color);
+      el.villainBadge.className = "villain-badge";
+
+      el.roundDiffBadge.textContent = `${diff.label} · ${state.secretWord.length} Letters`;
+      el.roundDiffBadge.style.background = `color-mix(in srgb, ${diff.color} 22%, transparent)`;
+      el.roundDiffBadge.style.color = diff.color;
+      el.roundDiffBadge.style.border = `1px solid ${diff.color}`;
+
+      const starter = state.mode === "custom" ? state.guesserName : hero.name;
+      setFeedback(`I picked a secret ${state.secretWord.length}-letter word, ${starter}! Type questions below to guess it.`, "");
+      setVillainReaction(`I have locked away a ${state.secretWord.length}-letter word! ${pickRandom(villain.introLines)}`, "");
+      renderQuickQuestions();
+      renderBoard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      el.questionInput.focus();
+    }
+
+    function renderQuickQuestions() {
+      el.quickQuestions.innerHTML = "";
+      QUICK_QUESTIONS.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const alreadyAsked = state.askedQuickQuestions.has(item.question.toLowerCase());
+        btn.className = "quick-chip" + (alreadyAsked ? " asked" : "");
+        btn.textContent = item.label;
+        btn.disabled = state.roundOver || state.questionsLeft <= 0 || alreadyAsked;
+        btn.addEventListener("click", () => {
+          submitQuestion(item.question);
+        });
+        el.quickQuestions.appendChild(btn);
+      });
+    }
+
+    function renderBoard(revealMissing = false) {
+      // 1. Render word letter tiles
+      el.wordTiles.innerHTML = "";
+      for (const letter of state.secretWord) {
+        const tile = document.createElement("div");
+        const isGuessed = state.guessedLetters.has(letter);
+        tile.className = "tile";
+        if (isGuessed) {
+          tile.classList.add("revealed");
+          tile.textContent = letter.toUpperCase();
+        } else if (revealMissing) {
+          tile.classList.add("missed-reveal");
+          tile.textContent = letter.toUpperCase();
+        } else {
+          tile.textContent = "_";
+        }
+        el.wordTiles.appendChild(tile);
+      }
+
+      // 2. Render any unlocked related-word clue chips
+      el.clueShelf.innerHTML = "";
+      el.clueShelf.classList.toggle("hidden", state.revealedHints.length === 0);
+      state.revealedHints.forEach((clue) => {
+        const chip = document.createElement("span");
+        chip.className = "clue-chip";
+        chip.textContent = `💡 Clue: ${clue.toUpperCase()}`;
+        el.clueShelf.appendChild(chip);
+      });
+
+      // 3. Render questions left, hearts, and colour-shifting guess bar
+      el.questionsLeftPill.textContent = `❓ ${state.questionsLeft}/${state.maxQuestions} Qs`;
+      el.questionInput.disabled = state.roundOver || state.questionsLeft <= 0;
+      el.askBtn.disabled = state.roundOver || state.questionsLeft <= 0;
+      renderQuickQuestions();
+
+      el.heartsRow.innerHTML = "";
+      for (let i = 0; i < state.maxAttempts; i++) {
+        const heart = document.createElement("span");
+        heart.className = "heart" + (i >= state.attemptsLeft ? " lost" : "");
+        heart.textContent = "❤️";
+        el.heartsRow.appendChild(heart);
+      }
+
+      const ratio = state.attemptsLeft / state.maxAttempts;
+      const barColor = ratio > 0.5 ? "#22c55e" : ratio > 0.25 ? "#facc15" : "#f43f5e";
+      el.livesBarFill.style.width = `${Math.max(0, ratio * 100)}%`;
+      el.livesBarFill.style.background = barColor;
+      el.livesText.textContent = `${state.attemptsLeft} / ${state.maxAttempts} guesses left`;
+
+      // 4. Render Q&A history log (newest first)
+      el.qaLog.innerHTML = "";
+      if (state.qaHistory.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "qa-empty";
+        empty.textContent = "No questions asked yet—type one above or click a quick question!";
+        el.qaLog.appendChild(empty);
+      } else {
+        state.qaHistory.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.className = "qa-item";
+          const qNum = state.qaHistory.length - idx;
+          row.innerHTML = `
+            <span class="qa-q">Q${qNum}: ${escapeHtml(entry.question)}</span>
+            <span class="qa-a ${entry.tone}">${escapeHtml(entry.answer)}</span>
+          `;
+          el.qaLog.appendChild(row);
+        });
+      }
+
+      // 5. Update hint button availability
+      const hasMoreClues = state.revealedHints.length < state.wordHints.length;
+      el.hintBtn.disabled = state.roundOver || state.attemptsLeft <= 1 || !hasMoreClues;
+      el.hintBtn.textContent = hasMoreClues ? "💡 Word Clue (-1 guess)" : "💡 No More Clues";
+
+      // 6. Update Villain vault lock status
+      const remainingLocked = [...state.secretWord].filter((ch) => !state.guessedLetters.has(ch)).length;
+      if (remainingLocked === 0) {
+        el.villainLock.textContent = "🔓 Vault Shattered!";
+        el.villainLock.style.color = "#4ade80";
+      } else {
+        el.villainLock.textContent = `🔒 ${remainingLocked}/${state.secretWord.length} locked`;
+        el.villainLock.style.color = "#fda4af";
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function pickRandom(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function setVillainReaction(line, mood) {
+      const villain = getActiveVillain();
+      const icon = mood === "defeated" ? villain.defeatedAvatar : villain.avatar;
+      el.villainTaunt.className = "villain-taunt" + (mood ? ` ${mood}` : "");
+      el.villainTaunt.textContent = `${icon} ${villain.name}: "${line}"`;
+
+      el.villainBadge.className = "villain-badge";
+      void el.villainBadge.offsetWidth;
+      if (mood === "rattled") {
+        el.villainBadge.classList.add("rattled");
+      } else if (mood === "laughing") {
+        el.villainBadge.classList.add("laughing");
+      } else if (mood === "defeated") {
+        el.villainBadge.textContent = villain.defeatedAvatar;
+        el.villainBadge.classList.add("defeated");
+      }
+    }
+
+    function setFeedback(message, type) {
+      el.speechBubble.className = "speech-bubble" + (type ? ` ${type}` : "");
+      el.speechBubble.textContent = message;
+    }
+
+    function triggerShake() {
+      el.wordTiles.classList.remove("shake");
+      void el.wordTiles.offsetWidth; // Force reflow so the shake replays cleanly
+      el.wordTiles.classList.add("shake");
+    }
+
+    // =========================================================================
+    // 7. QUESTION-ANSWERING ENGINE, WORD GUESSING & WIN / LOSS FLOW
+    // =========================================================================
+    function isWordRevealed() {
+      return [...state.secretWord].every((ch) => state.guessedLetters.has(ch));
+    }
+
+    function describeWordCategory(traits) {
+      if (traits.mythical && traits.animal) return "Mythical Creature";
+      if (traits.animal) return "Living Animal / Creature";
+      if (traits.plant) return "Plant / Nature";
+      if (traits.drink) return "Drink / Beverage";
+      if (traits.food || traits.edible) return "Food / Sweet Treat";
+      if (traits.space) return "Outer Space / Cosmos";
+      if (traits.weather) return "Weather / Natural Event";
+      if (traits.music) return "Musical Instrument";
+      if (traits.place) return "Place / Structure";
+      if (traits.concept) return "Concept / Idea / Event";
+      if (traits.electric) return "Electronic / Tech Object";
+      if (traits.manmade) return "Man-Made Object";
+      if (traits.science) return "Science / Element";
+      return "General Thing";
+    }
+
+    function describeWordLocation(traits) {
+      if (traits.space) return "In outer space or up in the sky";
+      if (traits.water && traits.outdoor) return "In or around water outdoors";
+      if (traits.water) return "In or near water";
+      if (traits.sky) return "Up in the sky / air";
+      if (traits.indoor && traits.outdoor) return "Both indoors and outdoors";
+      if (traits.indoor) return "Usually indoors (home / room)";
+      if (traits.outdoor || traits.nature) return "Outdoors in nature";
+      return "Varies / not tied to one place";
+    }
+
+    function evaluateQuestion(raw) {
+      const q = raw.toLowerCase().trim();
+      const word = state.secretWord;
+      const traits = state.wordTraits || {};
+
+      // 0. Guardrail: refuse direct "tell me the word" prompts without spending a question.
+      if (/\b(what is (it|the word)|tell me|give me the answer|reveal the word)\b/.test(q)) {
+        return { skipCost: true, feedback: "Nice try! Ask a clue or yes/no question instead.", tone: "info" };
+      }
+
+      // 1. Direct guess phrasing like "Is it frog?" or "Is the word dragon?"
+      const directMatch = q.match(/^(?:is (?:it|the word)|could it be)\s+(?:an?\s+)?([a-z]+)\??$/);
+      if (directMatch && !TRAIT_WORD_SET.has(directMatch[1]) && directMatch[1] !== "person" && directMatch[1] !== "noun" && directMatch[1] !== "thing" && directMatch[1] !== "object") {
+        const candidate = directMatch[1];
+        if (candidate === word) {
+          return { winNow: true, answer: `✅ YES — It's ${word.toUpperCase()}!`, tone: "yes" };
+        }
+        return { answer: `❌ NO — It is not "${candidate.toUpperCase()}".`, tone: "no" };
+      }
+
+      // 2. Letter & structure questions (work for every word, computer or custom!)
+      const startMatch = q.match(/\b(?:start|starts|begin|begins)\s+with\s+(?:the\s+)?(?:letter\s+)?([a-z])\b|\bfirst letter\s+(?:is\s+|a\s+)?([a-z])\b/);
+      if (startMatch) {
+        const ch = startMatch[1] || startMatch[2];
+        const ok = word.startsWith(ch);
+        if (ok) state.guessedLetters.add(ch);
+        return {
+          answer: ok ? `✅ YES — Starts with '${ch.toUpperCase()}'!` : `❌ NO — Does not start with '${ch.toUpperCase()}'.`,
+          tone: ok ? "yes" : "no",
+          revealedLetter: ok ? ch : null,
+        };
+      }
+
+      const endMatch = q.match(/\b(?:end|ends|finish|finishes)\s+with\s+(?:the\s+)?(?:letter\s+)?([a-z])\b|\blast letter\s+(?:is\s+|a\s+)?([a-z])\b/);
+      if (endMatch) {
+        const ch = endMatch[1] || endMatch[2];
+        const ok = word.endsWith(ch);
+        if (ok) state.guessedLetters.add(ch);
+        return {
+          answer: ok ? `✅ YES — Ends with '${ch.toUpperCase()}'!` : `❌ NO — Does not end with '${ch.toUpperCase()}'.`,
+          tone: ok ? "yes" : "no",
+          revealedLetter: ok ? ch : null,
+        };
+      }
+
+      const containsMatch = q.match(/\b(?:contain|contains|include|includes|have|has|got)\s+(?:the\s+)?(?:letter\s+)?([a-z])\b|\b(?:is there|does it have|has it got)\s+(?:an?\s+|the\s+letter\s+)([a-z])\b/);
+      if (containsMatch) {
+        const ch = containsMatch[1] || containsMatch[2];
+        const count = [...word].filter((c) => c === ch).length;
+        const ok = count > 0;
+        if (ok) state.guessedLetters.add(ch);
+        return {
+          answer: ok ? `✅ YES — Contains '${ch.toUpperCase()}' (${count}x)!` : `❌ NO — No '${ch.toUpperCase()}' in it.`,
+          tone: ok ? "yes" : "no",
+          revealedLetter: ok ? ch : null,
+        };
+      }
+
+      if (/\b(how many vowels|vowel count|vowels does it have)\b/.test(q)) {
+        const vowels = [...word].filter((c) => "aeiou".includes(c)).length;
+        return { answer: `ℹ️ INFO — It has ${vowels} vowel${vowels === 1 ? "" : "s"}.`, tone: "info" };
+      }
+
+      if (/\b(double letter|double letters|repeated letter|same letter twice)\b/.test(q)) {
+        const hasDouble = /(.)\1/.test(word);
+        return {
+          answer: hasDouble ? "✅ YES — It has double letters!" : "❌ NO — No consecutive double letters.",
+          tone: hasDouble ? "yes" : "no",
+        };
+      }
+
+      if (/\b(how many letters|what length|word length|how long is)\b/.test(q)) {
+        return { answer: `ℹ️ INFO — ${word.length} letters long.`, tone: "info" };
+      }
+
+      const exactLen = q.match(/\b(\d+)\s+letters?\b/);
+      if (exactLen && !/\b(more|longer|greater|over|less|shorter|fewer|under)\b/.test(q)) {
+        const n = Number(exactLen[1]);
+        const ok = word.length === n;
+        return {
+          answer: ok ? `✅ YES — Exactly ${n} letters!` : `❌ NO — Not ${n} letters.`,
+          tone: ok ? "yes" : "no",
+        };
+      }
+
+      const longerMatch = q.match(/\b(?:more|longer|greater|over)\s+than\s+(\d+)\b/);
+      if (longerMatch) {
+        const n = Number(longerMatch[1]);
+        const ok = word.length > n;
+        return {
+          answer: ok ? `✅ YES — Longer than ${n} letters.` : `❌ NO — ${n} letters or shorter.`,
+          tone: ok ? "yes" : "no",
+        };
+      }
+
+      const shorterMatch = q.match(/\b(?:less|shorter|fewer|under)\s+than\s+(\d+)\b/);
+      if (shorterMatch) {
+        const n = Number(shorterMatch[1]);
+        const ok = word.length < n;
+        return {
+          answer: ok ? `✅ YES — Shorter than ${n} letters.` : `❌ NO — ${n} letters or longer.`,
+          tone: ok ? "yes" : "no",
+        };
+      }
+
+      if (/\b(noun|single word|one word)\b/.test(q)) {
+        return { answer: "✅ YES — It is a single noun/word!", tone: "yes" };
+      }
+
+      // 3. Open-ended helper questions (category, location, color, size)
+      const hasAnyTraitInfo = Object.keys(traits).length > 0;
+      if (!(state.mode === "custom" && !hasAnyTraitInfo)) {
+        if (/\b(what category|what type|what kind|category is it|kind of)\b/.test(q)) {
+          return { answer: `ℹ️ CLUE — ${describeWordCategory(traits)}.`, tone: "info" };
+        }
+        if (/\b(where|location|find it|found|live|lives)\b/.test(q) && /\b(where)\b/.test(q)) {
+          return { answer: `ℹ️ CLUE — ${describeWordLocation(traits)}.`, tone: "info" };
+        }
+        if (/\b(what color|what colour|color is it|colour is it)\b/.test(q)) {
+          const colors = COLOR_WORDS.filter((c) => state.wordKeywords.includes(c));
+          return {
+            answer: colors.length > 0 ? `ℹ️ CLUE — Often ${colors.join(" or ")}.` : "ℹ️ CLUE — No single fixed color.",
+            tone: "info",
+          };
+        }
+        if (/\b(how big|what size|size is it)\b/.test(q)) {
+          const size = traits.big ? "Large (bigger than a person)" : traits.small ? "Small (fits in a hand or room)" : "Not a fixed physical size";
+          return { answer: `ℹ️ CLUE — ${size}.`, tone: "info" };
+        }
+      }
+
+      // 4. Natural "on earth / touch / hold / move / sound" checks
+      if (!(state.mode === "custom" && !hasAnyTraitInfo)) {
+        if (/\b(on earth|planet earth)\b/.test(q)) {
+          const onEarth = !traits.space;
+          return {
+            answer: onEarth ? "✅ YES — It exists on Earth!" : "❌ NO — It is in outer space.",
+            tone: onEarth ? "yes" : "no",
+          };
+        }
+        if (/\b(touch|hold|physical|solid|tangible)\b/.test(q)) {
+          const physical = !traits.concept && (!/\bhold\b/.test(q) || Boolean(traits.small));
+          return {
+            answer: physical ? "✅ YES — You can interact with it physically!" : "❌ NO — You cannot hold it in your hand.",
+            tone: physical ? "yes" : "no",
+          };
+        }
+        if (/\b(move|moves|moving)\b/.test(q)) {
+          const moves = Boolean(traits.animal || traits.fly || traits.swim || traits.space || traits.weather || word === "ship" || word === "rocket" || word === "quicksilver");
+          return {
+            answer: moves ? "✅ YES — It moves!" : "❌ NO — It usually stays still.",
+            tone: moves ? "yes" : "no",
+          };
+        }
+        if (/\b(loud|noise|sound|noisy)\b/.test(q)) {
+          const noisy = Boolean(traits.music || traits.weather || traits.animal || word === "rocket" || word === "dragon");
+          return {
+            answer: noisy ? "✅ YES — It can make sound or noise!" : "❌ NO — It is usually quiet.",
+            tone: noisy ? "yes" : "no",
+          };
+        }
+      }
+
+      // 5. Keyword / hint word check (e.g., "Is it green?", "Does it have wings?", "Related to ocean?")
+      const tokens = q.replace(/[^a-z\s]/g, " ").split(/\s+/).filter((t) => t.length > 2 && !STOP_WORDS.has(t));
+      const matchedKeyword = tokens.find((t) => state.wordKeywords.includes(t));
+      if (matchedKeyword) {
+        return { answer: `✅ YES — Related to "${matchedKeyword}"!`, tone: "yes" };
+      }
+
+      // 6. "A or B?" choice questions (e.g., "Is it big or small?") & single trait rules
+      const matchedRules = TRAIT_RULES.filter((rule) => rule.regex.test(q));
+      if (matchedRules.length > 0) {
+        if (state.mode === "custom" && !hasAnyTraitInfo) {
+          return {
+            skipCost: true,
+            feedback: "In Pass & Play, ask your friend aloud—or ask about letters, length, or hint words!",
+            tone: "info",
+          };
+        }
+
+        if (/\bor\b/.test(q) && matchedRules.length >= 2) {
+          const trueRule = matchedRules.find((rule) => {
+            const val = Boolean(traits[rule.key]);
+            return rule.invertOnReal && /\breal\b/.test(q) ? !val : val;
+          });
+          if (trueRule) {
+            const label = trueRule.invertOnReal && /\breal\b/.test(q) ? "It is real!" : trueRule.yes.replace(/^(Yes,\s*)/i, "");
+            return { answer: `ℹ️ INFO — ${label}`, tone: "info" };
+          }
+          return { answer: "ℹ️ INFO — Actually, neither of those!", tone: "info" };
+        }
+
+        const isPositive = matchedRules.some((rule) => {
+          const val = Boolean(traits[rule.key]);
+          return rule.invertOnReal && /\breal\b/.test(q) ? !val : val;
+        });
+        const primary = matchedRules[0];
+        let text = isPositive ? primary.yes : primary.no;
+        if (primary.invertOnReal && /\breal\b/.test(q)) {
+          text = isPositive ? "Yes, it is real!" : "No, it is mythical or fictional!";
+        }
+        return { answer: `${isPositive ? "✅ YES" : "❌ NO"} — ${text}`, tone: isPositive ? "yes" : "no" };
+      }
+
+      return {
+        skipCost: true,
+        feedback: "Try asking 'What category is it?', 'Where is it found?', 'Is it alive?', 'Is it big or small?', or 'Does it have the letter E?'",
+        tone: "info",
+      };
+    }
+
+    function submitQuestion(rawText) {
+      if (state.roundOver) return;
+      const question = rawText.trim();
+      if (!question) {
+        setFeedback("Type a question first (e.g. 'Is it an animal?').", "miss");
+        return;
+      }
+
+      if (state.questionsLeft <= 0) {
+        setFeedback("Out of questions! Type your final word guess below.", "miss");
+        el.wholeWordInput.focus();
+        return;
+      }
+
+      const normalized = question.toLowerCase().replace(/\?+$/, "");
+      if (state.qaHistory.some((item) => item.question.toLowerCase().replace(/\?+$/, "") === normalized)) {
+        setFeedback("You already asked that question—check the Q&A log!", "hint");
+        return;
+      }
+
+      const villain = getActiveVillain();
+      const result = evaluateQuestion(question);
+
+      if (result.skipCost) {
+        setFeedback(result.feedback, "hint");
+        return;
+      }
+
+      state.questionsLeft -= 1;
+      state.askedQuickQuestions.add(question.toLowerCase());
+      state.qaHistory.unshift({
+        question: question.endsWith("?") ? question : `${question}?`,
+        answer: result.answer,
+        tone: result.tone,
+      });
+
+      if (result.winNow) {
+        for (const ch of state.secretWord) state.guessedLetters.add(ch);
+      }
+
+      if (result.winNow || isWordRevealed()) {
+        finishRound(true, `VICTORY! You uncovered '${state.secretWord.toUpperCase()}' through clever questions!`);
+        return;
+      }
+
+      if (result.tone === "yes" || result.tone === "info") {
+        sfx.hit();
+        const extra = result.revealedLetter ? ` Letter '${result.revealedLetter.toUpperCase()}' unlocked!` : "";
+        setFeedback(`${result.answer}${extra}`, "hit");
+        setVillainReaction(pickRandom(villain.hitLines), "rattled");
+      } else {
+        sfx.miss();
+        setFeedback(result.answer, "miss");
+        setVillainReaction(pickRandom(villain.missLines), "laughing");
+      }
+
+      if (state.questionsLeft === 0) {
+        setFeedback(`${result.answer} No questions left—make your word guess below!`, "hint");
+      }
+
+      renderBoard();
+      if (state.questionsLeft > 0) {
+        el.questionInput.focus();
+      } else {
+        el.wholeWordInput.focus();
+      }
+    }
+
+    function handleAskInput() {
+      const text = el.questionInput.value;
+      el.questionInput.value = "";
+      submitQuestion(text);
+    }
+
+    function handleWholeWordGuess() {
+      if (state.roundOver) return;
+      const villain = getActiveVillain();
+      const guess = el.wholeWordInput.value.trim().toLowerCase();
+      el.wholeWordInput.value = "";
+
+      if (!guess || !/^[a-z]+$/.test(guess) || guess.length < 2) {
+        setFeedback("Enter a whole word (letters A-Z only, at least 2 letters) to guess.", "miss");
+        return;
+      }
+
+      if (guess === state.secretWord) {
+        for (const ch of state.secretWord) state.guessedLetters.add(ch);
+        finishRound(true, `BOOM! You cracked '${state.secretWord.toUpperCase()}'!`);
+      } else {
+        sfx.miss();
+        state.attemptsLeft -= 1;
+        triggerShake();
+        const quip = pickRandom(MISS_MESSAGES);
+        setFeedback(`${quip} '${guess.toUpperCase()}' is not the word!`, "miss");
+        if (state.attemptsLeft <= 0) {
+          finishRound(false, `GAME OVER! The word was '${state.secretWord.toUpperCase()}'.`);
+          return;
+        }
+        setVillainReaction(pickRandom(villain.missLines), "laughing");
+        renderBoard();
+      }
+    }
+
+    function handleHint() {
+      if (state.roundOver) return;
+      if (state.attemptsLeft <= 1) {
+        setFeedback("Too risky! You need more than 1 guess left for a clue.", "miss");
+        return;
+      }
+
+      const nextIndex = state.revealedHints.length;
+      if (nextIndex >= state.wordHints.length) {
+        setFeedback("You've already seen every clue for this word!", "hint");
+        return;
+      }
+
+      // Reveal a word-related clue instead of exposing a letter.
+      const clueWord = state.wordHints[nextIndex];
+      state.revealedHints.push(clueWord);
+      state.attemptsLeft -= 1;
+      sfx.hint();
+
+      const hero = getActiveCharacter();
+      const villain = getActiveVillain();
+      setFeedback(`${hero.hintLine} Related word: "${clueWord.toUpperCase()}" (-1 guess).`, "hint");
+      setVillainReaction(pickRandom(villain.hintLines), "rattled");
+      renderBoard();
+    }
+
+    function finishRound(won, headline) {
+      state.roundOver = true;
+      state.rounds += 1;
+      const hero = getActiveCharacter();
+      const villain = getActiveVillain();
+
+      if (won) {
+        state.wins += 1;
+        state.streak += 1;
+        sfx.win();
+        launchConfetti();
+        const extra = state.mode === "custom"
+          ? `${state.guesserName} cracked ${state.creatorName}'s word!`
+          : hero.winLine;
+        setFeedback(`${headline} ${extra}`, "hit");
+        setVillainReaction(villain.winLine, "defeated");
+      } else {
+        state.streak = 0;
+        sfx.lose();
+        const extra = state.mode === "custom"
+          ? `${state.creatorName} stumped ${state.guesserName}!`
+          : hero.loseLine;
+        setFeedback(`${headline} ${extra}`, "miss");
+        setVillainReaction(villain.loseLine, "laughing");
+      }
+
+      el.statWins.textContent = `${state.wins}/${state.rounds}`;
+      el.statStreak.textContent = String(state.streak);
+      el.playControls.classList.add("hidden");
+      el.endActions.classList.remove("hidden");
+      el.playAgainBtn.textContent = state.mode === "custom"
+        ? "🔄 Create Next Word"
+        : "🔄 Play Again";
+      renderBoard(!won);
+    }
+
+    // =========================================================================
+    // 8. CONFETTI CELEBRATION ANIMATION
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const palette = ["#38bdf8", "#c084fc", "#f472b6", "#facc15", "#4ade80", "#fb7185"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 7,
+        h: 8 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 5,
+        vy: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.25,
+        color: palette[Math.floor(Math.random() * palette.length)],
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        frames++;
+        if (frames < 130) {
+          requestAnimationFrame(step);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // =========================================================================
+    // 9. EVENT LISTENERS
+    // =========================================================================
+    el.startBtn.addEventListener("click", startRound);
+    el.quickStartBtn.addEventListener("click", startRound);
+    el.readyGuessBtn.addEventListener("click", openGameBoard);
+    el.askBtn.addEventListener("click", handleAskInput);
+    el.guessWordBtn.addEventListener("click", handleWholeWordGuess);
+    el.hintBtn.addEventListener("click", handleHint);
+
+    el.questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAskInput();
+    });
+
+    el.wholeWordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleWholeWordGuess();
+    });
+
+    el.customWordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startRound();
+    });
+
+    el.customHintInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startRound();
+    });
+
+    el.playAgainBtn.addEventListener("click", () => {
+      if (state.mode === "custom") {
+        // Swap player names so the guesser and creator can easily take turns.
+        const prevCreator = el.creatorNameInput.value;
+        el.creatorNameInput.value = el.guesserNameInput.value;
+        el.guesserNameInput.value = prevCreator;
+        el.gameScreen.classList.add("hidden");
+        el.setupScreen.classList.remove("hidden");
+        el.customWordInput.focus();
+      } else {
+        startRound();
+      }
+    });
+
+    function returnToSetup() {
+      el.handoffScreen.classList.add("hidden");
+      el.gameScreen.classList.add("hidden");
+      el.setupScreen.classList.remove("hidden");
+    }
+
+    el.quitRoundBtn.addEventListener("click", returnToSetup);
+    el.changeSetupBtn.addEventListener("click", returnToSetup);
+
+    el.soundToggle.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      el.soundToggle.textContent = state.soundOn ? "🔊 Sound On" : "🔇 Muted";
+    });
+
+    // Initialize setup screen on load
+    renderCharacterGrid();
+    renderVillainGrid();
+    updateMatchupPreview();
+  </script>
+</body>
+</html>

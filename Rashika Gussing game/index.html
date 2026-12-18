@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Quest Buddies — Colourful Word Search Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-jungle">
+  <!-- Decorative floating background shapes -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="sparkle s-1">✦</span>
+    <span class="sparkle s-2">★</span>
+    <span class="sparkle s-3">✦</span>
+    <span class="sparkle s-4">●</span>
+  </div>
+
+  <!-- Confetti canvas for victories -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header / HUD -->
+    <header class="top-hud">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🔍</div>
+        <div>
+          <h1>Word Quest Buddies</h1>
+          <p class="subtitle">Find every word before your 3 hearts run out!</p>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <!-- 3 Lives Display -->
+        <div class="stat-pill lives-pill" aria-label="Lives remaining">
+          <span class="stat-label">LIVES</span>
+          <div class="hearts-row" id="hearts-row" role="status" aria-live="polite">
+            <span class="heart alive" data-heart="0" aria-label="Heart 1">❤️</span>
+            <span class="heart alive" data-heart="1" aria-label="Heart 2">❤️</span>
+            <span class="heart alive" data-heart="2" aria-label="Heart 3">❤️</span>
+          </div>
+        </div>
+
+        <!-- Score & Streak -->
+        <div class="stat-pill score-pill">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="score-value">0</span>
+        </div>
+
+        <!-- Sound Toggle -->
+        <button id="sound-toggle" class="icon-btn" type="button" title="Toggle Sound Effects" aria-label="Toggle Sound Effects" aria-pressed="true">
+          🔊
+        </button>
+
+        <!-- How to Play -->
+        <button id="help-btn" class="icon-btn" type="button" title="How to Play" aria-label="How to Play">
+          ❓
+        </button>
+      </div>
+    </header>
+
+    <!-- Theme / World Selector Bar -->
+    <nav class="worlds-bar" aria-label="Choose a World">
+      <div class="worlds-list" id="worlds-list"></div>
+      <div class="difficulty-switch" role="group" aria-label="Difficulty">
+        <button class="diff-btn active" data-diff="easy" type="button">Easy</button>
+        <button class="diff-btn" data-diff="normal" type="button">Normal</button>
+        <button class="diff-btn" data-diff="tricky" type="button">Tricky</button>
+      </div>
+    </nav>
+
+    <!-- Custom Theme Creator Bar -->
+    <section class="custom-theme-bar" aria-label="Create your own theme">
+      <form class="custom-theme-form" id="custom-theme-form">
+        <span class="custom-theme-label">🎨 Any Theme:</span>
+        <input
+          type="text"
+          id="custom-theme-input"
+          class="custom-theme-input"
+          placeholder="Type any theme you want (e.g. Dinosaurs, Pirates, Chess, Pizza, Volcanoes)..."
+          maxlength="40"
+          autocomplete="off"
+        />
+        <button type="submit" id="custom-theme-btn" class="custom-theme-btn">
+          ✨ Create Puzzle
+        </button>
+      </form>
+      <div class="theme-ideas" id="theme-ideas" aria-label="Quick theme ideas">
+        <button type="button" class="idea-chip" data-theme="Dinosaurs">🦖 Dinosaurs</button>
+        <button type="button" class="idea-chip" data-theme="Pirates">🏴‍☠️ Pirates</button>
+        <button type="button" class="idea-chip" data-theme="Soccer">⚽ Soccer</button>
+        <button type="button" class="idea-chip" data-theme="Music">🎵 Music</button>
+        <button type="button" class="idea-chip" data-theme="Pizza">🍕 Pizza</button>
+        <button type="button" class="idea-chip" data-theme="Coding">💻 Coding</button>
+      </div>
+    </section>
+
+    <!-- Main Game Stage -->
+    <main class="game-layout">
+      <!-- Left Column: Character Buddy + Word List + Controls -->
+      <aside class="side-panel">
+        <!-- Animated Character Card -->
+        <section class="character-card" id="character-card" aria-live="polite">
+          <div class="character-header">
+            <span class="world-tag" id="world-tag">Jungle Safari</span>
+            <span class="streak-badge" id="streak-badge" title="Find 3 words in a row without mistakes for +1 Bonus Hint!">🔥 Streak: 0</span>
+          </div>
+
+          <div class="character-stage">
+            <div class="character-avatar" id="character-avatar" data-mood="happy">
+              <!-- SVG character injected by game.js -->
+            </div>
+            <div class="speech-bubble" id="speech-bubble">
+              <p id="character-quote">Squawk! Let's hunt for hidden jungle words together!</p>
+            </div>
+          </div>
+
+          <div class="character-footer">
+            <strong id="character-name">Zuzu the Toucan</strong>
+            <span id="character-role">Jungle Explorer</span>
+          </div>
+        </section>
+
+        <!-- Action Controls: Hint + New Puzzle -->
+        <section class="actions-card">
+          <button id="hint-btn" class="action-btn hint-btn" type="button">
+            <span class="btn-icon">💡</span>
+            <span class="btn-text">
+              <strong>Use Hint</strong>
+              <small id="hints-left-label">3 hints left</small>
+            </span>
+            <span class="hint-badge" id="hint-count-badge">3</span>
+          </button>
+
+          <button id="new-puzzle-btn" class="action-btn secondary-btn" type="button">
+            <span class="btn-icon">🎲</span>
+            <span class="btn-text">
+              <strong>New Grid</strong>
+              <small>Fresh puzzle</small>
+            </span>
+          </button>
+        </section>
+
+        <!-- Ask Buddy About Any Word -->
+        <section class="ask-card" aria-label="Ask questions about a word">
+          <div class="ask-header">
+            <h2>💬 Ask About a Word</h2>
+            <select id="ask-word-select" class="ask-word-select" aria-label="Select a word to ask about"></select>
+          </div>
+
+          <div class="quick-questions" id="quick-questions">
+            <button type="button" class="q-chip" data-q="meaning">📖 Meaning</button>
+            <button type="button" class="q-chip" data-q="fact">✨ Fun Fact</button>
+            <button type="button" class="q-chip" data-q="sentence">💬 Sentence</button>
+            <button type="button" class="q-chip" data-q="direction">🧭 Direction?</button>
+            <button type="button" class="q-chip" data-q="where">📍 Where?</button>
+            <button type="button" class="q-chip" data-q="letters">🔤 Letters</button>
+          </div>
+
+          <form class="ask-form" id="ask-form">
+            <input
+              type="text"
+              id="ask-input"
+              class="ask-input"
+              placeholder="Ask e.g. 'What does it mean?', 'Fun fact?', or 'Does it have an A?'"
+              autocomplete="off"
+            />
+            <button type="submit" class="ask-submit-btn">Ask</button>
+          </form>
+
+          <div class="ask-reply" id="ask-reply" aria-live="polite">
+            🕵️ Words below are hidden as mysteries! Click any slot below and ask questions to solve it!
+          </div>
+        </section>
+
+        <!-- Word Bank -->
+        <section class="words-card">
+          <div class="words-header">
+            <h2 id="words-heading">Mystery Words</h2>
+            <span class="words-progress" id="words-progress">0 / 8</span>
+          </div>
+          <ul class="word-bank" id="word-bank"></ul>
+        </section>
+      </aside>
+
+      <!-- Right / Center Column: Word Search Grid -->
+      <section class="board-panel">
+        <div class="selection-bar">
+          <div class="selection-preview" id="selection-preview">
+            <span class="preview-placeholder">Drag across letters (or click start &amp; end)</span>
+          </div>
+          <div class="board-tip" id="board-tip">
+            Wrong guesses cost 1 ❤️
+          </div>
+        </div>
+
+        <div class="grid-frame" id="grid-frame">
+          <div
+            class="word-grid"
+            id="word-grid"
+            role="grid"
+            aria-label="Word Search Puzzle Grid"
+          ></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Result Modal (Win / Game Over / Help) -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-character" id="modal-character"></div>
+      <h2 id="modal-title">Amazing Job!</h2>
+      <p id="modal-message">You found all the words!</p>
+      <div class="modal-stats" id="modal-stats"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

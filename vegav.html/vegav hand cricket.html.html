@@ -1,0 +1,4276 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Abacus Hand Cricket (1–10)</title>
+  <style>
+    :root {
+      --bg-deep: #0b141a;
+      --bg-panel: #122029;
+      --bg-card: #182b36;
+      --bg-card-hover: #1f3644;
+      --border: #284454;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-green: #22c55e;
+      --accent-emerald: #10b981;
+      --accent-gold: #f59e0b;
+      --accent-amber: #fbbf24;
+      --accent-red: #ef4444;
+      --accent-blue: #38bdf8;
+      --wood-dark: #4a2c18;
+      --wood-frame: #7c4a26;
+      --wood-beam: #a16234;
+      --radius: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.12), transparent 36%),
+        linear-gradient(180deg, #091116 0%, #0e1a22 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 20, 26, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--wood-frame), var(--wood-dark));
+      border: 1px solid var(--accent-gold);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-card);
+    }
+
+    .nav-btn.active {
+      color: #07130d;
+      background: linear-gradient(135deg, var(--accent-amber), var(--accent-gold));
+      border-color: var(--accent-amber);
+    }
+
+    /* Account Pill in Header with National Flag on the RIGHT */
+    .header-account-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .header-account-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-account-select {
+      background: transparent;
+      color: var(--text-main);
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      padding-right: 4px;
+    }
+
+    .header-account-select option {
+      background: var(--bg-panel);
+      color: var(--text-main);
+    }
+
+    .flag-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .flag-badge svg {
+      display: block;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grid Layouts */
+    .play-layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .play-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(40, 68, 84, 0.65);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-emerald), #059669);
+      border-color: var(--accent-green);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--accent-amber), #d97706);
+      border-color: var(--accent-amber);
+      color: #0b141a;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent-amber);
+    }
+
+    /* Setup Panel */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-pill {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .mode-pill.active {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+
+    .mode-pill strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+      color: var(--text-main);
+    }
+
+    .mode-pill span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Account Select Row with Flag on Right */
+    .account-select-with-flag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-select-with-flag select {
+      flex: 1;
+    }
+
+    /* Toss Banner */
+    .toss-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .toss-choices {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Match Arena */
+    .versus-banner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .player-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-tag.right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .player-name-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    .role-bat {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .role-bowl {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .vs-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+    }
+
+    /* Reveal Stage */
+    .reveal-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 16px;
+      align-items: center;
+      background:
+        radial-gradient(circle at center, rgba(16, 185, 129, 0.08), transparent 70%),
+        var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      min-height: 175px;
+    }
+
+    .reveal-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reveal-slot-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .reveal-abacus-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .reveal-abacus-box.out-flash {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+      animation: shake 0.35s ease;
+    }
+
+    .reveal-abacus-box.run-flash {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.35);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .outcome-center {
+      text-align: center;
+      min-width: 115px;
+    }
+
+    .outcome-pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .outcome-pill.wicket {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--accent-red);
+      color: #fca5a5;
+    }
+
+    .outcome-pill.runs {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--accent-green);
+      color: #86efac;
+    }
+
+    .outcome-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Abacus Pad (1-10) */
+    .pad-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .turn-prompt {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .hint-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .abacus-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .abacus-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .reveal-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .abacus-btn {
+      background: linear-gradient(180deg, #1d313d 0%, #14242d 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      position: relative;
+    }
+
+    .abacus-btn:hover:not(:disabled) {
+      border-color: var(--accent-amber);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .abacus-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .abacus-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .abacus-num-hint {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(11, 20, 26, 0.75);
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(40, 68, 84, 0.8);
+    }
+
+    .hide-hints .abacus-num-hint {
+      display: none;
+    }
+
+    /* Live Scoreboard Panel */
+    .scoreboard-hero {
+      background: linear-gradient(135deg, #142822, #11222c);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .score-team-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .score-big {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .score-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .target-banner {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .innings-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mini-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .mini-stat span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mini-stat strong {
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    /* Recent Balls Abacus Strip */
+    .recent-balls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ball-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      min-width: 52px;
+    }
+
+    .ball-chip.wicket {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+    }
+
+    .ball-chip-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .ball-chip.wicket .ball-chip-tag {
+      color: #fca5a5;
+    }
+
+    /* Match Result Overlay Box */
+    .result-box {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(34, 197, 94, 0.14));
+      border: 1px solid var(--accent-amber);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .result-box h3 {
+      font-size: 1.35rem;
+      color: var(--accent-amber);
+      margin-bottom: 6px;
+    }
+
+    /* Accounts Page */
+    .accounts-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .accounts-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .account-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .account-row.is-active {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .account-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #0b141a;
+      flex-shrink: 0;
+    }
+
+    .account-name-flag {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .account-stats-line {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .account-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Leaderboard Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(40, 68, 84, 0.7);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      background: rgba(11, 20, 26, 0.5);
+    }
+
+    tr:hover td {
+      background: rgba(31, 54, 68, 0.45);
+    }
+
+    .rank-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .rank-1 { background: #fbbf24; color: #111; border-color: #fde68a; }
+    .rank-2 { background: #cbd5e1; color: #111; border-color: #f1f5f9; }
+    .rank-3 { background: #d97706; color: #fff; border-color: #f59e0b; }
+
+    /* Manual */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .manual-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .manual-step h4 {
+      color: var(--accent-amber);
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .manual-step ul {
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .manual-step li {
+      margin-bottom: 6px;
+    }
+
+    .abacus-chart {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 12px;
+    }
+
+    .chart-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .chart-item strong {
+      font-size: 1rem;
+      color: var(--accent-amber);
+    }
+
+    .chart-item span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 18px;
+      text-align: center;
+      background: rgba(11, 20, 26, 0.35);
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" id="brandAbacusIcon">
+          <svg viewBox="0 0 100 100" width="32" height="31" role="img" aria-label="Abacus symbol 10">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="20,44 26,39.8 38,39.8 44,44 38,48.2 26,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="27" y1="42.5" x2="37" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        </div>
+        <div>
+          <h1>Abacus Hand Cricket</h1>
+          <p>1–10 Soroban Symbols • Accounts • Leaderboard</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-btn active" data-tab="play">Play Match</button>
+        <button class="nav-btn" data-tab="scoreboard">Scoreboard &amp; History</button>
+        <button class="nav-btn" data-tab="leaderboard">Leaderboard</button>
+        <button class="nav-btn" data-tab="accounts">Accounts</button>
+        <button class="nav-btn" data-tab="manual">Instruction Manual</button>
+      </nav>
+
+      <!-- Active Account + National Flag directly on the right of Accounts -->
+      <div class="header-account-area" title="Active Account &amp; National Flag">
+        <div>
+          <span class="header-account-label">Account</span>
+          <select id="headerAccountSelect" class="header-account-select" aria-label="Active Account"><option value="acc_aarav" selected="selected">Aarav</option><option value="acc_olivia">Olivia</option><option value="acc_harry">Harry</option><option value="acc_zain">Zain</option></select>
+        </div>
+        <div id="headerAccountFlag" class="flag-badge"><svg viewBox="0 0 60 40" width="30" height="20" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PLAY MATCH TAB -->
+    <section id="tab-play" class="tab-view active">
+      <div class="play-layout">
+        <!-- Left Column: Match Setup / Toss / Arena -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Match Arena</div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <label class="hint-toggle">
+                <input type="checkbox" id="toggleHints" checked="checked">
+                Show 1–10 hints
+              </label>
+              <button class="btn btn-sm" id="btnResetMatch">New / Reset Match</button>
+            </div>
+          </div>
+
+          <!-- Phase 1: Setup -->
+          <div id="phase-setup" style="display: none;">
+            <div class="mode-pills">
+              <button type="button" class="mode-pill" data-mode="cpu">
+                <strong>Account vs Computer</strong>
+                <span>Instant 1-click balls against AI</span>
+              </button>
+              <button type="button" class="mode-pill active" data-mode="pvp">
+                <strong>Account vs Account</strong>
+                <span>Concealed 2-player match between accounts</span>
+              </button>
+            </div>
+
+            <div class="setup-grid">
+              <div class="field-group">
+                <label for="setupP1">Player 1 Account (Flag on right)</label>
+                <div class="account-select-with-flag">
+                  <select id="setupP1"><option value="acc_aarav" selected="selected">Aarav</option><option value="acc_olivia">Olivia</option><option value="acc_harry">Harry</option><option value="acc_zain">Zain</option></select>
+                  <div id="setupP1Flag" class="flag-badge"><svg viewBox="0 0 60 40" width="30" height="20" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg></div>
+                </div>
+              </div>
+
+              <div class="field-group" id="setupP2AccountWrap" style="display: block;">
+                <label for="setupP2">Player 2 Account (Flag on right)</label>
+                <div class="account-select-with-flag">
+                  <select id="setupP2"><option value="acc_aarav">Aarav</option><option value="acc_olivia" selected="selected">Olivia</option><option value="acc_harry">Harry</option><option value="acc_zain">Zain</option></select>
+                  <div id="setupP2Flag" class="flag-badge"><svg viewBox="0 0 60 40" width="30" height="20" aria-label="AU flag">
+              <rect width="60" height="40" fill="#00008B"></rect>
+              <g transform="scale(0.48)">
+          <rect width="60" height="40" fill="#012169"></rect>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"></path>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="11"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6.5"></path></g>
+              <circle cx="15" cy="30" r="3" fill="#fff"></circle>
+              <circle cx="45" cy="11" r="2" fill="#fff"></circle>
+              <circle cx="51" cy="19" r="2" fill="#fff"></circle>
+              <circle cx="44" cy="26" r="2" fill="#fff"></circle>
+              <circle cx="47" cy="33" r="1.6" fill="#fff"></circle></svg></div>
+                </div>
+              </div>
+
+              <div class="field-group" id="setupCpuWrap" style="display: none;">
+                <label for="setupCpuDiff">Computer Difficulty</label>
+                <select id="setupCpuDiff">
+                  <option value="casual">Casual AI (Random 1–10)</option>
+                  <option value="smart">Tactician AI (Adapts to patterns)</option>
+                  <option value="pro" selected="selected">Master AI (High-pressure bowler)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="setupWickets">Wickets per Innings</label>
+                <select id="setupWickets">
+                  <option value="1">1 Wicket (Classic)</option>
+                  <option value="3" selected="selected">3 Wickets</option>
+                  <option value="5">5 Wickets</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="setupOvers">Overs Limit</label>
+                <select id="setupOvers">
+                  <option value="0" selected="selected">Unlimited Overs</option>
+                  <option value="2">2 Overs (12 balls)</option>
+                  <option value="5">5 Overs (30 balls)</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" id="btnStartToss" style="width:100%; padding:12px;">
+              Start Match &amp; Go to Toss
+            </button>
+          </div>
+
+          <!-- Phase 2: Toss -->
+          <div id="phase-toss" style="display: none;">
+            <div class="toss-box">
+              <h3 id="tossTitle">Aarav vs Olivia — Match Toss</h3>
+              <p id="tossDesc" style="color:var(--text-muted); margin-top:6px;">Toss draw: 9 + 8 = 17 (Odd). Aarav won the toss!</p>
+              <div id="tossStep1" class="toss-choices" style="display: none;">
+                <button class="btn btn-gold" id="btnTossOdd">Call Odd</button>
+                <button class="btn btn-gold" id="btnTossEven">Call Even</button>
+              </div>
+              <div id="tossStep2" style="display: block; margin-top: 14px;">
+                <p id="tossBatBowlPrompt" style="font-weight:700; margin-bottom:10px;">Aarav, choose to Bat or Bowl first:</p>
+                <div class="toss-choices">
+                  <button class="btn btn-primary" id="btnChooseBat">Bat First</button>
+                  <button class="btn" id="btnChooseBowl">Bowl First</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 3: Active Gameplay -->
+          <div id="phase-playing" style="display: block;">
+            <div class="versus-banner">
+              <div class="player-tag">
+                <div>
+                  <div class="player-name-row">
+                    <span id="arenaBatName">Aarav</span>
+                    <span id="arenaBatFlag" class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg></span>
+                  </div>
+                  <span class="role-badge role-bat">Batting</span>
+                </div>
+              </div>
+              <div class="vs-circle">VS</div>
+              <div class="player-tag right">
+                <div>
+                  <div class="player-name-row">
+                    <span id="arenaBowlName">Olivia</span>
+                    <span id="arenaBowlFlag" class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="AU flag">
+              <rect width="60" height="40" fill="#00008B"></rect>
+              <g transform="scale(0.48)">
+          <rect width="60" height="40" fill="#012169"></rect>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"></path>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="11"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6.5"></path></g>
+              <circle cx="15" cy="30" r="3" fill="#fff"></circle>
+              <circle cx="45" cy="11" r="2" fill="#fff"></circle>
+              <circle cx="51" cy="19" r="2" fill="#fff"></circle>
+              <circle cx="44" cy="26" r="2" fill="#fff"></circle>
+              <circle cx="47" cy="33" r="1.6" fill="#fff"></circle></svg></span>
+                  </div>
+                  <span class="role-badge role-bowl">Bowling</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Match Result Banner (when complete) -->
+            <div id="matchResultBox" class="result-box" style="display:none;">
+              <h3 id="resultHeadline">Match Over</h3>
+              <p id="resultSubline" style="margin-bottom:12px;"></p>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button class="btn btn-gold" id="btnRematch">Play Rematch</button>
+                <button class="btn" id="btnViewLeaderboardAfter">View Leaderboard</button>
+              </div>
+            </div>
+
+            <!-- Ball Reveal Stage -->
+            <div class="reveal-stage">
+              <div class="reveal-slot">
+                <span class="reveal-slot-label" id="revealBatLabel">Aarav (Bat)</span>
+                <div class="reveal-abacus-box" id="revealBatBox"><span style="color:var(--text-muted); font-size:0.82rem;">Ready</span></div>
+              </div>
+
+              <div class="outcome-center">
+                <div class="outcome-pill" id="outcomePill">Play Ball</div>
+                <div class="outcome-sub" id="outcomeSub">Pick an abacus 1–10</div>
+              </div>
+
+              <div class="reveal-slot">
+                <span class="reveal-slot-label" id="revealBowlLabel">Olivia (Bowl)</span>
+                <div class="reveal-abacus-box" id="revealBowlBox"><span style="color:var(--text-muted); font-size:0.82rem;">Ready</span></div>
+              </div>
+            </div>
+
+            <!-- Abacus Number Pad (1-10) -->
+            <div id="padContainer" style="display: block;">
+              <div class="pad-header">
+                <div class="turn-prompt" id="turnPrompt">Step 1/2 — Aarav (Batting): Pick secretly</div>
+                <span style="font-size:0.78rem; color:var(--text-muted);" id="inningsIndicator">1st Innings</span>
+              </div>
+              <div class="abacus-grid" id="abacusPad"><button type="button" class="abacus-btn" data-value="1">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 1">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">1</span>
+          </button><button type="button" class="abacus-btn" data-value="2">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 2">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">2</span>
+          </button><button type="button" class="abacus-btn" data-value="3">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 3">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">3</span>
+          </button><button type="button" class="abacus-btn" data-value="4">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 4">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="71" x2="73" y2="71" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">4</span>
+          </button><button type="button" class="abacus-btn" data-value="5">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 5">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">5</span>
+          </button><button type="button" class="abacus-btn" data-value="6">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 6">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">6</span>
+          </button><button type="button" class="abacus-btn" data-value="7">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 7">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">7</span>
+          </button><button type="button" class="abacus-btn" data-value="8">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 8">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">8</span>
+          </button><button type="button" class="abacus-btn" data-value="9">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 9">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="71" x2="73" y2="71" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">9</span>
+          </button><button type="button" class="abacus-btn" data-value="10">
+            
+          <svg viewBox="0 0 100 100" width="70" height="67" role="img" aria-label="Abacus symbol 10">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="20,44 26,39.8 38,39.8 44,44 38,48.2 26,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="27" y1="42.5" x2="37" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+            <span class="abacus-num-hint">10</span>
+          </button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Scoreboard -->
+        <aside class="card">
+          <div class="card-header">
+            <div class="card-title">Live Scoreboard</div>
+            <span id="liveMatchStatusBadge" style="font-size:0.75rem; color:var(--accent-amber); font-weight:700;">LIVE</span>
+          </div>
+
+          <div class="scoreboard-hero">
+            <div class="score-team-row">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <strong id="sbBatName">Aarav</strong>
+                <span id="sbBatFlag" class="flag-badge"><svg viewBox="0 0 60 40" width="24" height="16" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg></span>
+              </div>
+              <span style="font-size:0.78rem; color:var(--text-muted);" id="sbInningsTag">Innings 1</span>
+            </div>
+            <div class="score-big" id="sbMainScore">0 / 0</div>
+            <div class="score-meta">
+              <span id="sbOvers">Overs: 0.0</span>
+              <span id="sbRunRate">RR: 0.00</span>
+              <span id="sbWicketsLeft">Wickets left: 3</span>
+            </div>
+            <div class="target-banner" id="sbTargetBanner" style="display:none;"></div>
+          </div>
+
+          <div class="innings-mini-grid">
+            <div class="mini-stat">
+              <span>1st Innings</span>
+              <strong id="sbInn1Summary">Aarav: 0/0 (0.0)</strong>
+            </div>
+            <div class="mini-stat">
+              <span>2nd Innings</span>
+              <strong id="sbInn2Summary">Olivia: Waiting</strong>
+            </div>
+          </div>
+
+          <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">
+            Recent Deliveries (Abacus Symbols)
+          </div>
+          <div class="recent-balls" id="sbRecentBalls"><div class="empty-state" style="width:100%;">No balls bowled in this innings yet.</div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCOREBOARD & HISTORY TAB -->
+    <section id="tab-scoreboard" class="tab-view">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">Current Match Scorecard</div>
+        </div>
+        <div id="fullScorecardView">
+          <div class="empty-state">Start a match in "Play Match" to see detailed innings-by-innings scorecard.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Match History</div>
+          <button class="btn btn-sm btn-danger" id="btnClearHistory">Clear History</button>
+        </div>
+        <div id="matchHistoryList" class="history-list"><div class="empty-state">No completed matches yet. Finish a match to record it here!</div></div>
+      </div>
+    </section>
+
+    <!-- LEADERBOARD TAB -->
+    <section id="tab-leaderboard" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Global Accounts Leaderboard</div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="font-size:0.8rem; color:var(--text-muted);">Sort by:</label>
+            <select id="lbSort" style="width:auto; padding:6px 10px;">
+              <option value="points" selected="selected">Points</option>
+              <option value="wins">Wins</option>
+              <option value="runs">Total Runs</option>
+              <option value="highScore">High Score</option>
+            </select>
+            <label class="hint-toggle">
+              <input type="checkbox" id="lbIncludeCpu" checked="checked">
+              Include Computer
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Account &amp; Flag</th>
+                <th>Matches</th>
+                <th>Wins</th>
+                <th>Losses</th>
+                <th>Ties</th>
+                <th>Win %</th>
+                <th>High Score</th>
+                <th>Total Runs</th>
+                <th>Wickets</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+            <tr>
+              <td><span class="rank-badge rank-1">1</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong>Aarav</strong>
+                  <span class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg></span>
+                </div>
+              </td>
+              <td>4</td>
+              <td style="color:#86efac; font-weight:700;">3</td>
+              <td>1</td>
+              <td>0</td>
+              <td>75%</td>
+              <td>44</td>
+              <td>112</td>
+              <td>7</td>
+              <td style="color:var(--accent-amber); font-weight:800;">9</td>
+            </tr>
+          
+            <tr>
+              <td><span class="rank-badge rank-2">2</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong>Computer AI</strong>
+                  <span class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="CPU flag">
+              <rect width="60" height="40" fill="#0f172a"></rect>
+              <rect x="16" y="9" width="28" height="22" rx="4" fill="#38bdf8"></rect>
+              <circle cx="24" cy="18" r="2.8" fill="#0f172a"></circle>
+              <circle cx="36" cy="18" r="2.8" fill="#0f172a"></circle>
+              <rect x="23" y="24" width="14" height="3" rx="1.5" fill="#0f172a"></rect></svg></span>
+                </div>
+              </td>
+              <td>5</td>
+              <td style="color:#86efac; font-weight:700;">2</td>
+              <td>3</td>
+              <td>0</td>
+              <td>40%</td>
+              <td>41</td>
+              <td>121</td>
+              <td>9</td>
+              <td style="color:var(--accent-amber); font-weight:800;">6</td>
+            </tr>
+          
+            <tr>
+              <td><span class="rank-badge rank-3">3</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong>Olivia</strong>
+                  <span class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="AU flag">
+              <rect width="60" height="40" fill="#00008B"></rect>
+              <g transform="scale(0.48)">
+          <rect width="60" height="40" fill="#012169"></rect>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"></path>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="11"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6.5"></path></g>
+              <circle cx="15" cy="30" r="3" fill="#fff"></circle>
+              <circle cx="45" cy="11" r="2" fill="#fff"></circle>
+              <circle cx="51" cy="19" r="2" fill="#fff"></circle>
+              <circle cx="44" cy="26" r="2" fill="#fff"></circle>
+              <circle cx="47" cy="33" r="1.6" fill="#fff"></circle></svg></span>
+                </div>
+              </td>
+              <td>3</td>
+              <td style="color:#86efac; font-weight:700;">2</td>
+              <td>1</td>
+              <td>0</td>
+              <td>67%</td>
+              <td>36</td>
+              <td>79</td>
+              <td>5</td>
+              <td style="color:var(--accent-amber); font-weight:800;">6</td>
+            </tr>
+          
+            <tr>
+              <td><span class="rank-badge ">4</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong>Harry</strong>
+                  <span class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="ENG flag">
+              <rect width="60" height="40" fill="#FFFFFF"></rect>
+              <path d="M30,0 V40 M0,20 H60" stroke="#CE1124" stroke-width="8"></path></svg></span>
+                </div>
+              </td>
+              <td>2</td>
+              <td style="color:#86efac; font-weight:700;">1</td>
+              <td>1</td>
+              <td>0</td>
+              <td>50%</td>
+              <td>31</td>
+              <td>54</td>
+              <td>4</td>
+              <td style="color:var(--accent-amber); font-weight:800;">3</td>
+            </tr>
+          
+            <tr>
+              <td><span class="rank-badge ">5</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong>Zain</strong>
+                  <span class="flag-badge"><svg viewBox="0 0 60 40" width="26" height="17" aria-label="PK flag">
+              <rect width="16" height="40" fill="#FFFFFF"></rect>
+              <rect x="16" width="44" height="40" fill="#01411C"></rect>
+              <circle cx="39" cy="20" r="8.5" fill="#FFFFFF"></circle>
+              <circle cx="41.5" cy="18.2" r="7" fill="#01411C"></circle>
+              <polygon points="44,14 45.2,17 48.2,17 45.8,18.8 46.7,21.8 44,20 41.3,21.8 42.2,18.8 39.8,17 42.8,17" fill="#FFFFFF"></polygon></svg></span>
+                </div>
+              </td>
+              <td>2</td>
+              <td style="color:#86efac; font-weight:700;">0</td>
+              <td>2</td>
+              <td>0</td>
+              <td>0%</td>
+              <td>22</td>
+              <td>38</td>
+              <td>2</td>
+              <td style="color:var(--accent-amber); font-weight:800;">0</td>
+            </tr>
+          </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS TAB -->
+    <section id="tab-accounts" class="tab-view">
+      <div class="accounts-layout">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Create New Account</div>
+          </div>
+          <form id="createAccountForm" style="display:grid; gap:14px;">
+            <div class="field-group">
+              <label for="newAccName">Account Username</label>
+              <input type="text" id="newAccName" placeholder="e.g. Aarav, Sophie, Leo" maxlength="20" required="">
+            </div>
+
+            <div class="field-group">
+              <label for="newAccCountry">Nationality (Flag shown on right)</label>
+              <div class="account-select-with-flag">
+                <select id="newAccCountry"><option value="IN" selected="selected">India</option><option value="AU">Australia</option><option value="ENG">England</option><option value="PK">Pakistan</option><option value="ZA">South Africa</option><option value="NZ">New Zealand</option><option value="LK">Sri Lanka</option><option value="BD">Bangladesh</option><option value="WI">West Indies</option><option value="IE">Ireland</option><option value="US">United States</option><option value="CA">Canada</option><option value="JP">Japan</option><option value="FR">France</option><option value="DE">Germany</option><option value="BR">Brazil</option></select>
+                <div id="newAccFlagPreview" class="flag-badge"><svg viewBox="0 0 60 40" width="32" height="22" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg></div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Registered Accounts (Flag on Right)</div>
+            <span id="accountsCountBadge" style="font-size:0.8rem; color:var(--text-muted);">4 accounts</span>
+          </div>
+          <div id="accountsList" class="account-list">
+            <div class="account-row is-active">
+              <div class="account-identity">
+                <div class="account-avatar" style="background:#fbbf24;">AA</div>
+                <div>
+                  <div class="account-name-flag">
+                    <strong>Aarav</strong>
+                    <span class="flag-badge" title="India">
+                      <svg viewBox="0 0 60 40" width="28" height="19" aria-label="IN flag">
+              <rect width="60" height="13.3" y="0" fill="#FF9933"></rect>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"></rect>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"></rect>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"></circle>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"></circle></svg>
+                    </span>
+                  </div>
+                  <div class="account-stats-line">
+                    3W - 1L • 112 runs • HS 44 • 9 pts
+                  </div>
+                </div>
+              </div>
+              <div class="account-actions">
+                <select class="btn-sm" style="width:auto; padding:5px 8px;" onchange="window._changeAccFlag('acc_aarav', this.value)" title="Change Country Flag">
+                  <option value="IN" selected="selected">India</option><option value="AU">Australia</option><option value="ENG">England</option><option value="PK">Pakistan</option><option value="ZA">South Africa</option><option value="NZ">New Zealand</option><option value="LK">Sri Lanka</option><option value="BD">Bangladesh</option><option value="WI">West Indies</option><option value="IE">Ireland</option><option value="US">United States</option><option value="CA">Canada</option><option value="JP">Japan</option><option value="FR">France</option><option value="DE">Germany</option><option value="BR">Brazil</option>
+                </select>
+                <span style="font-size:0.78rem; font-weight:700; color:var(--accent-amber);">Active</span>
+                <button class="btn btn-sm btn-danger" onclick="window._deleteAcc('acc_aarav')">Delete</button>
+              </div>
+            </div>
+          
+            <div class="account-row ">
+              <div class="account-identity">
+                <div class="account-avatar" style="background:#34d399;">OL</div>
+                <div>
+                  <div class="account-name-flag">
+                    <strong>Olivia</strong>
+                    <span class="flag-badge" title="Australia">
+                      <svg viewBox="0 0 60 40" width="28" height="19" aria-label="AU flag">
+              <rect width="60" height="40" fill="#00008B"></rect>
+              <g transform="scale(0.48)">
+          <rect width="60" height="40" fill="#012169"></rect>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"></path>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="11"></path>
+          <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6.5"></path></g>
+              <circle cx="15" cy="30" r="3" fill="#fff"></circle>
+              <circle cx="45" cy="11" r="2" fill="#fff"></circle>
+              <circle cx="51" cy="19" r="2" fill="#fff"></circle>
+              <circle cx="44" cy="26" r="2" fill="#fff"></circle>
+              <circle cx="47" cy="33" r="1.6" fill="#fff"></circle></svg>
+                    </span>
+                  </div>
+                  <div class="account-stats-line">
+                    2W - 1L • 79 runs • HS 36 • 6 pts
+                  </div>
+                </div>
+              </div>
+              <div class="account-actions">
+                <select class="btn-sm" style="width:auto; padding:5px 8px;" onchange="window._changeAccFlag('acc_olivia', this.value)" title="Change Country Flag">
+                  <option value="IN">India</option><option value="AU" selected="selected">Australia</option><option value="ENG">England</option><option value="PK">Pakistan</option><option value="ZA">South Africa</option><option value="NZ">New Zealand</option><option value="LK">Sri Lanka</option><option value="BD">Bangladesh</option><option value="WI">West Indies</option><option value="IE">Ireland</option><option value="US">United States</option><option value="CA">Canada</option><option value="JP">Japan</option><option value="FR">France</option><option value="DE">Germany</option><option value="BR">Brazil</option>
+                </select>
+                <button class="btn btn-sm" onclick="window._setActiveAcc('acc_olivia')">Use</button>
+                <button class="btn btn-sm btn-danger" onclick="window._deleteAcc('acc_olivia')">Delete</button>
+              </div>
+            </div>
+          
+            <div class="account-row ">
+              <div class="account-identity">
+                <div class="account-avatar" style="background:#38bdf8;">HA</div>
+                <div>
+                  <div class="account-name-flag">
+                    <strong>Harry</strong>
+                    <span class="flag-badge" title="England">
+                      <svg viewBox="0 0 60 40" width="28" height="19" aria-label="ENG flag">
+              <rect width="60" height="40" fill="#FFFFFF"></rect>
+              <path d="M30,0 V40 M0,20 H60" stroke="#CE1124" stroke-width="8"></path></svg>
+                    </span>
+                  </div>
+                  <div class="account-stats-line">
+                    1W - 1L • 54 runs • HS 31 • 3 pts
+                  </div>
+                </div>
+              </div>
+              <div class="account-actions">
+                <select class="btn-sm" style="width:auto; padding:5px 8px;" onchange="window._changeAccFlag('acc_harry', this.value)" title="Change Country Flag">
+                  <option value="IN">India</option><option value="AU">Australia</option><option value="ENG" selected="selected">England</option><option value="PK">Pakistan</option><option value="ZA">South Africa</option><option value="NZ">New Zealand</option><option value="LK">Sri Lanka</option><option value="BD">Bangladesh</option><option value="WI">West Indies</option><option value="IE">Ireland</option><option value="US">United States</option><option value="CA">Canada</option><option value="JP">Japan</option><option value="FR">France</option><option value="DE">Germany</option><option value="BR">Brazil</option>
+                </select>
+                <button class="btn btn-sm" onclick="window._setActiveAcc('acc_harry')">Use</button>
+                <button class="btn btn-sm btn-danger" onclick="window._deleteAcc('acc_harry')">Delete</button>
+              </div>
+            </div>
+          
+            <div class="account-row ">
+              <div class="account-identity">
+                <div class="account-avatar" style="background:#a78bfa;">ZA</div>
+                <div>
+                  <div class="account-name-flag">
+                    <strong>Zain</strong>
+                    <span class="flag-badge" title="Pakistan">
+                      <svg viewBox="0 0 60 40" width="28" height="19" aria-label="PK flag">
+              <rect width="16" height="40" fill="#FFFFFF"></rect>
+              <rect x="16" width="44" height="40" fill="#01411C"></rect>
+              <circle cx="39" cy="20" r="8.5" fill="#FFFFFF"></circle>
+              <circle cx="41.5" cy="18.2" r="7" fill="#01411C"></circle>
+              <polygon points="44,14 45.2,17 48.2,17 45.8,18.8 46.7,21.8 44,20 41.3,21.8 42.2,18.8 39.8,17 42.8,17" fill="#FFFFFF"></polygon></svg>
+                    </span>
+                  </div>
+                  <div class="account-stats-line">
+                    0W - 2L • 38 runs • HS 22 • 0 pts
+                  </div>
+                </div>
+              </div>
+              <div class="account-actions">
+                <select class="btn-sm" style="width:auto; padding:5px 8px;" onchange="window._changeAccFlag('acc_zain', this.value)" title="Change Country Flag">
+                  <option value="IN">India</option><option value="AU">Australia</option><option value="ENG">England</option><option value="PK" selected="selected">Pakistan</option><option value="ZA">South Africa</option><option value="NZ">New Zealand</option><option value="LK">Sri Lanka</option><option value="BD">Bangladesh</option><option value="WI">West Indies</option><option value="IE">Ireland</option><option value="US">United States</option><option value="CA">Canada</option><option value="JP">Japan</option><option value="FR">France</option><option value="DE">Germany</option><option value="BR">Brazil</option>
+                </select>
+                <button class="btn btn-sm" onclick="window._setActiveAcc('acc_zain')">Use</button>
+                <button class="btn btn-sm btn-danger" onclick="window._deleteAcc('acc_zain')">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTRUCTION MANUAL TAB -->
+    <section id="tab-manual" class="tab-view">
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <div class="card-title">Instruction Manual — How to Play Abacus Hand Cricket</div>
+        </div>
+        <div class="manual-grid">
+          <div class="manual-step">
+            <h4>1. Match Modes &amp; Accounts</h4>
+            <ul>
+              <li><strong>Accounts &amp; National Flag:</strong> Create player accounts in the <em>Accounts</em> tab and pick a country. Every account displays its national flag directly on its right across the header, match setup, scoreboard, and leaderboard.</li>
+              <li><strong>Account vs Computer:</strong> Play against Casual, Tactician, or Master AI. Click any abacus symbol (1–10) to bowl or bat instantly.</li>
+              <li><strong>Account vs Account:</strong> Two registered accounts compete head-to-head on the same device using concealed turns — Player 1 locks in secretly, then Player 2 locks in before both abacus picks are revealed together.</li>
+            </ul>
+          </div>
+
+          <div class="manual-step">
+            <h4>2. Toss, Batting &amp; Bowling Rules</h4>
+            <ul>
+              <li><strong>The Toss:</strong> Before play begins, call <em>Odd</em> or <em>Even</em>. The toss winner chooses whether to <strong>Bat First</strong> or <strong>Bowl First</strong>.</li>
+              <li><strong>Scoring Runs:</strong> On each ball, both the Batter and Bowler pick an abacus symbol from <strong>1 to 10</strong>. If the numbers are <strong>different</strong>, the Batter scores runs equal to their chosen abacus symbol.</li>
+              <li><strong>Getting OUT (Wicket):</strong> If the Batter and Bowler pick the <strong>exact same abacus symbol</strong>, the Batter is <strong>OUT!</strong></li>
+              <li><strong>Chasing &amp; Winning:</strong> After the 1st Innings ends, the 2nd Innings target is <em>1st Innings Score + 1</em>. Surpass the target to win, or defend it before all wickets/overs expire!</li>
+            </ul>
+          </div>
+
+          <div class="manual-step">
+            <h4>3. How to Read the Soroban Abacus (1–10)</h4>
+            <ul>
+              <li>The horizontal wooden bar in the middle is the <strong>Reckoning Beam</strong>. Only beads pushed <strong>touching the beam</strong> are counted!</li>
+              <li><strong>Right Rod (Ones):</strong> Each bottom <em>Earth bead</em> pushed UP = <strong>1</strong>. The top <em>Heaven bead</em> pushed DOWN = <strong>5</strong>.</li>
+              <li><strong>Left Rod (Tens):</strong> One bottom <em>Earth bead</em> pushed UP = <strong>10</strong> (with 0 on the right rod).</li>
+              <li>Want a pure abacus challenge? Uncheck <em>"Show 1–10 hints"</em> in the Match Arena!</li>
+            </ul>
+          </div>
+
+          <div class="manual-step">
+            <h4>4. Leaderboard Points System</h4>
+            <ul>
+              <li><strong>Match Win:</strong> +3 Leaderboard Points</li>
+              <li><strong>Match Tie:</strong> +1 Leaderboard Point</li>
+              <li><strong>Match Loss:</strong> 0 Points (your runs, high score, and wickets still count toward your career stats!)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Complete Abacus Symbols Chart (1–10)</div>
+        </div>
+        <div id="manualAbacusChart" class="abacus-chart">
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 1">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>1</strong>
+              <span>1 Earth bead up</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 2">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>2</strong>
+              <span>2 Earth beads up</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 3">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>3</strong>
+              <span>3 Earth beads up</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 4">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="71" x2="73" y2="71" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+          
+          </svg>
+        
+              <strong>4</strong>
+              <span>4 Earth beads up</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 5">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>5</strong>
+              <span>1 Heaven bead (5) down</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 6">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>6</strong>
+              <span>1 Heaven (5) + 1 Earth</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 7">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>7</strong>
+              <span>1 Heaven (5) + 2 Earth</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 8">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>8</strong>
+              <span>1 Heaven (5) + 3 Earth</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 9">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,53.5 26,49.3 38,49.3 44,53.5 38,57.7 26,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="1">
+              <polygon points="56,24 62,19.8 74,19.8 80,24 74,28.2 62,28.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="22.5" x2="73" y2="22.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,44 62,39.8 74,39.8 80,44 74,48.2 62,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="42.5" x2="73" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="52" x2="73" y2="52" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="61.5" x2="73" y2="61.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="1">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="63" y1="71" x2="73" y2="71" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+          
+          </svg>
+        
+              <strong>9</strong>
+              <span>1 Heaven (5) + 4 Earth</span>
+            </div>
+          
+            <div class="chart-item">
+              
+          <svg viewBox="0 0 100 100" width="74" height="71" role="img" aria-label="Abacus symbol 10">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"></rect>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"></rect>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            
+            <line x1="32" y1="10" x2="32" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="20,16 26,11.8 38,11.8 44,16 38,20.2 26,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="1">
+              <polygon points="20,44 26,39.8 38,39.8 44,44 38,48.2 26,48.2" fill="#fbbf24" stroke="#fef08a" stroke-width="1.2"></polygon>
+              <line x1="27" y1="42.5" x2="37" y2="42.5" stroke="#fffbeb" stroke-width="1" opacity="0.65"></line>
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,63 26,58.8 38,58.8 44,63 38,67.2 26,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,72.5 26,68.3 38,68.3 44,72.5 38,76.7 26,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="20,82 26,77.8 38,77.8 44,82 38,86.2 26,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+            
+            <line x1="68" y1="10" x2="68" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"></line>
+            
+            <g opacity="0.52">
+              <polygon points="56,16 62,11.8 74,11.8 80,16 74,20.2 62,20.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,53.5 62,49.3 74,49.3 80,53.5 74,57.7 62,57.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,63 62,58.8 74,58.8 80,63 74,67.2 62,67.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,72.5 62,68.3 74,68.3 80,72.5 74,76.7 62,76.7" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+            <g opacity="0.52">
+              <polygon points="56,82 62,77.8 74,77.8 80,82 74,86.2 62,86.2" fill="#3a2d25" stroke="#5c483b" stroke-width="1.2"></polygon>
+              
+            </g>
+          
+          
+          </svg>
+        
+              <strong>10</strong>
+              <span>1 Tens bead up, 0 Ones</span>
+            </div>
+          </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------
+         1. NATIONAL FLAGS (CRISP SVG)
+      ----------------------------- */
+      const COUNTRIES = [
+        { code: "IN", name: "India" },
+        { code: "AU", name: "Australia" },
+        { code: "ENG", name: "England" },
+        { code: "PK", name: "Pakistan" },
+        { code: "ZA", name: "South Africa" },
+        { code: "NZ", name: "New Zealand" },
+        { code: "LK", name: "Sri Lanka" },
+        { code: "BD", name: "Bangladesh" },
+        { code: "WI", name: "West Indies" },
+        { code: "IE", name: "Ireland" },
+        { code: "US", name: "United States" },
+        { code: "CA", name: "Canada" },
+        { code: "JP", name: "Japan" },
+        { code: "FR", name: "France" },
+        { code: "DE", name: "Germany" },
+        { code: "BR", name: "Brazil" }
+      ];
+
+      function renderFlagSVG(code, w = 28, h = 19) {
+        const unionJack = `
+          <rect width="60" height="40" fill="#012169"/>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="7"/>
+          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4"/>
+          <path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="11"/>
+          <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="6.5"/>`;
+
+        let inner = "";
+        switch (code) {
+          case "IN":
+            inner = `
+              <rect width="60" height="13.3" y="0" fill="#FF9933"/>
+              <rect width="60" height="13.4" y="13.3" fill="#FFFFFF"/>
+              <rect width="60" height="13.3" y="26.7" fill="#138808"/>
+              <circle cx="30" cy="20" r="4.8" fill="none" stroke="#000080" stroke-width="1.2"/>
+              <circle cx="30" cy="20" r="1.1" fill="#000080"/>`;
+            break;
+          case "AU":
+            inner = `
+              <rect width="60" height="40" fill="#00008B"/>
+              <g transform="scale(0.48)">${unionJack}</g>
+              <circle cx="15" cy="30" r="3" fill="#fff"/>
+              <circle cx="45" cy="11" r="2" fill="#fff"/>
+              <circle cx="51" cy="19" r="2" fill="#fff"/>
+              <circle cx="44" cy="26" r="2" fill="#fff"/>
+              <circle cx="47" cy="33" r="1.6" fill="#fff"/>`;
+            break;
+          case "ENG":
+            inner = `
+              <rect width="60" height="40" fill="#FFFFFF"/>
+              <path d="M30,0 V40 M0,20 H60" stroke="#CE1124" stroke-width="8"/>`;
+            break;
+          case "PK":
+            inner = `
+              <rect width="16" height="40" fill="#FFFFFF"/>
+              <rect x="16" width="44" height="40" fill="#01411C"/>
+              <circle cx="39" cy="20" r="8.5" fill="#FFFFFF"/>
+              <circle cx="41.5" cy="18.2" r="7" fill="#01411C"/>
+              <polygon points="44,14 45.2,17 48.2,17 45.8,18.8 46.7,21.8 44,20 41.3,21.8 42.2,18.8 39.8,17 42.8,17" fill="#FFFFFF"/>`;
+            break;
+          case "ZA":
+            inner = `
+              <rect width="60" height="20" y="0" fill="#E03C31"/>
+              <rect width="60" height="20" y="20" fill="#001489"/>
+              <polygon points="0,0 26,20 0,40" fill="#000"/>
+              <path d="M0,0 L26,20 L60,20 M0,40 L26,20" fill="none" stroke="#FFFFFF" stroke-width="11"/>
+              <path d="M0,0 L26,20 L60,20 M0,40 L26,20" fill="none" stroke="#007749" stroke-width="7"/>
+              <polygon points="0,5 18,20 0,35" fill="#000" stroke="#FFB81C" stroke-width="2.5"/>`;
+            break;
+          case "NZ":
+            inner = `
+              <rect width="60" height="40" fill="#00247D"/>
+              <g transform="scale(0.48)">${unionJack}</g>
+              <circle cx="45" cy="10" r="2.2" fill="#CC142B" stroke="#fff" stroke-width="0.7"/>
+              <circle cx="39" cy="19" r="2.2" fill="#CC142B" stroke="#fff" stroke-width="0.7"/>
+              <circle cx="51" cy="18" r="2" fill="#CC142B" stroke="#fff" stroke-width="0.7"/>
+              <circle cx="45" cy="30" r="2.4" fill="#CC142B" stroke="#fff" stroke-width="0.7"/>`;
+            break;
+          case "LK":
+            inner = `
+              <rect width="60" height="40" fill="#FFBE29"/>
+              <rect x="3" y="3" width="8" height="34" fill="#00534E"/>
+              <rect x="11" y="3" width="8" height="34" fill="#EB7400"/>
+              <rect x="22" y="3" width="35" height="34" fill="#8D153A"/>
+              <circle cx="39.5" cy="20" r="7" fill="#FFBE29"/>`;
+            break;
+          case "BD":
+            inner = `
+              <rect width="60" height="40" fill="#006A4E"/>
+              <circle cx="27" cy="20" r="10.5" fill="#F42A41"/>`;
+            break;
+          case "WI":
+            inner = `
+              <rect width="60" height="40" fill="#7B0041"/>
+              <circle cx="30" cy="20" r="11" fill="#FDB913" opacity="0.92"/>
+              <path d="M27,28 V14 M30,28 V14 M33,28 V14 M26,14 H34" stroke="#7B0041" stroke-width="1.8"/>`;
+            break;
+          case "IE":
+            inner = `
+              <rect width="20" height="40" x="0" fill="#169B62"/>
+              <rect width="20" height="40" x="20" fill="#FFFFFF"/>
+              <rect width="20" height="40" x="40" fill="#FF883E"/>`;
+            break;
+          case "US":
+            inner = `
+              <rect width="60" height="40" fill="#B22234"/>
+              <path d="M0,5.7 H60 M0,11.4 H60 M0,17.1 H60 M0,22.8 H60 M0,28.5 H60 M0,34.2 H60" stroke="#fff" stroke-width="2.8"/>
+              <rect width="26" height="21.5" fill="#3C3B6E"/>
+              <circle cx="6" cy="5" r="1.2" fill="#fff"/><circle cx="13" cy="5" r="1.2" fill="#fff"/><circle cx="20" cy="5" r="1.2" fill="#fff"/>
+              <circle cx="9.5" cy="10.5" r="1.2" fill="#fff"/><circle cx="16.5" cy="10.5" r="1.2" fill="#fff"/>
+              <circle cx="6" cy="16" r="1.2" fill="#fff"/><circle cx="13" cy="16" r="1.2" fill="#fff"/><circle cx="20" cy="16" r="1.2" fill="#fff"/>`;
+            break;
+          case "CA":
+            inner = `
+              <rect width="15" height="40" x="0" fill="#D80621"/>
+              <rect width="30" height="40" x="15" fill="#FFFFFF"/>
+              <rect width="15" height="40" x="45" fill="#D80621"/>
+              <polygon points="30,10 32.5,16 37,15 34.5,19.5 38,22 32.5,23 31,29 29,29 27.5,23 22,22 25.5,19.5 23,15 27.5,16" fill="#D80621"/>`;
+            break;
+          case "JP":
+            inner = `
+              <rect width="60" height="40" fill="#FFFFFF"/>
+              <circle cx="30" cy="20" r="10.5" fill="#BC002D"/>`;
+            break;
+          case "FR":
+            inner = `
+              <rect width="20" height="40" x="0" fill="#0055A4"/>
+              <rect width="20" height="40" x="20" fill="#FFFFFF"/>
+              <rect width="20" height="40" x="40" fill="#EF4135"/>`;
+            break;
+          case "DE":
+            inner = `
+              <rect width="60" height="13.3" y="0" fill="#000000"/>
+              <rect width="60" height="13.4" y="13.3" fill="#DD0000"/>
+              <rect width="60" height="13.3" y="26.7" fill="#FFCE00"/>`;
+            break;
+          case "BR":
+            inner = `
+              <rect width="60" height="40" fill="#009B3A"/>
+              <polygon points="30,5 54,20 30,35 6,20" fill="#FEDF00"/>
+              <circle cx="30" cy="20" r="8" fill="#002776"/>
+              <path d="M22.5,19 Q30,17 37.5,21" stroke="#fff" stroke-width="1.6" fill="none"/>`;
+            break;
+          case "CPU":
+            inner = `
+              <rect width="60" height="40" fill="#0f172a"/>
+              <rect x="16" y="9" width="28" height="22" rx="4" fill="#38bdf8"/>
+              <circle cx="24" cy="18" r="2.8" fill="#0f172a"/>
+              <circle cx="36" cy="18" r="2.8" fill="#0f172a"/>
+              <rect x="23" y="24" width="14" height="3" rx="1.5" fill="#0f172a"/>`;
+            break;
+          default:
+            inner = `<rect width="60" height="40" fill="#334155"/>`;
+        }
+
+        return `<svg viewBox="0 0 60 40" width="${w}" height="${h}" aria-label="${code} flag">${inner}</svg>`;
+      }
+
+      /* -----------------------------
+         2. ABACUS SVG RENDERER (1–10)
+         Two-rod Soroban: Left = Tens, Right = Ones
+      ----------------------------- */
+      function renderAbacusSVG(num, size = 76) {
+        const tens = Math.floor(num / 10); // 1 for 10, 0 for 1-9
+        const ones = num % 10;
+
+        function drawRod(x, digit) {
+          const hasHeaven = digit >= 5;
+          const earthCount = digit % 5;
+
+          // Coordinates inside 100x100 viewBox
+          // Frame inner: y=10..90, Beam at y=34 (height 6 -> 31..37)
+          // Heaven bead: active y=24, inactive y=16
+          const heavenY = hasHeaven ? 24 : 16;
+          const heavenActive = hasHeaven;
+
+          let beads = "";
+          // Heaven bead
+          beads += drawBead(x, heavenY, heavenActive);
+
+          // 4 Earth beads (index 0 = topmost earth bead, 3 = bottommost)
+          // Active positions stack down from beam: y = 44, 54, 64, 74
+          // Inactive positions stack up from bottom: y = 52, 62, 72, 82
+          for (let i = 0; i < 4; i++) {
+            const isActive = i < earthCount;
+            const y = isActive ? (44 + i * 9.5) : (53.5 + i * 9.5);
+            beads += drawBead(x, y, isActive);
+          }
+
+          return `
+            <line x1="${x}" y1="10" x2="${x}" y2="90" stroke="#8b5a2b" stroke-width="3" stroke-linecap="round"/>
+            ${beads}
+          `;
+        }
+
+        function drawBead(cx, cy, active) {
+          const fill = active ? "#fbbf24" : "#3a2d25";
+          const stroke = active ? "#fef08a" : "#5c483b";
+          const opacity = active ? "1" : "0.52";
+          return `
+            <g opacity="${opacity}">
+              <polygon points="${cx - 12},${cy} ${cx - 6},${cy - 4.2} ${cx + 6},${cy - 4.2} ${cx + 12},${cy} ${cx + 6},${cy + 4.2} ${cx - 6},${cy + 4.2}"
+                fill="${fill}" stroke="${stroke}" stroke-width="1.2" />
+              ${active ? `<line x1="${cx - 5}" y1="${cy - 1.5}" x2="${cx + 5}" y2="${cy - 1.5}" stroke="#fffbeb" stroke-width="1" opacity="0.65"/>` : ""}
+            </g>
+          `;
+        }
+
+        const height = Math.round(size * 0.96);
+        return `
+          <svg viewBox="0 0 100 100" width="${size}" height="${height}" role="img" aria-label="Abacus symbol ${num}">
+            <!-- Outer Wooden Frame -->
+            <rect x="6" y="6" width="88" height="88" rx="8" fill="#1e1510" stroke="#92582c" stroke-width="5"/>
+            <!-- Reckoning Beam -->
+            <rect x="9" y="31" width="82" height="5.5" fill="#b46e38"/>
+            <!-- Tens Rod (Left) & Ones Rod (Right) -->
+            ${drawRod(32, tens)}
+            ${drawRod(68, ones)}
+          </svg>
+        `;
+      }
+
+      function abacusDescription(n) {
+        if (n === 10) return "1 Tens bead up, 0 Ones";
+        if (n === 5) return "1 Heaven bead (5) down";
+        if (n < 5) return `${n} Earth bead${n > 1 ? "s" : ""} up`;
+        return `1 Heaven (5) + ${n - 5} Earth`;
+      }
+
+      /* -----------------------------
+         3. STATE & STORAGE
+      ----------------------------- */
+      const STORAGE_KEY = "abacus_hand_cricket_v1";
+      const AVATAR_COLORS = ["#fbbf24", "#34d399", "#38bdf8", "#f472b6", "#a78bfa", "#fb923c"];
+
+      function createDefaultData() {
+        return {
+          accounts: [
+            { id: "acc_aarav", name: "Aarav", country: "IN", color: "#fbbf24", matches: 4, wins: 3, losses: 1, ties: 0, runs: 112, highScore: 44, wickets: 7, points: 9 },
+            { id: "acc_olivia", name: "Olivia", country: "AU", color: "#34d399", matches: 3, wins: 2, losses: 1, ties: 0, runs: 79, highScore: 36, wickets: 5, points: 6 },
+            { id: "acc_harry", name: "Harry", country: "ENG", color: "#38bdf8", matches: 2, wins: 1, losses: 1, ties: 0, runs: 54, highScore: 31, wickets: 4, points: 3 },
+            { id: "acc_zain", name: "Zain", country: "PK", color: "#a78bfa", matches: 2, wins: 0, losses: 2, ties: 0, runs: 38, highScore: 22, wickets: 2, points: 0 }
+          ],
+          cpuStats: {
+            id: "CPU",
+            name: "Computer AI",
+            country: "CPU",
+            matches: 5,
+            wins: 2,
+            losses: 3,
+            ties: 0,
+            runs: 121,
+            highScore: 41,
+            wickets: 9,
+            points: 6
+          },
+          activeAccountId: "acc_aarav",
+          history: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultData();
+          const parsed = JSON.parse(raw);
+          if (!parsed.accounts || !parsed.accounts.length) return createDefaultData();
+          return parsed;
+        } catch {
+          return createDefaultData();
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      }
+
+      let appData = loadState();
+
+      function getAccountById(id) {
+        if (id === "CPU") return appData.cpuStats;
+        return appData.accounts.find((a) => a.id === id) || appData.accounts[0];
+      }
+
+      /* -----------------------------
+         4. MATCH ENGINE STATE
+      ----------------------------- */
+      let match = null;
+
+      function createFreshMatchState() {
+        return {
+          mode: "cpu", // 'cpu' | 'pvp'
+          p1Id: appData.activeAccountId,
+          p2Id: appData.accounts.length > 1 ? appData.accounts.find(a => a.id !== appData.activeAccountId)?.id || appData.accounts[0].id : "CPU",
+          cpuDiff: "smart",
+          maxWickets: 3,
+          maxOvers: 0,
+          phase: "setup", // 'setup' | 'toss' | 'playing' | 'finished'
+          tossWinnerId: null,
+          battingFirstId: null,
+          innings: 1,
+          battingId: null,
+          bowlingId: null,
+          inn1: { runs: 0, wickets: 0, balls: 0, log: [] },
+          inn2: { runs: 0, wickets: 0, balls: 0, log: [] },
+          pvpTurnStep: "bat", // 'bat' | 'bowl'
+          pvpHiddenBatPick: null,
+          p1RecentPicks: [],
+          lastReveal: null,
+          resultText: "",
+          winnerId: null
+        };
+      }
+
+      match = createFreshMatchState();
+
+      /* -----------------------------
+         5. DOM HELPERS & RENDERING
+      ----------------------------- */
+      const $ = (id) => document.getElementById(id);
+
+      function setFlag(el, code, w = 28, h = 19) {
+        if (!el) return;
+        el.innerHTML = renderFlagSVG(code, w, h);
+      }
+
+      function formatOvers(balls) {
+        const ov = Math.floor(balls / 6);
+        const rem = balls % 6;
+        return `${ov}.${rem}`;
+      }
+
+      function syncAllAccountUI() {
+        // Header selector
+        const headerSel = $("headerAccountSelect");
+        headerSel.innerHTML = appData.accounts
+          .map((a) => `<option value="${a.id}">${escapeHtml(a.name)}</option>`)
+          .join("");
+        if (!appData.accounts.some((a) => a.id === appData.activeAccountId)) {
+          appData.activeAccountId = appData.accounts[0].id;
+        }
+        headerSel.value = appData.activeAccountId;
+        const activeAcc = getAccountById(appData.activeAccountId);
+        setFlag($("headerAccountFlag"), activeAcc.country, 30, 20);
+
+        // Setup selectors
+        const p1Sel = $("setupP1");
+        const p2Sel = $("setupP2");
+        const opts = appData.accounts.map((a) => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join("");
+        p1Sel.innerHTML = opts;
+        p2Sel.innerHTML = opts;
+
+        if (!appData.accounts.some((a) => a.id === match.p1Id)) {
+          match.p1Id = appData.activeAccountId;
+        }
+        p1Sel.value = match.p1Id;
+
+        const otherAcc = appData.accounts.find((a) => a.id !== match.p1Id) || appData.accounts[0];
+        const p2DropdownId = appData.accounts.some((a) => a.id === match.p2Id) && match.p2Id !== match.p1Id
+          ? match.p2Id
+          : otherAcc.id;
+        if (match.mode === "pvp") {
+          match.p2Id = p2DropdownId;
+        }
+        p2Sel.value = p2DropdownId;
+
+        setFlag($("setupP1Flag"), getAccountById(match.p1Id).country, 30, 20);
+        setFlag($("setupP2Flag"), getAccountById(p2DropdownId).country, 30, 20);
+
+        renderAccountsList();
+        renderLeaderboard();
+        renderHistory();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[c]));
+      }
+
+      /* -----------------------------
+         6. TABS NAVIGATION
+      ----------------------------- */
+      function switchTab(tabName) {
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-view").forEach((v) => {
+          v.classList.toggle("active", v.id === `tab-${tabName}`);
+        });
+        if (tabName === "scoreboard") renderFullScorecard();
+        if (tabName === "leaderboard") renderLeaderboard();
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      /* -----------------------------
+         7. ACCOUNTS MANAGEMENT
+      ----------------------------- */
+      const countrySel = $("newAccCountry");
+      countrySel.innerHTML = COUNTRIES.map((c) => `<option value="${c.code}">${c.name}</option>`).join("");
+      setFlag($("newAccFlagPreview"), countrySel.value, 32, 22);
+
+      countrySel.addEventListener("change", () => {
+        setFlag($("newAccFlagPreview"), countrySel.value, 32, 22);
+      });
+
+      $("headerAccountSelect").addEventListener("change", (e) => {
+        appData.activeAccountId = e.target.value;
+        if (match.phase === "setup") {
+          match.p1Id = e.target.value;
+        }
+        saveState();
+        syncAllAccountUI();
+      });
+
+      $("createAccountForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("newAccName").value.trim();
+        if (!name) return;
+        const country = $("newAccCountry").value;
+        const id = "acc_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        const color = AVATAR_COLORS[appData.accounts.length % AVATAR_COLORS.length];
+
+        appData.accounts.push({
+          id,
+          name,
+          country,
+          color,
+          matches: 0,
+          wins: 0,
+          losses: 0,
+          ties: 0,
+          runs: 0,
+          highScore: 0,
+          wickets: 0,
+          points: 0
+        });
+        appData.activeAccountId = id;
+        $("newAccName").value = "";
+        saveState();
+        syncAllAccountUI();
+      });
+
+      function renderAccountsList() {
+        const list = $("accountsList");
+        $("accountsCountBadge").textContent = `${appData.accounts.length} account${appData.accounts.length === 1 ? "" : "s"}`;
+
+        list.innerHTML = appData.accounts.map((acc) => {
+          const isActive = acc.id === appData.activeAccountId;
+          const countryObj = COUNTRIES.find((c) => c.code === acc.country);
+          const initials = acc.name.slice(0, 2).toUpperCase();
+          return `
+            <div class="account-row ${isActive ? "is-active" : ""}">
+              <div class="account-identity">
+                <div class="account-avatar" style="background:${acc.color};">${escapeHtml(initials)}</div>
+                <div>
+                  <div class="account-name-flag">
+                    <strong>${escapeHtml(acc.name)}</strong>
+                    <span class="flag-badge" title="${countryObj ? countryObj.name : acc.country}">
+                      ${renderFlagSVG(acc.country, 28, 19)}
+                    </span>
+                  </div>
+                  <div class="account-stats-line">
+                    ${acc.wins}W - ${acc.losses}L &bull; ${acc.runs} runs &bull; HS ${acc.highScore} &bull; ${acc.points} pts
+                  </div>
+                </div>
+              </div>
+              <div class="account-actions">
+                <select class="btn-sm" style="width:auto; padding:5px 8px;" onchange="window._changeAccFlag('${acc.id}', this.value)" title="Change Country Flag">
+                  ${COUNTRIES.map((c) => `<option value="${c.code}" ${c.code === acc.country ? "selected" : ""}>${c.name}</option>`).join("")}
+                </select>
+                ${isActive
+                  ? `<span style="font-size:0.78rem; font-weight:700; color:var(--accent-amber);">Active</span>`
+                  : `<button class="btn btn-sm" onclick="window._setActiveAcc('${acc.id}')">Use</button>`}
+                ${appData.accounts.length > 1
+                  ? `<button class="btn btn-sm btn-danger" onclick="window._deleteAcc('${acc.id}')">Delete</button>`
+                  : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      window._setActiveAcc = (id) => {
+        appData.activeAccountId = id;
+        if (match.phase === "setup") {
+          match.p1Id = id;
+        }
+        saveState();
+        syncAllAccountUI();
+      };
+
+      window._changeAccFlag = (id, code) => {
+        const acc = appData.accounts.find((a) => a.id === id);
+        if (!acc) return;
+        acc.country = code;
+        saveState();
+        syncAllAccountUI();
+        renderArenaMeta();
+      };
+
+      window._deleteAcc = (id) => {
+        if (appData.accounts.length <= 1) return;
+        appData.accounts = appData.accounts.filter((a) => a.id !== id);
+        if (appData.activeAccountId === id) {
+          appData.activeAccountId = appData.accounts[0].id;
+        }
+        saveState();
+        syncAllAccountUI();
+      };
+
+      /* -----------------------------
+         8. MATCH SETUP & TOSS
+      ----------------------------- */
+      document.querySelectorAll(".mode-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          document.querySelectorAll(".mode-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          match.mode = pill.dataset.mode;
+          const isPvp = match.mode === "pvp";
+          $("setupP2AccountWrap").style.display = isPvp ? "block" : "none";
+          $("setupCpuWrap").style.display = isPvp ? "none" : "block";
+        });
+      });
+
+      $("setupP1").addEventListener("change", (e) => {
+        match.p1Id = e.target.value;
+        setFlag($("setupP1Flag"), getAccountById(match.p1Id).country, 30, 20);
+      });
+
+      $("setupP2").addEventListener("change", (e) => {
+        match.p2Id = e.target.value;
+        setFlag($("setupP2Flag"), getAccountById(match.p2Id).country, 30, 20);
+      });
+
+      $("setupWickets").addEventListener("change", () => {
+        if (match.phase === "setup") updateLiveScoreboard();
+      });
+
+      $("toggleHints").addEventListener("change", (e) => {
+        $("abacusPad").classList.toggle("hide-hints", !e.target.checked);
+      });
+
+      $("btnResetMatch").addEventListener("click", () => {
+        const prevMode = match.mode;
+        match = createFreshMatchState();
+        match.mode = prevMode;
+        showPhase("setup");
+        updateLiveScoreboard();
+      });
+
+      function showPhase(phase) {
+        match.phase = phase;
+        $("phase-setup").style.display = phase === "setup" ? "block" : "none";
+        $("phase-toss").style.display = phase === "toss" ? "block" : "none";
+        $("phase-playing").style.display = (phase === "playing" || phase === "finished") ? "block" : "none";
+        $("matchResultBox").style.display = phase === "finished" ? "block" : "none";
+        $("padContainer").style.display = phase === "finished" ? "none" : "block";
+      }
+
+      $("btnStartToss").addEventListener("click", () => {
+        match.p1Id = $("setupP1").value;
+        if (match.mode === "pvp") {
+          if (appData.accounts.length < 2) {
+            alert("Create at least 2 accounts in the Accounts tab for an Account vs Account match!");
+            switchTab("accounts");
+            return;
+          }
+          match.p2Id = $("setupP2").value;
+          if (match.p1Id === match.p2Id) {
+            alert("Please select two different accounts for Account vs Account match!");
+            return;
+          }
+        } else {
+          match.p2Id = "CPU";
+          match.cpuDiff = $("setupCpuDiff").value;
+        }
+        match.maxWickets = parseInt($("setupWickets").value, 10);
+        match.maxOvers = parseInt($("setupOvers").value, 10);
+
+        const p1 = getAccountById(match.p1Id);
+        const p2 = getAccountById(match.p2Id);
+        $("tossTitle").textContent = `${p1.name} vs ${p2.name} — Match Toss`;
+        $("tossDesc").textContent = `${p1.name}, call Odd or Even to decide who bats or bowls first.`;
+        $("tossStep1").style.display = "flex";
+        $("tossStep2").style.display = "none";
+        showPhase("toss");
+      });
+
+      function handleTossCall(callOddEven) {
+        const n1 = Math.floor(Math.random() * 10) + 1;
+        const n2 = Math.floor(Math.random() * 10) + 1;
+        const sum = n1 + n2;
+        const isOdd = sum % 2 === 1;
+        const p1Won = (callOddEven === "odd" && isOdd) || (callOddEven === "even" && !isOdd);
+        const p1 = getAccountById(match.p1Id);
+        const p2 = getAccountById(match.p2Id);
+
+        match.tossWinnerId = p1Won ? match.p1Id : match.p2Id;
+        const winner = getAccountById(match.tossWinnerId);
+
+        $("tossStep1").style.display = "none";
+        $("tossDesc").textContent = `Toss draw: ${n1} + ${n2} = ${sum} (${isOdd ? "Odd" : "Even"}). ${winner.name} won the toss!`;
+
+        if (match.tossWinnerId === "CPU") {
+          const cpuBats = Math.random() < 0.5;
+          beginInnings1(cpuBats ? "CPU" : match.p1Id);
+        } else {
+          $("tossBatBowlPrompt").textContent = `${winner.name}, choose to Bat or Bowl first:`;
+          $("tossStep2").style.display = "block";
+        }
+      }
+
+      $("btnTossOdd").addEventListener("click", () => handleTossCall("odd"));
+      $("btnTossEven").addEventListener("click", () => handleTossCall("even"));
+
+      $("btnChooseBat").addEventListener("click", () => {
+        const otherId = match.tossWinnerId === match.p1Id ? match.p2Id : match.p1Id;
+        beginInnings1(match.tossWinnerId, otherId);
+      });
+
+      $("btnChooseBowl").addEventListener("click", () => {
+        const otherId = match.tossWinnerId === match.p1Id ? match.p2Id : match.p1Id;
+        beginInnings1(otherId, match.tossWinnerId);
+      });
+
+      function beginInnings1(batId, bowlIdOverride) {
+        const bowlId = bowlIdOverride || (batId === match.p1Id ? match.p2Id : match.p1Id);
+        match.innings = 1;
+        match.battingFirstId = batId;
+        match.battingId = batId;
+        match.bowlingId = bowlId;
+        match.inn1 = { runs: 0, wickets: 0, balls: 0, log: [] };
+        match.inn2 = { runs: 0, wickets: 0, balls: 0, log: [] };
+        match.pvpTurnStep = "bat";
+        match.pvpHiddenBatPick = null;
+        match.p1RecentPicks = [];
+        resetRevealStage();
+        showPhase("playing");
+        renderArenaMeta();
+        updateLiveScoreboard();
+      }
+
+      /* -----------------------------
+         9. GAMEPLAY & ABACUS PAD
+      ----------------------------- */
+      function buildAbacusPad() {
+        const pad = $("abacusPad");
+        pad.innerHTML = "";
+        for (let n = 1; n <= 10; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "abacus-btn";
+          btn.dataset.value = String(n);
+          btn.innerHTML = `
+            ${renderAbacusSVG(n, 70)}
+            <span class="abacus-num-hint">${n}</span>
+          `;
+          btn.addEventListener("click", () => onAbacusPick(n));
+          pad.appendChild(btn);
+        }
+      }
+
+      function resetRevealStage() {
+        $("revealBatBox").className = "reveal-abacus-box";
+        $("revealBowlBox").className = "reveal-abacus-box";
+        $("revealBatBox").innerHTML = `<span style="color:var(--text-muted); font-size:0.82rem;">Ready</span>`;
+        $("revealBowlBox").innerHTML = `<span style="color:var(--text-muted); font-size:0.82rem;">Ready</span>`;
+        $("outcomePill").className = "outcome-pill";
+        $("outcomePill").textContent = "Play Ball";
+        $("outcomeSub").textContent = "Pick an abacus 1–10";
+      }
+
+      function renderArenaMeta() {
+        const bat = getAccountById(match.battingId);
+        const bowl = getAccountById(match.bowlingId);
+        $("arenaBatName").textContent = bat.name;
+        setFlag($("arenaBatFlag"), bat.country, 26, 17);
+        $("arenaBowlName").textContent = bowl.name;
+        setFlag($("arenaBowlFlag"), bowl.country, 26, 17);
+
+        $("revealBatLabel").textContent = `${bat.name} (Bat)`;
+        $("revealBowlLabel").textContent = `${bowl.name} (Bowl)`;
+        $("inningsIndicator").textContent = match.innings === 1 ? "1st Innings" : "2nd Innings (Chase)";
+
+        if (match.mode === "cpu") {
+          const humanIsBatting = match.battingId !== "CPU";
+          $("turnPrompt").textContent = humanIsBatting
+            ? `${bat.name}, pick an Abacus Symbol (1–10) to score runs!`
+            : `${bowl.name}, pick an Abacus Symbol (1–10) to take a wicket!`;
+        } else {
+          if (match.pvpTurnStep === "bat") {
+            $("turnPrompt").textContent = `Step 1/2 — ${bat.name} (Batting): Pick secretly`;
+          } else {
+            $("turnPrompt").textContent = `Step 2/2 — ${bowl.name} (Bowling): Pick secretly to reveal!`;
+          }
+        }
+      }
+
+      function pickComputerNumber(humanNum) {
+        const diff = match.cpuDiff;
+        const humanIsBatting = match.battingId !== "CPU";
+
+        if (diff === "casual" || match.p1RecentPicks.length < 2) {
+          return Math.floor(Math.random() * 10) + 1;
+        }
+
+        // Tactician or Master AI
+        const counts = {};
+        for (const v of match.p1RecentPicks) counts[v] = (counts[v] || 0) + 1;
+        let fav = 6;
+        let maxC = -1;
+        for (const [k, c] of Object.entries(counts)) {
+          if (c > maxC) { maxC = c; fav = parseInt(k, 10); }
+        }
+
+        const chance = diff === "pro" ? 0.36 : 0.22;
+        if (humanIsBatting) {
+          // CPU is bowling: try to match human's favorite or mirror
+          if (Math.random() < chance) return fav;
+          if (diff === "pro" && Math.random() < 0.12) return humanNum; // slight edge
+          return Math.floor(Math.random() * 10) + 1;
+        } else {
+          // CPU is batting: avoid human's favorite bowling number and prefer higher runs
+          const candidates = [];
+          for (let n = 1; n <= 10; n++) {
+            if (n !== fav) candidates.push(n);
+            if (n >= 6 && n !== fav) candidates.push(n); // weight higher runs
+          }
+          if (diff === "pro" && Math.random() < 0.28) {
+            const safe = candidates.filter((x) => x !== humanNum);
+            if (safe.length) return safe[Math.floor(Math.random() * safe.length)];
+          }
+          return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+      }
+
+      function onAbacusPick(num) {
+        if (match.phase !== "playing") return;
+
+        if (match.mode === "cpu") {
+          const humanIsBatting = match.battingId !== "CPU";
+          match.p1RecentPicks.push(num);
+          if (match.p1RecentPicks.length > 8) match.p1RecentPicks.shift();
+
+          const cpuNum = pickComputerNumber(num);
+          const batPick = humanIsBatting ? num : cpuNum;
+          const bowlPick = humanIsBatting ? cpuNum : num;
+          resolveBall(batPick, bowlPick);
+        } else {
+          // Account vs Account concealed 2-step turn
+          if (match.pvpTurnStep === "bat") {
+            match.pvpHiddenBatPick = num;
+            match.pvpTurnStep = "bowl";
+            $("revealBatBox").className = "reveal-abacus-box";
+            $("revealBowlBox").className = "reveal-abacus-box";
+            $("revealBatBox").innerHTML = `<span style="color:var(--accent-amber); font-weight:700; font-size:0.82rem;">Locked In!</span>`;
+            $("revealBowlBox").innerHTML = `<span style="color:var(--text-muted); font-size:0.82rem;">Pick Now</span>`;
+            $("outcomePill").className = "outcome-pill";
+            $("outcomePill").textContent = "Hidden";
+            $("outcomeSub").textContent = "Waiting for Bowler";
+            renderArenaMeta();
+          } else {
+            const batPick = match.pvpHiddenBatPick;
+            const bowlPick = num;
+            match.pvpHiddenBatPick = null;
+            match.pvpTurnStep = "bat";
+            resolveBall(batPick, bowlPick);
+          }
+        }
+      }
+
+      function resolveBall(batPick, bowlPick) {
+        const inn = match.innings === 1 ? match.inn1 : match.inn2;
+        const isOut = batPick === bowlPick;
+        const runs = isOut ? 0 : batPick;
+
+        inn.balls += 1;
+        if (isOut) {
+          inn.wickets += 1;
+        } else {
+          inn.runs += runs;
+        }
+
+        inn.log.push({
+          ball: inn.balls,
+          batPick,
+          bowlPick,
+          isOut,
+          runs
+        });
+
+        // Update reveal UI
+        $("revealBatBox").innerHTML = renderAbacusSVG(batPick, 86);
+        $("revealBowlBox").innerHTML = renderAbacusSVG(bowlPick, 86);
+        $("revealBatBox").className = "reveal-abacus-box " + (isOut ? "out-flash" : "run-flash");
+        $("revealBowlBox").className = "reveal-abacus-box " + (isOut ? "out-flash" : "");
+
+        const pill = $("outcomePill");
+        if (isOut) {
+          pill.className = "outcome-pill wicket";
+          pill.textContent = "OUT!";
+          $("outcomeSub").textContent = `Both picked ${batPick}!`;
+        } else {
+          pill.className = "outcome-pill runs";
+          pill.textContent = `+${runs} RUN${runs > 1 ? "S" : ""}`;
+          $("outcomeSub").textContent = `Bat ${batPick} vs Bowl ${bowlPick}`;
+        }
+
+        checkInningsOrMatchProgress();
+        updateLiveScoreboard();
+      }
+
+      function checkInningsOrMatchProgress() {
+        const inn = match.innings === 1 ? match.inn1 : match.inn2;
+        const maxBalls = match.maxOvers > 0 ? match.maxOvers * 6 : Infinity;
+        const inningsEnded = inn.wickets >= match.maxWickets || inn.balls >= maxBalls;
+
+        if (match.innings === 1) {
+          if (inningsEnded) {
+            // Switch to 2nd innings
+            match.innings = 2;
+            const prevBat = match.battingId;
+            match.battingId = match.bowlingId;
+            match.bowlingId = prevBat;
+            match.pvpTurnStep = "bat";
+            match.pvpHiddenBatPick = null;
+            renderArenaMeta();
+            $("outcomeSub").textContent += ` • Innings 1 ended (${match.inn1.runs}/${match.inn1.wickets})! Target: ${match.inn1.runs + 1}`;
+          } else {
+            renderArenaMeta();
+          }
+        } else {
+          const target = match.inn1.runs + 1;
+          const chased = inn.runs >= target;
+          if (chased || inningsEnded) {
+            finishMatch();
+          } else {
+            renderArenaMeta();
+          }
+        }
+      }
+
+      function finishMatch() {
+        showPhase("finished");
+        const team1 = getAccountById(match.battingFirstId);
+        const team2Id = match.battingFirstId === match.p1Id ? match.p2Id : match.p1Id;
+        const team2 = getAccountById(team2Id);
+
+        const s1 = match.inn1.runs;
+        const s2 = match.inn2.runs;
+
+        let headline = "";
+        let subline = "";
+        let winnerId = null;
+
+        if (s2 > s1) {
+          winnerId = team2Id;
+          const wktsLeft = match.maxWickets - match.inn2.wickets;
+          headline = `${team2.name} Won!`;
+          subline = `${team2.name} chased ${s1 + 1} (${s2}/${match.inn2.wickets}) with ${wktsLeft} wicket${wktsLeft === 1 ? "" : "s"} remaining.`;
+        } else if (s1 > s2) {
+          winnerId = match.battingFirstId;
+          const margin = s1 - s2;
+          headline = `${team1.name} Won!`;
+          subline = `${team1.name} defended ${s1}/${match.inn1.wickets} and won by ${margin} run${margin === 1 ? "" : "s"}!`;
+        } else {
+          winnerId = "TIE";
+          headline = "Match Tied!";
+          subline = `Both ${team1.name} and ${team2.name} finished level on ${s1} runs!`;
+        }
+
+        match.winnerId = winnerId;
+        match.resultText = `${headline} ${subline}`;
+        $("resultHeadline").textContent = headline;
+        $("resultSubline").textContent = subline;
+
+        // Update career stats for both sides
+        updateAccountStats(match.battingFirstId, match.inn1.runs, match.inn2.wickets, winnerId === match.battingFirstId, winnerId === "TIE");
+        updateAccountStats(team2Id, match.inn2.runs, match.inn1.wickets, winnerId === team2Id, winnerId === "TIE");
+
+        // Record match history
+        appData.history.unshift({
+          id: "m_" + Date.now().toString(36),
+          date: new Date().toLocaleString(),
+          mode: match.mode,
+          t1Name: team1.name,
+          t1Country: team1.country,
+          t1Score: `${match.inn1.runs}/${match.inn1.wickets} (${formatOvers(match.inn1.balls)})`,
+          t2Name: team2.name,
+          t2Country: team2.country,
+          t2Score: `${match.inn2.runs}/${match.inn2.wickets} (${formatOvers(match.inn2.balls)})`,
+          result: headline
+        });
+        if (appData.history.length > 30) appData.history.pop();
+
+        saveState();
+        syncAllAccountUI();
+      }
+
+      function updateAccountStats(id, runsScored, wicketsTaken, won, tied) {
+        const acc = getAccountById(id);
+        acc.matches += 1;
+        acc.runs += runsScored;
+        acc.wickets += wicketsTaken;
+        if (runsScored > acc.highScore) acc.highScore = runsScored;
+        if (tied) {
+          acc.ties += 1;
+          acc.points += 1;
+        } else if (won) {
+          acc.wins += 1;
+          acc.points += 3;
+        } else {
+          acc.losses += 1;
+        }
+      }
+
+      $("btnRematch").addEventListener("click", () => {
+        const { mode, p1Id, p2Id, cpuDiff, maxWickets, maxOvers } = match;
+        match = createFreshMatchState();
+        match.mode = mode;
+        match.p1Id = p1Id;
+        match.p2Id = p2Id;
+        match.cpuDiff = cpuDiff;
+        match.maxWickets = maxWickets;
+        match.maxOvers = maxOvers;
+        $("setupP1").value = p1Id;
+        if (mode === "pvp") $("setupP2").value = p2Id;
+        $("setupCpuDiff").value = cpuDiff;
+        $("setupWickets").value = String(maxWickets);
+        $("setupOvers").value = String(maxOvers);
+        $("btnStartToss").click();
+      });
+
+      $("btnViewLeaderboardAfter").addEventListener("click", () => switchTab("leaderboard"));
+
+      /* -----------------------------
+         10. SCOREBOARD & HISTORY
+      ----------------------------- */
+      function updateLiveScoreboard() {
+        const badge = $("liveMatchStatusBadge");
+        if (match.phase === "setup" || match.phase === "toss") {
+          badge.textContent = match.phase === "toss" ? "TOSS" : "PRE-MATCH";
+          $("sbBatName").textContent = getAccountById(match.p1Id).name;
+          setFlag($("sbBatFlag"), getAccountById(match.p1Id).country, 24, 16);
+          $("sbInningsTag").textContent = "Ready";
+          $("sbMainScore").textContent = "0 / 0";
+          $("sbOvers").textContent = "Overs: 0.0";
+          $("sbRunRate").textContent = "RR: 0.00";
+          $("sbWicketsLeft").textContent = `Wickets: ${$("setupWickets").value}`;
+          $("sbTargetBanner").style.display = "none";
+          $("sbInn1Summary").textContent = "Not started";
+          $("sbInn2Summary").textContent = "Waiting";
+          $("sbRecentBalls").innerHTML = `<div class="empty-state" style="width:100%;">No balls bowled yet.</div>`;
+          return;
+        }
+
+        badge.textContent = match.phase === "finished" ? "FINAL" : "LIVE";
+        const bat = getAccountById(match.battingId);
+        const inn = match.innings === 1 ? match.inn1 : match.inn2;
+        const team1 = getAccountById(match.battingFirstId);
+        const team2Id = match.battingFirstId === match.p1Id ? match.p2Id : match.p1Id;
+        const team2 = getAccountById(team2Id);
+
+        $("sbBatName").textContent = bat.name;
+        setFlag($("sbBatFlag"), bat.country, 24, 16);
+        $("sbInningsTag").textContent = `Innings ${match.innings}`;
+        $("sbMainScore").textContent = `${inn.runs} / ${inn.wickets}`;
+        $("sbOvers").textContent = `Overs: ${formatOvers(inn.balls)}${match.maxOvers ? "/" + match.maxOvers : ""}`;
+        const rr = inn.balls > 0 ? ((inn.runs / inn.balls) * 6).toFixed(2) : "0.00";
+        $("sbRunRate").textContent = `RR: ${rr}`;
+        $("sbWicketsLeft").textContent = `Wickets left: ${Math.max(0, match.maxWickets - inn.wickets)}`;
+
+        if (match.innings === 2) {
+          const target = match.inn1.runs + 1;
+          const need = Math.max(0, target - inn.runs);
+          const ballsRem = match.maxOvers > 0 ? ` in ${match.maxOvers * 6 - inn.balls} balls` : "";
+          $("sbTargetBanner").style.display = "block";
+          $("sbTargetBanner").textContent = match.phase === "finished"
+            ? match.resultText
+            : `Target: ${target} • Need ${need} more run${need === 1 ? "" : "s"}${ballsRem}`;
+        } else {
+          $("sbTargetBanner").style.display = "none";
+        }
+
+        $("sbInn1Summary").textContent = `${team1.name}: ${match.inn1.runs}/${match.inn1.wickets} (${formatOvers(match.inn1.balls)})`;
+        $("sbInn2Summary").textContent = match.innings === 2
+          ? `${team2.name}: ${match.inn2.runs}/${match.inn2.wickets} (${formatOvers(match.inn2.balls)})`
+          : `${team2.name}: Waiting`;
+
+        const recent = inn.log.slice(-12).reverse();
+        if (!recent.length) {
+          $("sbRecentBalls").innerHTML = `<div class="empty-state" style="width:100%;">No balls bowled in this innings yet.</div>`;
+        } else {
+          $("sbRecentBalls").innerHTML = recent.map((b) => `
+            <div class="ball-chip ${b.isOut ? "wicket" : ""}" title="Ball #${b.ball}: Bat ${b.batPick} vs Bowl ${b.bowlPick}">
+              ${renderAbacusSVG(b.batPick, 40)}
+              <span class="ball-chip-tag">${b.isOut ? "W" : "+" + b.runs}</span>
+            </div>
+          `).join("");
+        }
+      }
+
+      function renderFullScorecard() {
+        const container = $("fullScorecardView");
+        if (match.phase === "setup" || match.phase === "toss") {
+          container.innerHTML = `<div class="empty-state">Start a match in "Play Match" to view the live innings scorecard.</div>`;
+          return;
+        }
+        const t1 = getAccountById(match.battingFirstId);
+        const t2 = getAccountById(match.battingFirstId === match.p1Id ? match.p2Id : match.p1Id);
+
+        function renderInnTable(title, team, inn) {
+          if (!inn.log.length) {
+            return `<div class="mini-stat"><strong>${title} — ${escapeHtml(team.name)}</strong><span>No deliveries bowled yet.</span></div>`;
+          }
+          return `
+            <div style="margin-bottom:16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                <strong>${title}: ${escapeHtml(team.name)}</strong>
+                <span class="flag-badge">${renderFlagSVG(team.country, 24, 16)}</span>
+                <span style="color:var(--accent-amber); font-weight:700;">${inn.runs}/${inn.wickets} (${formatOvers(inn.balls)} ov)</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Ball</th>
+                      <th>Batter Abacus</th>
+                      <th>Bowler Abacus</th>
+                      <th>Outcome</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${inn.log.map((b) => `
+                      <tr>
+                        <td>#${b.ball}</td>
+                        <td><div style="display:flex; align-items:center; gap:8px;">${renderAbacusSVG(b.batPick, 38)} <span>(${b.batPick})</span></div></td>
+                        <td><div style="display:flex; align-items:center; gap:8px;">${renderAbacusSVG(b.bowlPick, 38)} <span>(${b.bowlPick})</span></div></td>
+                        <td style="font-weight:700; color:${b.isOut ? "#fca5a5" : "#86efac"};">${b.isOut ? "OUT (Wicket)" : `+${b.runs} Runs`}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = renderInnTable("1st Innings", t1, match.inn1) + renderInnTable("2nd Innings", t2, match.inn2);
+      }
+
+      function renderHistory() {
+        const list = $("matchHistoryList");
+        if (!appData.history.length) {
+          list.innerHTML = `<div class="empty-state">No completed matches yet. Finish a match to record it here!</div>`;
+          return;
+        }
+        list.innerHTML = appData.history.map((h) => `
+          <div class="history-item">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:700;">
+                <span>${escapeHtml(h.t1Name)}</span>
+                <span class="flag-badge">${renderFlagSVG(h.t1Country, 22, 15)}</span>
+                <span style="color:var(--text-muted); font-weight:400;">(${h.t1Score})</span>
+                <span style="color:var(--accent-amber);">vs</span>
+                <span>${escapeHtml(h.t2Name)}</span>
+                <span class="flag-badge">${renderFlagSVG(h.t2Country, 22, 15)}</span>
+                <span style="color:var(--text-muted); font-weight:400;">(${h.t2Score})</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">${h.date} &bull; ${h.mode === "cpu" ? "Account vs Computer" : "Account vs Account"}</div>
+            </div>
+            <strong style="color:var(--accent-green);">${escapeHtml(h.result)}</strong>
+          </div>
+        `).join("");
+      }
+
+      $("btnClearHistory").addEventListener("click", () => {
+        appData.history = [];
+        saveState();
+        renderHistory();
+      });
+
+      /* -----------------------------
+         11. LEADERBOARD
+      ----------------------------- */
+      $("lbSort").addEventListener("change", renderLeaderboard);
+      $("lbIncludeCpu").addEventListener("change", renderLeaderboard);
+
+      function renderLeaderboard() {
+        const sortBy = $("lbSort").value;
+        const includeCpu = $("lbIncludeCpu").checked;
+        let rows = [...appData.accounts];
+        if (includeCpu) rows.push(appData.cpuStats);
+
+        rows.sort((a, b) => {
+          if (b[sortBy] !== a[sortBy]) return b[sortBy] - a[sortBy];
+          if (b.points !== a.points) return b.points - a.points;
+          return b.runs - a.runs;
+        });
+
+        $("leaderboardBody").innerHTML = rows.map((r, idx) => {
+          const rank = idx + 1;
+          const winPct = r.matches > 0 ? Math.round((r.wins / r.matches) * 100) + "%" : "0%";
+          const rankCls = rank <= 3 ? `rank-${rank}` : "";
+          return `
+            <tr>
+              <td><span class="rank-badge ${rankCls}">${rank}</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <strong>${escapeHtml(r.name)}</strong>
+                  <span class="flag-badge">${renderFlagSVG(r.country, 26, 17)}</span>
+                </div>
+              </td>
+              <td>${r.matches}</td>
+              <td style="color:#86efac; font-weight:700;">${r.wins}</td>
+              <td>${r.losses}</td>
+              <td>${r.ties}</td>
+              <td>${winPct}</td>
+              <td>${r.highScore}</td>
+              <td>${r.runs}</td>
+              <td>${r.wickets}</td>
+              <td style="color:var(--accent-amber); font-weight:800;">${r.points}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      /* -----------------------------
+         12. MANUAL ABACUS CHART & INIT
+      ----------------------------- */
+      function buildManualChart() {
+        const chart = $("manualAbacusChart");
+        let html = "";
+        for (let n = 1; n <= 10; n++) {
+          html += `
+            <div class="chart-item">
+              ${renderAbacusSVG(n, 74)}
+              <strong>${n}</strong>
+              <span>${abacusDescription(n)}</span>
+            </div>
+          `;
+        }
+        chart.innerHTML = html;
+      }
+
+      $("brandAbacusIcon").innerHTML = renderAbacusSVG(10, 32);
+      buildAbacusPad();
+      buildManualChart();
+      syncAllAccountUI();
+      updateLiveScoreboard();
+    })();
+  </script>
+
+
+</body></html>

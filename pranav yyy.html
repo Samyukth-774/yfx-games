@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guess the Number — 2 Player Game</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #26354d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+    }
+
+    .score-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .score-num {
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 18px;
+      transition: transform 0.1s, background 0.2s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      font-size: 1rem;
+      padding: 14px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Guessing Screen */
+    .tries-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .hearts {
+      display: flex;
+      gap: 6px;
+      font-size: 1.25rem;
+    }
+
+    .heart.lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+    }
+
+    .hints-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .hint-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hint-box.unlocked {
+      border-style: solid;
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    .hint-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--purple);
+      margin-bottom: 4px;
+    }
+
+    .hint-content {
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .hint-box.unlocked .hint-content {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .feedback {
+      min-height: 46px;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+
+    .feedback.info {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    .feedback.error {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      animation: shake 0.3s ease;
+    }
+
+    .feedback.wrong-guess {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .feedback.win {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+
+    .history {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .guess-chip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .result-card {
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-top: 16px;
+    }
+
+    .result-emoji {
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .reveal-number {
+      display: inline-block;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 6px 18px;
+      border-radius: 12px;
+      margin: 10px 0 16px;
+    }
+
+    .commands-tip {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    code {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">2-Player Challenge</div>
+      <h1>Guess the Number</h1>
+      <p class="subtitle">3 tries, 2 hints, and zero spelling mistakes allowed!</p>
+    </header>
+
+    <div class="scoreboard">
+      <div class="score-item">
+        <span>Setter:</span>
+        <span class="score-num" id="setterScore">0</span>
+      </div>
+      <div class="score-item" style="color: var(--muted); font-size: 0.8rem;">
+        Round <span id="roundNum">1</span>
+      </div>
+      <div class="score-item">
+        <span>Guesser:</span>
+        <span class="score-num" id="guesserScore">0</span>
+      </div>
+    </div>
+
+    <!-- PHASE 1: SETUP (Player 1) -->
+    <section id="setupScreen">
+      <div class="field">
+        <label for="secretInput">Secret Number (Don't let your brother see!)</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="secretInput"
+            placeholder="Enter any secret number (e.g. 42)"
+            autocomplete="off"
+          />
+          <button type="button" class="btn btn-secondary btn-small" id="toggleSecretBtn">Show</button>
+        </div>
+      </div>
+
+      <p class="subtitle" style="margin-bottom: 18px; text-align: left;">
+        The game will automatically create <strong>Hint 1</strong> and <strong>Hint 2</strong> for your brother!
+      </p>
+
+      <button type="button" class="btn btn-primary" id="startGameBtn">
+        Lock Number &amp; Start Guessing
+      </button>
+
+      <div class="feedback error hidden" id="setupError"></div>
+    </section>
+
+    <!-- PHASE 2: GUESSING (Player 2) -->
+    <section id="guessScreen" class="hidden">
+      <div class="tries-bar">
+        <div>
+          <strong id="triesText">3 tries left</strong>
+        </div>
+        <div class="hearts" id="heartsDisplay" aria-label="Tries remaining">
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+        </div>
+      </div>
+
+      <div class="hints-grid">
+        <div class="hint-box" id="hintBox1">
+          <div class="hint-title">Hint 1</div>
+          <div class="hint-content" id="hintText1">Type <code>hint 1</code> to unlock</div>
+        </div>
+        <div class="hint-box" id="hintBox2">
+          <div class="hint-title">Hint 2</div>
+          <div class="hint-content" id="hintText2">Type <code>hint 2</code> to unlock</div>
+        </div>
+      </div>
+
+      <form id="guessForm">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="guessInput"
+            placeholder='Enter a number, "hint 1", or "hint 2"'
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn-secondary">Enter</button>
+        </div>
+        <p class="commands-tip">
+          Only numbers or exact commands <code>hint 1</code> / <code>hint 2</code> are accepted.
+        </p>
+      </form>
+
+      <div class="feedback info" id="guessFeedback">
+        Your turn! You have 3 tries to guess the secret number.
+      </div>
+
+      <div class="history" id="guessHistory"></div>
+
+      <!-- PHASE 3: END OF ROUND -->
+      <div class="result-card hidden" id="resultCard">
+        <div class="result-emoji" id="resultEmoji">🎉</div>
+        <div class="result-title" id="resultTitle">You got it!</div>
+        <p id="resultSubtitle" style="color: var(--muted); font-size: 0.92rem;">The secret number was:</p>
+        <div class="reveal-number" id="revealNumber">42</div>
+        <button type="button" class="btn btn-primary" id="playAgainBtn">
+          Play Next Round (Swap Roles!)
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MAX_TRIES = 3;
+
+    // Elements
+    const setupScreen = document.getElementById("setupScreen");
+    const guessScreen = document.getElementById("guessScreen");
+    const secretInput = document.getElementById("secretInput");
+    const toggleSecretBtn = document.getElementById("toggleSecretBtn");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const setupError = document.getElementById("setupError");
+
+    const triesText = document.getElementById("triesText");
+    const heartsDisplay = document.getElementById("heartsDisplay");
+    const hintBox1 = document.getElementById("hintBox1");
+    const hintBox2 = document.getElementById("hintBox2");
+    const hintText1 = document.getElementById("hintText1");
+    const hintText2 = document.getElementById("hintText2");
+
+    const guessForm = document.getElementById("guessForm");
+    const guessInput = document.getElementById("guessInput");
+    const guessFeedback = document.getElementById("guessFeedback");
+    const guessHistory = document.getElementById("guessHistory");
+
+    const resultCard = document.getElementById("resultCard");
+    const resultEmoji = document.getElementById("resultEmoji");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultSubtitle = document.getElementById("resultSubtitle");
+    const revealNumber = document.getElementById("revealNumber");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    const setterScoreEl = document.getElementById("setterScore");
+    const guesserScoreEl = document.getElementById("guesserScore");
+    const roundNumEl = document.getElementById("roundNum");
+
+    // Game State
+    let state = {
+      secretNumber: null,
+      secretRaw: "",
+      hint1: "",
+      hint2: "",
+      hint1Unlocked: false,
+      hint2Unlocked: false,
+      triesLeft: MAX_TRIES,
+      gameOver: false,
+      guesses: [],
+      setterScore: 0,
+      guesserScore: 0,
+      round: 1
+    };
+
+    function isValidNumberString(val) {
+      return /^-?\d+(\.\d+)?$/.test(val.trim());
+    }
+
+    function generateSmartHints(raw) {
+      const n = Number(raw);
+
+      if (!Number.isInteger(n)) {
+        const low1 = Math.floor(n / 10) * 10;
+        const high1 = low1 + 10;
+        const decimals = (raw.split(".")[1] || "").length;
+        const h1 = `It is a decimal number between ${low1} and ${high1} (${decimals} decimal ${decimals === 1 ? "place" : "places"}).`;
+
+        const low2 = Math.floor(n);
+        const high2 = Math.ceil(n) === low2 ? low2 + 1 : Math.ceil(n);
+        const halfClue = (n - low2) >= 0.5 ? `closer to ${high2}` : `closer to ${low2}`;
+        const h2 = `It is between ${low2} and ${high2}, and ${halfClue}.`;
+        return { h1, h2 };
+      }
+
+      const absN = Math.abs(n);
+      const parity = n % 2 === 0 ? "even" : "odd";
+      const digitText = absN >= 10 ? `${String(absN).length}-digit ` : "";
+
+      let low1, high1;
+      if (absN <= 10) {
+        low1 = n >= 0 ? 0 : -10;
+        high1 = n >= 0 ? 10 : 0;
+      } else if (absN <= 100) {
+        low1 = Math.floor((n - 1) / 50) * 50;
+        high1 = low1 + 50;
+      } else {
+        const step = Math.pow(10, Math.floor(Math.log10(absN)));
+        low1 = Math.floor(n / step) * step;
+        high1 = low1 + step;
+      }
+
+      const h1 = `It is an ${parity} ${digitText}number between ${low1} and ${high1}.`;
+
+      const span = absN <= 10 ? 4 : absN <= 100 ? 10 : Math.max(15, Math.round((high1 - low1) * 0.15));
+      const leftPad = (absN % Math.max(2, Math.floor(span * 0.6))) + 1;
+      const low2 = n - leftPad;
+      const high2 = low2 + span;
+
+      let extraClue;
+      if (n === 0) {
+        extraClue = "it is neither positive nor negative.";
+      } else if (absN >= 10) {
+        const digitSum = String(absN).split("").reduce((sum, d) => sum + Number(d), 0);
+        extraClue = `its digits add up to ${digitSum}.`;
+      } else if (n % 3 === 0) {
+        extraClue = "it is divisible by 3.";
+      } else {
+        extraClue = n > 5 ? "it is greater than 5." : "it is 5 or less.";
+      }
+
+      const h2 = `It is between ${low2} and ${high2}, and ${extraClue}`;
+      return { h1, h2 };
+    }
+
+    function showSetupError(msg) {
+      setupError.textContent = msg;
+      setupError.classList.remove("hidden");
+    }
+
+    function hideSetupError() {
+      setupError.classList.add("hidden");
+    }
+
+    toggleSecretBtn.addEventListener("click", () => {
+      const isHidden = secretInput.type === "password";
+      secretInput.type = isHidden ? "text" : "password";
+      toggleSecretBtn.textContent = isHidden ? "Hide" : "Show";
+    });
+
+    function startRound() {
+      const raw = secretInput.value.trim();
+      if (!isValidNumberString(raw)) {
+        showSetupError("Please enter a valid number for the secret number.");
+        secretInput.focus();
+        return;
+      }
+
+      const { h1, h2 } = generateSmartHints(raw);
+      hideSetupError();
+
+      state.secretRaw = raw;
+      state.secretNumber = Number(raw);
+      state.hint1 = h1;
+      state.hint2 = h2;
+      state.hint1Unlocked = false;
+      state.hint2Unlocked = false;
+      state.triesLeft = MAX_TRIES;
+      state.gameOver = false;
+      state.guesses = [];
+
+      // Clear setup input so the brother can't peek
+      secretInput.value = "";
+      secretInput.type = "password";
+      toggleSecretBtn.textContent = "Show";
+
+      renderGuessScreen();
+      setupScreen.classList.add("hidden");
+      guessScreen.classList.remove("hidden");
+      guessInput.focus();
+    }
+
+    startGameBtn.addEventListener("click", startRound);
+    secretInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startRound();
+      }
+    });
+
+    function setFeedback(message, type) {
+      guessFeedback.className = `feedback ${type}`;
+      guessFeedback.textContent = message;
+    }
+
+    function renderTries() {
+      triesText.textContent = `${state.triesLeft} ${state.triesLeft === 1 ? "try" : "tries"} left`;
+      const hearts = heartsDisplay.querySelectorAll(".heart");
+      hearts.forEach((heart, idx) => {
+        heart.classList.toggle("lost", idx >= state.triesLeft);
+      });
+    }
+
+    function renderGuessScreen() {
+      renderTries();
+      hintBox1.classList.remove("unlocked");
+      hintBox2.classList.remove("unlocked");
+      hintText1.innerHTML = 'Type <code>hint 1</code> to unlock';
+      hintText2.innerHTML = 'Type <code>hint 2</code> to unlock';
+      guessHistory.innerHTML = "";
+      resultCard.classList.add("hidden");
+      guessForm.classList.remove("hidden");
+      guessInput.value = "";
+      setFeedback("Your turn! You have 3 tries to guess the secret number.", "info");
+    }
+
+    function endRound(won) {
+      state.gameOver = true;
+      guessForm.classList.add("hidden");
+      resultCard.classList.remove("hidden");
+      revealNumber.textContent = state.secretRaw;
+
+      if (won) {
+        state.guesserScore += 1;
+        guesserScoreEl.textContent = state.guesserScore;
+        const used = MAX_TRIES - state.triesLeft + 1;
+        resultEmoji.textContent = "🎉";
+        resultTitle.textContent = "You Guessed It!";
+        resultSubtitle.textContent = `Nailed it in ${used} ${used === 1 ? "try" : "tries"}! The secret number was:`;
+        setFeedback("Awesome job! Guesser wins this round!", "win");
+      } else {
+        state.setterScore += 1;
+        setterScoreEl.textContent = state.setterScore;
+        resultEmoji.textContent = "🕵️";
+        resultTitle.textContent = "Out of Tries!";
+        resultSubtitle.textContent = "All 3 tries used! Here is the secret answer:";
+        setFeedback(`Game over! The answer was ${state.secretRaw}.`, "wrong-guess");
+      }
+    }
+
+    guessForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.gameOver) return;
+
+      const raw = guessInput.value.trim();
+      const lower = raw.toLowerCase();
+      guessInput.value = "";
+
+      if (!raw) {
+        setFeedback('Wrong spelling! Enter again — type a number, "hint 1", or "hint 2".', "error");
+        return;
+      }
+
+      // Check Hint 1 command
+      if (lower === "hint 1" || lower === "hint1") {
+        if (!state.hint1Unlocked) {
+          state.hint1Unlocked = true;
+          hintBox1.classList.add("unlocked");
+          hintText1.textContent = state.hint1;
+          setFeedback(`Hint 1 unlocked: "${state.hint1}" (No try used!)`, "info");
+        } else {
+          setFeedback(`Hint 1 is already shown: "${state.hint1}"`, "info");
+        }
+        return;
+      }
+
+      // Check Hint 2 command
+      if (lower === "hint 2" || lower === "hint2") {
+        if (!state.hint2Unlocked) {
+          state.hint2Unlocked = true;
+          hintBox2.classList.add("unlocked");
+          hintText2.textContent = state.hint2;
+          setFeedback(`Hint 2 unlocked: "${state.hint2}" (No try used!)`, "info");
+        } else {
+          setFeedback(`Hint 2 is already shown: "${state.hint2}"`, "info");
+        }
+        return;
+      }
+
+      // If it is not a number, treat as wrong spelling (does NOT cost a try)
+      if (!isValidNumberString(raw)) {
+        setFeedback("Wrong spelling, enter again! (Only numbers or 'hint 1' / 'hint 2')", "error");
+        return;
+      }
+
+      // Valid number guess
+      const guessVal = Number(raw);
+      if (guessVal === state.secretNumber) {
+        addGuessChip(raw, "Exact!");
+        endRound(true);
+        return;
+      }
+
+      state.triesLeft -= 1;
+      renderTries();
+
+      addGuessChip(raw, "Wrong");
+
+      if (state.triesLeft <= 0) {
+        endRound(false);
+      } else {
+        setFeedback(
+          `Not ${raw}! You have ${state.triesLeft} ${state.triesLeft === 1 ? "try" : "tries"} left.`,
+          "wrong-guess"
+        );
+      }
+    });
+
+    function addGuessChip(value, note) {
+      const chip = document.createElement("span");
+      chip.className = "guess-chip";
+      chip.textContent = `${value} — ${note}`;
+      guessHistory.appendChild(chip);
+    }
+
+    playAgainBtn.addEventListener("click", () => {
+      state.round += 1;
+      roundNumEl.textContent = state.round;
+      guessScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+      secretInput.focus();
+    });
+  </script>
+</body>
+</html>

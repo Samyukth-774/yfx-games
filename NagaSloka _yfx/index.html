@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hues &amp; Cues</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       STAGE 1: CHARACTER SELECTION ENTRY PAGE (Shown on open until Continue)
+       ====================================================================== -->
+  <section id="onboardingView" class="onboarding-shell" aria-label="Choose your character">
+    <div class="onboarding-inner">
+      <header class="onboarding-header">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <h1 class="brand-title">HUES &amp; CUES</h1>
+            <p class="brand-subtitle">Choose your player to enter the colour spectrum</p>
+          </div>
+        </div>
+
+        <div class="onboarding-meta">
+          <div class="difficulty-switcher" role="group" aria-label="Difficulty mode">
+            <button class="diff-btn" data-diff="cozy">Cozy</button>
+            <button class="diff-btn active" data-diff="classic">Classic</button>
+            <button class="diff-btn" data-diff="master">Master</button>
+          </div>
+          <button id="btnEntryHowTo" class="ghost-btn" type="button">How to Play</button>
+        </div>
+      </header>
+
+      <div class="onboarding-name-row">
+        <div id="entryPreviewAvatar" class="mini-avatar lg"></div>
+        <input id="entryNameInput" type="text" maxlength="28" placeholder="Your display name..." />
+        <button id="btnEntryRandomName" class="sharp-btn secondary" type="button">Random Name</button>
+      </div>
+
+      <div id="entryCharacterGrid" class="entry-character-grid"></div>
+
+      <footer class="onboarding-footer">
+        <div class="onboarding-footer-note">
+          Selected: <strong id="entrySelectedName">Pip</strong> · <span id="entryDiffLabel">Spectrum Classic</span>
+        </div>
+        <button id="btnContinueToGame" class="sharp-btn primary lg" type="button">
+          Continue →
+        </button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       STAGE 2: MAIN GAME PAGE (Shown only after Continue is pressed)
+       ====================================================================== -->
+  <div id="mainGameView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1 class="brand-title">HUES &amp; CUES</h1>
+          <p class="brand-subtitle">24 Hues · 15 Shades Each · Max 5 Hints</p>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <button id="btnOpenCharacter" class="player-chip" title="Switch character">
+          <span id="navAvatar" class="mini-avatar"></span>
+          <span id="navPlayerName" class="player-chip-name">Pip</span>
+        </button>
+
+        <div class="difficulty-switcher" role="group" aria-label="Difficulty mode">
+          <button class="diff-btn" data-diff="cozy">Cozy</button>
+          <button class="diff-btn active" data-diff="classic">Classic</button>
+          <button class="diff-btn" data-diff="master">Master</button>
+        </div>
+
+        <button id="btnOpenScoreboard" class="ghost-btn">Scoreboards</button>
+
+        <button id="btnOpenFriends" class="ghost-btn">
+          <span>Find a Friend</span>
+          <span id="radarBadge" class="radar-badge hidden">0</span>
+        </button>
+
+        <button id="btnOpenHowTo" class="ghost-btn">How to Play</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Giant 24×15 Vibrant Colour Spectrum Board -->
+      <section class="board-section" aria-label="Colour spectrum board">
+        <div class="board-header-bar">
+          <div class="board-meta-left">
+            <span id="modeBadge" class="tag-pill">Solo · Classic</span>
+            <span id="roundBadge" class="tag-pill accent">Round 1 / 5</span>
+          </div>
+          <div class="board-hover-readout" id="hoverReadout">
+            <span class="hover-swatch" id="hoverSwatch"></span>
+            <span id="hoverLabel">Hover any tile · 15 shades per hue</span>
+          </div>
+        </div>
+
+        <div class="spectrum-tray">
+          <div class="col-headers" id="colHeaders" aria-hidden="true"></div>
+          <div class="board-body">
+            <div class="row-headers" id="rowHeaders" aria-hidden="true"></div>
+            <div class="board-grid-wrapper">
+              <div id="spectrumGrid" class="spectrum-grid" role="grid" aria-label="24 by 15 colour spectrum"></div>
+              <div id="targetBoxOverlay" class="target-box-overlay hidden" aria-hidden="true"></div>
+              <div id="pinsOverlay" class="pins-overlay" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-footer-legend">
+          <div class="legend-group">
+            <span class="legend-item"><span class="legend-square exact"></span> Exact = <strong>3 pts</strong></span>
+            <span class="legend-item"><span class="legend-square close"></span> 3×3 Box = <strong>1 pt</strong></span>
+            <span class="legend-item"><span class="legend-square miss"></span> Outside = <strong>0 pts</strong></span>
+          </div>
+          <button id="btnNewMatchQuick" class="text-btn">Restart Match</button>
+        </div>
+      </section>
+
+      <!-- Minimal Right Column -->
+      <aside class="hud-column">
+        <div id="turnBanner" class="hud-box turn-banner hidden">
+          <div id="turnAvatar" class="mini-avatar"></div>
+          <div>
+            <small id="turnRoleLabel">Current Guesser</small>
+            <strong id="turnPlayerName">Player 1</strong>
+          </div>
+        </div>
+
+        <div id="challengeBanner" class="hud-box challenge-banner hidden">
+          <small>Friend Challenge</small>
+          <strong id="challengeBannerText">Beat friend's score</strong>
+        </div>
+
+        <!-- Hints (Max 5) -->
+        <div id="hintsCard" class="hud-box">
+          <div class="box-head">
+            <h2 id="hintsTitle">Hints</h2>
+            <span id="hintsCounter" class="counter-tag">1 / 5</span>
+          </div>
+
+          <div id="hintsList" class="hints-list"></div>
+
+          <button id="btnNextHint" class="sharp-btn secondary full-width">
+            Reveal Next Hint (2/5)
+          </button>
+        </div>
+
+        <!-- Cue-Giver Setup (Party Cue-Giver Mode) -->
+        <div id="cueSetupCard" class="hud-box hidden">
+          <div class="box-head">
+            <h2>Cue-Giver Setup</h2>
+          </div>
+          <p class="box-sub"><strong id="cueGiverName">Player 1</strong>: pick a secret shade on the board &amp; add 1–5 cues.</p>
+          <div class="custom-target-preview">
+            <span id="customTargetSwatch" class="guess-swatch empty"></span>
+            <span id="customTargetLabel">Click a secret tile on the board</span>
+          </div>
+          <div class="cue-inputs">
+            <input type="text" class="cue-input" data-cue-idx="0" maxlength="32" placeholder="Hint 1 (Required)" />
+            <input type="text" class="cue-input" data-cue-idx="1" maxlength="32" placeholder="Hint 2 (Optional)" />
+            <input type="text" class="cue-input" data-cue-idx="2" maxlength="32" placeholder="Hint 3 (Optional)" />
+            <input type="text" class="cue-input" data-cue-idx="3" maxlength="32" placeholder="Hint 4 (Optional)" />
+            <input type="text" class="cue-input" data-cue-idx="4" maxlength="32" placeholder="Hint 5 (Optional)" />
+          </div>
+          <button id="btnStartCueRound" class="sharp-btn primary full-width" disabled>
+            Start Guessing
+          </button>
+        </div>
+
+        <!-- Selected Shade & Lock In -->
+        <div id="actionCard" class="hud-box">
+          <div id="guessingPanel">
+            <div class="box-head">
+              <h3>Your Guess</h3>
+              <span id="triesCounter" class="counter-tag">Try 1 / 5</span>
+            </div>
+            <div class="selected-preview">
+              <div id="selectedSwatch" class="guess-swatch empty">?</div>
+              <div class="selected-info">
+                <small>Selected Shade</small>
+                <strong id="selectedTitle">Click any tile on the board</strong>
+                <span id="selectedMeta" class="selected-meta">3 pts exact · 1 pt in 3×3 box</span>
+              </div>
+            </div>
+            <div id="tryHistoryStrip" class="try-history-strip hidden"></div>
+            <button id="btnLockGuess" class="sharp-btn primary full-width" disabled>
+              Submit Try (1/5)
+            </button>
+          </div>
+
+          <div id="revealPanel" class="hidden">
+            <div id="revealOutcomeBadge" class="outcome-badge exact">Exact Shade! +3 pts</div>
+            <div id="revealComparison" class="reveal-comparison"></div>
+            <div id="partyRoundList" class="party-round-list hidden"></div>
+            <button id="btnNextRound" class="sharp-btn primary full-width">
+              Next Round →
+            </button>
+          </div>
+        </div>
+
+        <!-- Minimal Scoreboard -->
+        <div class="hud-box">
+          <div class="box-head">
+            <h3>Score</h3>
+            <span id="liveMaxPts" class="muted-label">Max 15 pts</span>
+          </div>
+          <div id="liveStandings" class="live-standings"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       MODALS (Sharp Geometric Style)
+       ====================================================================== -->
+
+  <!-- Character Switcher Modal -->
+  <div id="modalCharacter" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="charModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="charModalTitle">Switch Character</h2>
+          <p>Choose your persona, display name, and match length</p>
+        </div>
+        <button class="modal-close" data-close="modalCharacter" aria-label="Close">✕</button>
+      </div>
+
+      <div class="onboarding-name-row">
+        <div id="charPreviewAvatar" class="mini-avatar lg"></div>
+        <input id="customNameInput" type="text" maxlength="28" placeholder="Enter your name..." />
+        <button id="btnRandomName" class="sharp-btn secondary" type="button">Random Name</button>
+      </div>
+
+      <div id="characterGrid" class="entry-character-grid compact"></div>
+
+      <div class="modal-footer-row">
+        <div class="rounds-picker">
+          <label for="roundsSelect">Rounds:</label>
+          <select id="roundsSelect">
+            <option value="5">5 Rounds (15 pts)</option>
+            <option value="8">8 Rounds (24 pts)</option>
+            <option value="10">10 Rounds (30 pts)</option>
+          </select>
+        </div>
+        <button id="btnSaveCharacter" class="sharp-btn primary">Apply &amp; Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scoreboards Modal -->
+  <div id="modalScoreboard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scoreModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="scoreModalTitle">Scoreboards</h2>
+          <p>Top colour-guessing runs across difficulty modes</p>
+        </div>
+        <button class="modal-close" data-close="modalScoreboard" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tab-bar" id="scoreFilterTabs">
+        <button class="tab-btn active" data-filter="all">All</button>
+        <button class="tab-btn" data-filter="cozy">Cozy</button>
+        <button class="tab-btn" data-filter="classic">Classic</button>
+        <button class="tab-btn" data-filter="master">Master</button>
+      </div>
+
+      <div id="leaderboardTableWrap" class="leaderboard-wrap"></div>
+
+      <div class="modal-footer-row">
+        <button id="btnResetScores" class="text-btn">Reset to Hall Rivals</button>
+        <button class="sharp-btn primary" data-close="modalScoreboard">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Find a Friend Modal -->
+  <div id="modalFriends" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="friendModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="friendModalTitle">Find a Friend</h2>
+          <p>Pass &amp; Play on one screen, share a Challenge Code, or scan nearby tabs</p>
+        </div>
+        <button class="modal-close" data-close="modalFriends" aria-label="Close">✕</button>
+      </div>
+
+      <div class="tab-bar" id="friendTabs">
+        <button class="tab-btn active" data-ftab="party">Pass &amp; Play</button>
+        <button class="tab-btn" data-ftab="code">Challenge Code</button>
+        <button class="tab-btn" data-ftab="radar">Nearby Tabs</button>
+      </div>
+
+      <div id="ftab-party" class="friend-tab-panel">
+        <div class="party-mode-select">
+          <label class="radio-card">
+            <input type="radio" name="partyType" value="party-algo" checked />
+            <div>
+              <strong>VS Algorithm (2–4 Friends)</strong>
+              <p>Everyone takes turns guessing the algorithm's colour each round.</p>
+            </div>
+          </label>
+          <label class="radio-card">
+            <input type="radio" name="partyType" value="party-cuegiver" />
+            <div>
+              <strong>Cue-Giver Mode (2–4 Friends)</strong>
+              <p>One friend chooses a secret colour &amp; writes hints while others guess.</p>
+            </div>
+          </label>
+        </div>
+
+        <div class="party-roster-head">
+          <h4>Players (<span id="partyCount">2</span>/4)</h4>
+          <button id="btnAddPartyPlayer" class="sharp-btn secondary sm">+ Add Player</button>
+        </div>
+        <div id="partyRoster" class="party-roster"></div>
+
+        <div class="modal-footer-row">
+          <span class="muted-label">Pick a character for each friend</span>
+          <button id="btnStartParty" class="sharp-btn primary">Start Party</button>
+        </div>
+      </div>
+
+      <div id="ftab-code" class="friend-tab-panel hidden">
+        <div class="challenge-box">
+          <h4>Your Challenge Code</h4>
+          <p>Send this code to a friend so they get the exact same shades and hints.</p>
+          <div class="code-display-row">
+            <code id="myChallengeCode">4827</code>
+            <button id="btnCopyCode" class="sharp-btn secondary sm">Copy Code</button>
+          </div>
+        </div>
+
+        <div class="challenge-box">
+          <h4>Join a Friend's Code</h4>
+          <p>Enter a 4-digit code sent by a friend:</p>
+          <div class="input-with-btn">
+            <input id="joinCodeInput" type="text" maxlength="4" inputmode="numeric" placeholder="e.g. 4827" />
+            <button id="btnJoinCode" class="sharp-btn primary sm">Play Challenge</button>
+          </div>
+          <p id="joinCodeError" class="error-text hidden"></p>
+        </div>
+      </div>
+
+      <div id="ftab-radar" class="friend-tab-panel hidden">
+        <div class="radar-info">
+          <p>Open Hues &amp; Cues in another tab on this browser to discover nearby players and send invites.</p>
+          <button id="btnScanRadar" class="sharp-btn secondary sm">Scan Tabs</button>
+        </div>
+        <div id="radarList" class="radar-list"></div>
+        <div id="incomingInviteBox" class="incoming-invite hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to Play Modal -->
+  <div id="modalHowTo" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h2 id="howToTitle">How to Play</h2>
+          <p>Use up to 5 hints to pinpoint the exact shade on the spectrum</p>
+        </div>
+        <button class="modal-close" data-close="modalHowTo" aria-label="Close">✕</button>
+      </div>
+
+      <div class="howto-grid">
+        <div class="howto-steps">
+          <div class="howto-step">
+            <span class="step-num">1</span>
+            <div>
+              <h4>Pick Character &amp; Difficulty</h4>
+              <p>Choose your persona and play in <strong>Cozy</strong>, <strong>Classic</strong>, or <strong>Master</strong>.</p>
+            </div>
+          </div>
+          <div class="howto-step">
+            <span class="step-num">2</span>
+            <div>
+              <h4>Reveal Up to 5 Hints</h4>
+              <p>Read Hint 1, and click <strong>Reveal Next Hint</strong> (up to 5 max) for hue and shade-depth clues.</p>
+            </div>
+          </div>
+          <div class="howto-step">
+            <span class="step-num">3</span>
+            <div>
+              <h4>You Get 5 Tries Per Round</h4>
+              <p>Click any tile on the <strong>24 × 15</strong> board and submit up to <strong>5 tries</strong>. Each try unlocks the next hint until you hit Exact (3 pts) or use all 5 tries.</p>
+            </div>
+          </div>
+          <div class="howto-step">
+            <span class="step-num">4</span>
+            <div>
+              <h4>Score &amp; Challenge Friends</h4>
+              <p>Use <strong>Find a Friend</strong> for Pass &amp; Play, Cue-Giver mode, or Challenge Codes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="howto-diagram-card">
+          <h4>3×3 Scoring Box</h4>
+          <div class="mini-3x3" aria-hidden="true">
+            <div class="m-cell close">+1</div>
+            <div class="m-cell close">+1</div>
+            <div class="m-cell close">+1</div>
+            <div class="m-cell close">+1</div>
+            <div class="m-cell exact">+3</div>
+            <div class="m-cell close">+1</div>
+            <div class="m-cell close">+1</div>
+            <div class="m-cell close">+1</div>
+            <div class="m-cell close">+1</div>
+          </div>
+          <ul class="scoring-bullets">
+            <li><strong>+3 Points:</strong> Exact target tile</li>
+            <li><strong>+1 Point:</strong> Any tile in the 3×3 box</li>
+            <li><strong>0 Points:</strong> Outside the 3×3 box</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="modal-footer-row">
+        <span></span>
+        <button class="sharp-btn primary" data-close="modalHowTo">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Complete Summary Modal -->
+  <div id="modalMatchSummary" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="summaryTitle">Match Complete</h2>
+          <p id="summarySubtitle">Final score breakdown</p>
+        </div>
+        <button class="modal-close" data-close="modalMatchSummary" aria-label="Close">✕</button>
+      </div>
+
+      <div id="summaryBody" class="summary-body"></div>
+
+      <div class="modal-footer-row">
+        <button id="btnSummaryShare" class="sharp-btn secondary">Copy Challenge Code</button>
+        <button id="btnSummaryPlayAgain" class="sharp-btn primary">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

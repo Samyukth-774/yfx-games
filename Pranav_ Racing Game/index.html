@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RailDriver — Driver's Seat Train Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD: Route info, non-blocking controls tip / alerts, score, sound -->
+    <header id="top-hud">
+      <div class="hud-pill" id="route-info">
+        <span class="dot"></span>
+        <span id="biome-label">COUNTRYSIDE LINE</span>
+        <span class="sep">•</span>
+        <span id="distance-label">0.00 km</span>
+      </div>
+
+      <div class="hud-pill" id="alert-banner" hidden>
+        <span id="alert-text"></span>
+      </div>
+
+      <div class="hud-right-group">
+        <div class="hud-pill" id="score-pill">
+          <span class="label">SCORE</span>
+          <span id="score-label">0</span>
+        </div>
+        <button id="mute-btn" class="hud-pill icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          🔊 Sound On
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-blocking Top Controls Hint (auto-hides once driving starts) -->
+    <div id="quick-tip">
+      <span><kbd>▲</kbd> Forward</span>
+      <span><kbd>▼</kbd> Stop</span>
+      <span><kbd>◀</kbd><kbd>▶</kbd> Switch / Steer Track</span>
+      <span><kbd>Space</kbd> Honk</span>
+    </div>
+
+    <!-- Cab HUD Overlay: Arrows on bottom-left, Track view in center, Speedometer at bottom-right edge -->
+    <div id="cab-hud">
+      <!-- Bottom-Left: Arrow Key Controls + Space Horn -->
+      <div id="controls-panel" aria-label="Train Controls">
+        <div class="arrow-grid">
+          <div class="spacer"></div>
+          <button class="ctrl-key" id="btn-up" data-key="ArrowUp" title="Up Arrow: Go Forward">
+            <span class="arrow-icon">▲</span>
+            <span class="key-hint">GO</span>
+          </button>
+          <div class="spacer"></div>
+
+          <button class="ctrl-key" id="btn-left" data-key="ArrowLeft" title="Left Arrow: Go Left">
+            <span class="arrow-icon">◀</span>
+            <span class="key-hint">LEFT</span>
+          </button>
+          <button class="ctrl-key" id="btn-down" data-key="ArrowDown" title="Down Arrow: Stop / Brake">
+            <span class="arrow-icon">▼</span>
+            <span class="key-hint">STOP</span>
+          </button>
+          <button class="ctrl-key" id="btn-right" data-key="ArrowRight" title="Right Arrow: Go Right">
+            <span class="arrow-icon">▶</span>
+            <span class="key-hint">RIGHT</span>
+          </button>
+        </div>
+
+        <button class="ctrl-space" id="btn-space" data-key="Space" title="Spacebar: Honk Horn">
+          <span class="horn-icon">📢</span>
+          <span>SPACE — HONK</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Center: Mini Track Monitor & Cab Status -->
+      <div id="center-console">
+        <canvas id="track-radar" width="210" height="44" aria-label="Track Radar"></canvas>
+        <div class="track-selector">
+          <span class="track-node" id="track-node-0">LEFT</span>
+          <span class="track-line"></span>
+          <span class="track-node active" id="track-node-1">CENTER</span>
+          <span class="track-line"></span>
+          <span class="track-node" id="track-node-2">RIGHT</span>
+        </div>
+        <div id="status-readout">READY — HOLD ▲ UP ARROW TO DRIVE</div>
+      </div>
+
+      <!-- Bottom-Right Edge: Speedometer -->
+      <div id="speed-panel" aria-label="Train Speedometer">
+        <svg id="speed-gauge" viewBox="0 0 180 120">
+          <path d="M 22 100 A 72 72 0 1 1 158 100" fill="none" stroke="#1e293b" stroke-width="12" stroke-linecap="round" />
+          <path id="speed-arc" d="M 22 100 A 72 72 0 1 1 158 100" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" stroke-dasharray="275" stroke-dashoffset="275" />
+          <g id="gauge-ticks"></g>
+          <g id="speed-needle" transform="rotate(-110 90 76)">
+            <polygon points="87,76 90,18 93,76" fill="#f97316" />
+            <circle cx="90" cy="76" r="7" fill="#e2e8f0" />
+          </g>
+        </svg>
+        <div class="speed-digital">
+          <span id="speed-value">0</span>
+          <span class="speed-unit">km/h</span>
+        </div>
+        <div class="speed-caption">TRAIN SPEED</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrismWord — 10-Level Colourful Word Guessing Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated colourful backdrop blobs -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+    <div class="blob blob-5"></div>
+  </div>
+
+  <!-- Confetti celebration canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌈</span>
+        <span class="brand-name">PrismWord</span>
+        <span class="brand-tag">10 Levels</span>
+      </div>
+      <div class="top-actions">
+        <button id="sound-toggle" class="pill-btn" type="button" aria-pressed="true" title="Toggle sound effects">
+          🔊 Sound On
+        </button>
+        <button id="home-btn" class="pill-btn hidden" type="button" title="Return to setup screen">
+          🏠 Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP / WELCOME -->
+    <section id="setup-screen" class="screen card rainbow-border">
+      <div class="hero">
+        <div class="hero-pills">
+          <span class="mini-pill pill-pink">10 Levels</span>
+          <span class="mini-pill pill-gold">Hint Every Miss</span>
+          <span class="mini-pill pill-cyan">1 or 2 Players</span>
+          <span class="mini-pill pill-purple">⌫ = Give Up</span>
+        </div>
+        <h1 class="rainbow-title">Guess the Word, Unlock the Rainbow!</h1>
+        <p class="hero-subtitle">
+          Travel through <strong>10 extra-colourful levels</strong>. Every wrong guess reveals a fresh hint — and pressing <kbd>Backspace</kbd> gives up the current level!
+        </p>
+      </div>
+
+      <div class="setup-grid">
+        <!-- Player Count Selector -->
+        <div class="setup-panel">
+          <h2 class="panel-heading">1. Choose Players</h2>
+          <div class="mode-cards" role="radiogroup" aria-label="Number of players">
+            <button type="button" class="mode-card active" data-players="1" aria-checked="true" role="radio">
+              <span class="mode-emoji">🦄</span>
+              <span class="mode-title">1 Player</span>
+              <span class="mode-desc">Solo rainbow quest across all 10 levels</span>
+            </button>
+            <button type="button" class="mode-card" data-players="2" aria-checked="false" role="radio">
+              <span class="mode-emoji">👯</span>
+              <span class="mode-title">2 Players</span>
+              <span class="mode-desc">Take turns guessing letters &amp; win level bonuses!</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Player Names -->
+        <div class="setup-panel">
+          <h2 class="panel-heading">2. Player Names</h2>
+          <div class="name-inputs">
+            <label class="input-group p1-theme">
+              <span class="input-label">🌟 Player 1</span>
+              <input id="p1-name-input" type="text" maxlength="16" value="Player 1" placeholder="Enter Player 1 name" />
+            </label>
+            <label id="p2-name-group" class="input-group p2-theme hidden">
+              <span class="input-label">⚡ Player 2</span>
+              <input id="p2-name-input" type="text" maxlength="16" value="Player 2" placeholder="Enter Player 2 name" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play -->
+      <div class="rules-strip">
+        <div class="rule-chip rule-green">
+          <span class="rule-icon">🔤</span>
+          <span>Click letters or type <kbd>A–Z</kbd> to guess</span>
+        </div>
+        <div class="rule-chip rule-amber">
+          <span class="rule-icon">💡</span>
+          <span>Every wrong guess unlocks a brand-new hint</span>
+        </div>
+        <div class="rule-chip rule-rose">
+          <span class="rule-icon">🏳️</span>
+          <span>Press <kbd>Backspace</kbd> anytime to give up that level</span>
+        </div>
+      </div>
+
+      <div class="start-cta">
+        <button id="start-game-btn" class="primary-rainbow-btn" type="button">
+          🚀 Start Level 1
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAMEPLAY -->
+    <section id="game-screen" class="screen hidden">
+      <!-- 10-Level Rainbow Progress Stepper -->
+      <nav class="level-stepper" aria-label="Level progress">
+        <div id="level-track" class="level-track"></div>
+      </nav>
+
+      <!-- Scoreboard & Turn Indicator -->
+      <div id="scoreboard" class="scoreboard">
+        <div id="p1-card" class="player-card p1-card active-turn">
+          <div class="player-badge">🌟</div>
+          <div class="player-meta">
+            <div class="player-name-row">
+              <span id="p1-display-name" class="player-name">Player 1</span>
+              <span id="p1-turn-pill" class="turn-pill">YOUR TURN</span>
+            </div>
+            <div class="player-stats">
+              <span>Score: <strong id="p1-score">0</strong></span>
+              <span class="dot-sep">•</span>
+              <span>Solved: <strong id="p1-wins">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="p2-card" class="player-card p2-card hidden">
+          <div class="player-badge">⚡</div>
+          <div class="player-meta">
+            <div class="player-name-row">
+              <span id="p2-display-name" class="player-name">Player 2</span>
+              <span id="p2-turn-pill" class="turn-pill hidden">YOUR TURN</span>
+            </div>
+            <div class="player-stats">
+              <span>Score: <strong id="p2-score">0</strong></span>
+              <span class="dot-sep">•</span>
+              <span>Solved: <strong id="p2-wins">0</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Play Board -->
+      <div class="game-board card rainbow-border">
+        <!-- Level Header -->
+        <div class="level-header">
+          <div class="level-title-wrap">
+            <span id="level-badge" class="level-badge">Level 1 / 10</span>
+            <h2 id="level-theme" class="level-theme">🌞 Sunny Meadow</h2>
+          </div>
+          <div class="level-meta-pills">
+            <span id="category-pill" class="meta-pill category-pill">Category: Nature</span>
+            <span id="wrong-count-pill" class="meta-pill wrong-pill">Wrong Guesses: 0</span>
+            <button id="give-up-btn" class="give-up-btn" type="button" title="Press Backspace to give up this level">
+              🏳️ Give Up <kbd>⌫</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Word Tiles -->
+        <div id="word-slots" class="word-slots" aria-live="polite" aria-label="Word letters"></div>
+
+        <!-- Live Feedback Banner -->
+        <div id="feedback-banner" class="feedback-banner" aria-live="polite">
+          Pick a letter or press <kbd>A–Z</kbd> to begin! Press <kbd>Backspace</kbd> to give up this level.
+        </div>
+
+        <!-- Round Outcome Banner (Shown on Solve or Give Up) -->
+        <div id="round-result-panel" class="round-result hidden">
+          <div class="round-result-content">
+            <div id="round-result-emoji" class="result-emoji">🎉</div>
+            <div>
+              <h3 id="round-result-title" class="result-title">Level Solved!</h3>
+              <p id="round-result-desc" class="result-desc">Awesome guessing!</p>
+            </div>
+          </div>
+          <button id="next-level-btn" class="primary-rainbow-btn small-btn" type="button">
+            Next Level →
+          </button>
+        </div>
+
+        <!-- Two-Column Lower Area: Hints + Keyboard -->
+        <div class="play-lower-grid">
+          <!-- Hints Panel -->
+          <aside class="hints-panel">
+            <div class="hints-header">
+              <h3>💡 Hint Oracle</h3>
+              <span id="hint-counter" class="hint-counter">Starter Clue</span>
+            </div>
+            <div id="hints-list" class="hints-list"></div>
+          </aside>
+
+          <!-- Colourful On-Screen Keyboard -->
+          <div class="keyboard-panel">
+            <div class="keyboard-header">
+              <span>🎨 Colour Keyboard</span>
+              <span class="kbd-tip">Type <kbd>A–Z</kbd> • <kbd>Backspace</kbd> = Give Up</span>
+            </div>
+            <div id="keyboard" class="keyboard" role="group" aria-label="Letter keyboard"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: FINAL SUMMARY -->
+    <section id="summary-screen" class="screen card rainbow-border hidden">
+      <div class="summary-hero">
+        <div id="summary-trophy" class="summary-trophy">🏆</div>
+        <h2 id="summary-title" class="rainbow-title">Rainbow Quest Complete!</h2>
+        <p id="summary-subtitle" class="hero-subtitle"></p>
+      </div>
+
+      <div id="summary-scores" class="summary-scores"></div>
+
+      <div class="summary-recap-wrap">
+        <h3 class="panel-heading">All 10 Levels Recap</h3>
+        <div id="summary-recap" class="summary-recap"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button id="play-again-btn" class="primary-rainbow-btn" type="button">
+          🔄 Play Again (Fresh Words)
+        </button>
+        <button id="change-setup-btn" class="pill-btn large-pill" type="button">
+          ⚙️ Change Players / Names
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

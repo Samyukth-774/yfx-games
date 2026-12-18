@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YFX Games Arcade</title>
+<meta name="description" content="Games designed and built by YFX students. Pick one and play in your browser.">
+<style>
+  :root {
+    --bg: #0b0d17; --panel: #151829; --panel-2: #1d2138; --line: #2a2f4d;
+    --text: #eef0ff; --muted: #9aa0c3; --accent: #ffd23f; --accent-2: #ff5d8f;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, #3a1d5c55, transparent 70%),
+      radial-gradient(800px 500px at 0% 0%, #12406055, transparent 70%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+  header { padding: 56px 0 28px; }
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 6px 0 10px; font-size: clamp(38px, 7vw, 76px); line-height: 1; font-weight: 900; letter-spacing: -.03em; }
+  h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { margin: 0; max-width: 60ch; color: var(--muted); font-size: 18px; }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 5; padding: 14px 0; margin-bottom: 8px;
+    background: linear-gradient(var(--bg) 70%, transparent);
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  #q {
+    flex: 1 1 240px; min-width: 0; padding: 12px 16px; font: inherit; color: var(--text);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  }
+  #q::placeholder { color: var(--muted); }
+  #tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+  }
+  .chip:hover { color: var(--text); border-color: var(--muted); }
+  .chip[aria-pressed="true"] { color: #1a1400; background: var(--accent); border-color: var(--accent); }
+
+  h2 { margin: 28px 0 14px; font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  h2 b { color: var(--text); }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); }
+  .grid.featured { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+
+  .card {
+    position: relative; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .card:hover, .card:focus-within { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 14px 40px #0009; }
+  .thumb { display: block; aspect-ratio: 16 / 10; background: var(--panel-2); overflow: hidden; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .3s ease; }
+  .card:hover .thumb img { transform: scale(1.04); }
+  .body { display: flex; flex-direction: column; gap: 8px; padding: 16px; flex: 1; }
+  .card h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+  .card h3 a { text-decoration: none; }
+  .card h3 a::after { content: ""; position: absolute; inset: 0; } /* whole card is the link */
+  .by { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .desc { margin: 0; font-size: 14.5px; color: var(--muted); flex: 1; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 11.5px; font-weight: 700; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+  .play {
+    align-self: flex-start; margin-top: 4px; padding: 8px 16px; border-radius: 999px;
+    font-weight: 800; font-size: 14px; color: #1a1400; background: var(--accent);
+  }
+  .ribbon {
+    position: absolute; top: 12px; left: 12px; z-index: 1; padding: 4px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: #fff; background: var(--accent-2);
+  }
+  details { position: relative; z-index: 1; font-size: 13.5px; color: var(--muted); } /* sits above the card-wide link */
+  summary { cursor: pointer; width: fit-content; }
+  details a { display: block; padding: 3px 0 3px 14px; }
+  details a:hover { color: var(--text); }
+
+  #empty { padding: 40px 0; color: var(--muted); text-align: center; }
+  footer { margin-top: 56px; padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">YFX Student Showcase</div>
+    <h1>YFX <span>Games Arcade</span></h1>
+    <p class="lede">Every game here was designed and built by a YFX student. Pick one, press play, and tell the maker what you think.</p>
+  </header>
+
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="Search games or makers…" aria-label="Search games">
+    <div id="tags" role="group" aria-label="Filter by type"></div>
+  </div>
+
+  <main>
+    <div id="sections"></div>
+    <p id="empty" hidden>No games match that search.</p>
+  </main>
+
+  <footer>Made by the students of YFX. Games open in a new tab; some multiplayer games need an internet connection.</footer>
+</div>
+
+<script>
+// To add a game: add one entry here and drop a 640px-wide screenshot in thumbs/.
+// path = file to open (relative to this page). more = optional older versions. by = "" hides the credit.
+const GAMES = [
+  { featured: true, title: "Hogwarts Chronicles: Remastered", by: "YFX team · original by Abhay", thumb: "remaster-hogwarts", tags: ["Remastered", "Story"],
+    desc: "Abhay's wizard-school RPG with a rebuilt interface and new artwork. Same rules, same journey.",
+    path: "yfx-remastered/hogwarts-chronicles/index.html" },
+  { featured: true, title: "Blackwood Manor: Remastered", by: "YFX team · original by Pramodha", thumb: "remaster-blackwood", tags: ["Remastered", "Story"],
+    desc: "Pramodha's murder mystery with a new stormy-manor look. Question five suspects, then name the killer.",
+    path: "yfx-remastered/blackwood-manor/index.html" },
+
+  { title: "Hogwarts Chronicles", by: "Abhay", thumb: "hogwarts", tags: ["Story"],
+    desc: "Craft a wand, get sorted into a house, then level up through classes, duels, potions and quests.",
+    path: "Abhay.B_yfx_9F/harry-potter-game/index.html" },
+  { title: "Blackwood Manor Mystery", by: "Pramodha", thumb: "blackwood", tags: ["Story", "Guessing"],
+    desc: "Who killed the Mayor? Type your own questions to five suspects and spot the one whose story slips.",
+    path: "M.L.Pramodha_yfx_9D/guess-who.html" },
+  { title: "Hues & Cues", by: "Naga Sloka", thumb: "hues", tags: ["Guessing", "2 Players"],
+    desc: "Pick a secret shade from 24 hues, give up to five cues, and see how close your friend can get.",
+    path: "NagaSloka _yfx/index.html" },
+  { title: "Odd or Eve & Laddoo Arcade", by: "Nandan", thumb: "oddeve", tags: ["Arcade", "Online"],
+    desc: "Odd-or-even hand cricket plus a bonus arcade, with accounts and online play.",
+    path: "Nandan Odd or eve/mandalapu_nandan_7F_arcade.html",
+    more: [["Odd or Eve (classic)", "Nandan Odd or eve/odd or even.html"]] },
+  { title: "PrismWord", by: "Nihal", thumb: "prismword", tags: ["Word"],
+    desc: "Ten colourful levels of word guessing for one or two players. Every wrong guess reveals a hint.",
+    path: "nihal/index.html" },
+  { title: "Rocket Rush", by: "Nihal", thumb: "rocket", tags: ["Arcade"],
+    desc: "Pilot a rocket through planets and tumbling asteroids. How far can you fly?",
+    path: "nihal/rocket-game/index.html" },
+  { title: "RailDriver", by: "Pranav", thumb: "raildriver", tags: ["Arcade", "Sim"],
+    desc: "Take the driver's seat of a train: watch the signals, manage your speed, stop at the stations.",
+    path: "Pranav_ Racing Game/index.html" },
+  { title: "Guess the Number", by: "Pranav", thumb: "guessnumber", tags: ["Guessing", "2 Players"],
+    desc: "One player hides a number, the other gets three tries and two hints.",
+    path: "pranav yyy.html",
+    more: [["Earlier version (write your own hints)", "pranav 12345.html"]] },
+  { title: "Word Quest Buddies", by: "Rashika", thumb: "wordquest", tags: ["Word"],
+    desc: "A colourful word-search adventure. Find every hidden word before your three hearts run out.",
+    path: "Rashika Gussing game/index.html" },
+  { title: "Marvel Tetris", by: "Vegav", thumb: "tetris", tags: ["Arcade"],
+    desc: "A superhero-themed falling-blocks game with scores, combos and a leaderboard.",
+    path: "vegav.html/tetris.html" },
+  { title: "Abacus Hand Cricket", by: "Vegav", thumb: "handcricket", tags: ["Arcade", "2 Players"],
+    desc: "Hand cricket played with abacus numbers 1–10, with a toss, innings and a live scoreboard.",
+    path: "vegav.html/vegav hand cricket.html.html" },
+  { title: "Lunch Bag Nugget Guess", by: "Vegav", thumb: "nugget", tags: ["Guessing"],
+    desc: "How many nuggets are in the lunch bag? Guess a number from 1 to 20.",
+    path: "vegav.html/vegav guess game.html" },
+  { title: "Lumina AI School", by: "Devansh", thumb: "lumina", tags: ["Learning"],
+    desc: "Not a game but a whole learning app: guided lessons, quizzes and study plans in one page.",
+    path: "devansh/index.html" },
+  { title: "AeroCraft Studio", by: "", thumb: "aerocraft", tags: ["3D", "Sim"],
+    desc: "Design your own plane part by part, then take it up for a 3D test flight.",
+    path: "aerocraft/index.html" },
+  { title: "Belly Blast", by: "", thumb: "bellyblast", tags: ["Party", "Online"],
+    desc: "A 16-coin party game: press the belly, find the coins, and don't be the one who makes it blast.",
+    path: "Belly Blast/belly blast7.html",
+    more: [["Version 6", "Belly Blast/belly blast 6.html"], ["Version 5 (offline)", "Belly Blast/belly blast 5.html"], ["Version 3 (offline)", "Belly Blast/belly blast 3.html"]] },
+  { title: "Bloxhub", by: "", thumb: "bloxhub", tags: ["3D", "Online"],
+    desc: "Build a blocky 3D avatar and hang out with friends in a shared world.",
+    path: "Bloxhub/bloxhub chna.html",
+    more: [["bloxhub pls", "Bloxhub/bloxhub pls.html"], ["bloxhub yay", "Bloxhub/bloxhub yay.html"], ["bloxhub hey kya hai", "Bloxhub/bloxhub hey kya hai.html"],
+           ["bloxhub (first build)", "Bloxhub/bloxhub.html"], ["bloxhub good reviews", "Bloxhub/bloxhub goood reviews begggg youuuuu.html"], ["bloxhub 2", "Bloxhub/bloxhub You regret playing this 2.html"]] },
+  { title: "Cyber Strike Arena", by: "", thumb: "cyber", tags: ["Arcade", "Online"],
+    desc: "A neon arena battler with accounts, saved scores and badges.",
+    path: "cyber_strike_arena.html" },
+  { title: "Word Guess Arcade", by: "", thumb: "wordguess", tags: ["Word", "Guessing"],
+    desc: "Ask clever questions to unmask the secret word before your chances run out.",
+    path: "word_guessing_game.html" },
+];
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const link = (path, label) => `<a href="${encodeURI(path)}" target="_blank" rel="noopener">${label}</a>`;
+
+const card = g => `
+  <article class="card">
+    ${g.featured ? '<span class="ribbon">Remastered</span>' : ""}
+    <span class="thumb"><img src="thumbs/${g.thumb}.jpg" alt="" loading="lazy"></span>
+    <div class="body">
+      <h3>${link(g.path, esc(g.title))}</h3>
+      ${g.by ? `<div class="by">by ${esc(g.by)}</div>` : ""}
+      <p class="desc">${esc(g.desc)}</p>
+      <div class="meta">${g.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+      ${g.more ? `<details><summary>Other versions (${g.more.length})</summary>${g.more.map(([l, p]) => link(p, esc(l))).join("")}</details>` : ""}
+      <span class="play" aria-hidden="true">Play ▶</span>
+    </div>
+  </article>`;
+
+const q = document.getElementById("q"), tagsEl = document.getElementById("tags");
+let activeTag = "All";
+const allTags = ["All", ...new Set(GAMES.flatMap(g => g.tags))];
+
+function render() {
+  const term = q.value.trim().toLowerCase();
+  const shown = GAMES.filter(g =>
+    (activeTag === "All" || g.tags.includes(activeTag)) &&
+    (!term || [g.title, g.by, g.desc, ...g.tags].join(" ").toLowerCase().includes(term)));
+  const section = (title, list, cls) => list.length
+    ? `<h2>${title} <b>${list.length}</b></h2><div class="grid ${cls}">${list.map(card).join("")}</div>` : "";
+  document.getElementById("sections").innerHTML =
+    section("YFX Remastered", shown.filter(g => g.featured), "featured") +
+    section("Student games", shown.filter(g => !g.featured), "");
+  document.getElementById("empty").hidden = shown.length > 0;
+  tagsEl.innerHTML = allTags.map(t => `<button class="chip" aria-pressed="${t === activeTag}">${t}</button>`).join("");
+}
+tagsEl.addEventListener("click", e => { if (e.target.matches(".chip")) { activeTag = e.target.textContent; render(); } });
+q.addEventListener("input", render);
+render();
+</script>
+</body>
+</html>

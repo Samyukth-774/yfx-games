@@ -1,0 +1,3774 @@
+<!DOCTYPE html> <!-- Declare that this file is a modern HTML5 document -->
+<html lang="en"> <!-- Root HTML element; language is set to English -->
+<head> <!-- Head holds metadata, page title, and CSS styles -->
+  <meta charset="UTF-8" /> <!-- Use UTF-8 encoding so all text and symbols display properly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- Scale layout properly on mobile and desktop screens -->
+  <title>Mandalapu Nandan 7F • Odd or Eve &amp; Laddoo Arcade</title> <!-- Title displayed on the browser tab -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);"></script> <!-- PeerJS WebRTC library for room-code online multiplayer -->
+  <style> /* Start of internal CSS styles */
+    :root { /* Define reusable CSS color variables on the document root */
+      --bg-1: #0f172a; /* Deep navy background color */
+      --bg-2: #1e293b; /* Slate accent background color */
+      --card: rgba(30, 41, 59, 0.85); /* Translucent dark card surface */
+      --border: rgba(148, 163, 184, 0.2); /* Subtle translucent border color */
+      --text: #f8fafc; /* Bright off-white text color */
+      --muted: #94a3b8; /* Muted gray-blue color for labels and hints */
+      --accent: #38bdf8; /* Sky-blue highlight color */
+      --p1: #f43f5e; /* Rose-red theme color for Player 1 */
+      --p2: #22c55e; /* Emerald-green theme color for Player 2 / Computer */
+      --gold: #facc15; /* Gold color for winner glow and totals */
+    } /* End of :root variables */
+
+    * { /* Universal selector targeting every element */
+      box-sizing: border-box; /* Include padding and border inside width/height */
+      margin: 0; /* Remove default outer margin */
+      padding: 0; /* Remove default inner padding */
+    } /* End of universal reset */
+
+    body { /* Styles for the visible page body */
+      min-height: 100vh; /* Make body at least as tall as the browser window */
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif; /* Clean modern system font stack */
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%); /* Radial dark gradient backdrop */
+      color: var(--text); /* Default white text */
+      display: flex; /* Enable flexbox centering */
+      align-items: center; /* Vertically center the game card */
+      justify-content: center; /* Horizontally center the game card */
+      padding: 20px; /* Outer spacing on small screens */
+    } /* End of body styles */
+
+    .game-container { /* Main card container holding the entire game */
+      width: 100%; /* Stretch to fill available space up to max-width */
+      max-width: 880px; /* Cap card width at 880px */
+      background: var(--card); /* Apply translucent dark card background */
+      border: 1px solid var(--border); /* Subtle outer border */
+      border-radius: 24px; /* Rounded outer corners */
+      padding: 24px; /* Inner spacing around contents */
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); /* Soft shadow behind card */
+      backdrop-filter: blur(12px); /* Frosted-glass blur behind card */
+    } /* End of .game-container */
+
+    .hidden-panel { /* Utility class to completely hide inactive panels */
+      display: none !important; /* Remove element from layout and hide it completely */
+    } /* End of .hidden-panel */
+
+    /* ================= SCOREBOARD AT THE TOP (UPSIDE) ================= */
+    .scoreboard { /* Top score bar positioned above the animation screen */
+      display: grid; /* 3-column grid layout */
+      grid-template-columns: 1fr auto 1fr; /* Equal left/right columns with auto-sized center */
+      align-items: center; /* Vertically align all items */
+      gap: 16px; /* Space between columns */
+      background: rgba(15, 23, 42, 0.7); /* Darker inner panel fill */
+      border: 1px solid var(--border); /* Subtle border */
+      border-radius: 18px; /* Rounded corners */
+      padding: 16px 22px; /* Inner spacing */
+      margin-bottom: 20px; /* Space below scoreboard */
+    } /* End of .scoreboard */
+
+    .score-box { /* Container for one player's role label and score */
+      display: flex; /* Vertical flex container */
+      flex-direction: column; /* Stack label above score */
+      gap: 4px; /* Gap between label and number */
+    } /* End of .score-box */
+
+    .score-box.p2 { /* Right-align Player 2 / Computer score box */
+      text-align: right; /* Align text to the right */
+    } /* End of .score-box.p2 */
+
+    .score-label { /* Small uppercase label above score */
+      font-size: 0.8rem; /* Small crisp font size */
+      letter-spacing: 0.08em; /* Slight letter spacing */
+      text-transform: uppercase; /* Uppercase formatting */
+      color: var(--muted); /* Muted color */
+      font-weight: 700; /* Bold text */
+    } /* End of .score-label */
+
+    .score-value { /* Large numeric score counter */
+      font-size: 2.2rem; /* Large readable digits */
+      font-weight: 800; /* Extra-bold font weight */
+      line-height: 1; /* Tight line height */
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); /* Bouncy scale pop animation */
+    } /* End of .score-value */
+
+    .score-box.p1 .score-value { color: var(--p1); } /* Rose-red color for Player 1 score */
+    .score-box.p2 .score-value { color: var(--p2); } /* Green color for Player 2 / CPU score */
+
+    .score-value.pop { /* Class added briefly when a player scores */
+      transform: scale(1.3); /* Enlarge score number by 30% */
+    } /* End of .score-value.pop */
+
+    .round-center { /* Middle section of top scoreboard */
+      text-align: center; /* Center title and round counter */
+      padding: 0 12px; /* Side padding */
+    } /* End of .round-center */
+
+    .game-title { /* Main title text */
+      font-size: 1.15rem; /* Medium-large font size */
+      font-weight: 800; /* Extra-bold weight */
+      letter-spacing: 0.04em; /* Slight letter spacing */
+      background: linear-gradient(90deg, var(--accent), var(--gold)); /* Blue-to-gold gradient */
+      -webkit-background-clip: text; /* Clip gradient to text glyphs */
+      -webkit-text-fill-color: transparent; /* Let gradient show through text */
+    } /* End of .game-title */
+
+    .round-badge { /* Current round label below title */
+      margin-top: 4px; /* Space above round badge */
+      font-size: 0.82rem; /* Small text size */
+      color: var(--muted); /* Muted color */
+    } /* End of .round-badge */
+
+    /* ================= ANIMATION ARENA ================= */
+    .arena { /* Main stage where hands display and animate */
+      position: relative; /* Positioning context */
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.55) 100%); /* Vertical gradient */
+      border: 1px solid var(--border); /* Subtle border */
+      border-radius: 20px; /* Rounded arena corners */
+      padding: 24px 18px 20px; /* Inner spacing */
+      margin-bottom: 20px; /* Space below arena */
+      overflow: hidden; /* Keep animations clipped inside border radius */
+    } /* End of .arena */
+
+    .hands-stage { /* Grid displaying either one full-space player or both players vs each other */
+      display: grid; /* CSS Grid */
+      grid-template-columns: 1fr auto 1fr; /* 3 columns during Throw & Result reveal */
+      align-items: center; /* Center vertically */
+      gap: 12px; /* Column gap */
+      min-height: 248px; /* Keep arena height steady between solo turn and battle reveal */
+    } /* End of .hands-stage */
+
+    .hands-stage.solo { /* Single-column full-space layout during Player 1 or Player 2 selection */
+      grid-template-columns: 1fr; /* Give the active player the whole arena width */
+    } /* End of .hands-stage.solo */
+
+    .hand-panel { /* Panel framing one player's hand */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack header above hand SVG */
+      align-items: center; /* Center horizontally */
+      justify-content: center; /* Center vertically */
+      gap: 10px; /* Vertical gap */
+      padding: 14px; /* Inner padding */
+      border-radius: 16px; /* Rounded corners */
+      width: 100%; /* Stretch to fill available column space */
+      transition: background 0.3s ease, box-shadow 0.3s ease; /* Smooth highlight transition */
+    } /* End of .hand-panel */
+
+    .hands-stage.solo .hand-panel.active-turn { /* Full-stage styling when one player owns the whole arena */
+      background: rgba(56, 189, 248, 0.05); /* Subtle arena glow */
+      padding: 18px; /* Extra breathing room in full-space view */
+    } /* End of solo .hand-panel.active-turn */
+
+    .hands-stage.solo .hand-wrapper { /* Larger single hand when a player has the whole space */
+      width: 210px; /* Larger width in solo selection view */
+      height: 220px; /* Larger height in solo selection view */
+    } /* End of solo .hand-wrapper */
+
+    .hand-panel.winner { /* Highlight applied to the winning player's hand panel */
+      background: rgba(250, 204, 21, 0.09); /* Soft gold tint */
+      box-shadow: inset 0 0 0 2px rgba(250, 204, 21, 0.55), 0 0 30px rgba(250, 204, 21, 0.18); /* Gold border and glow */
+    } /* End of .hand-panel.winner */
+
+    .hand-header { /* Row containing player name and number pill */
+      display: flex; /* Horizontal flex */
+      align-items: center; /* Align vertically */
+      gap: 10px; /* Gap between tag and badge */
+    } /* End of .hand-header */
+
+    .player-tag { /* Player label text */
+      font-size: 0.9rem; /* Label font size */
+      font-weight: 700; /* Bold label */
+      letter-spacing: 0.04em; /* Letter spacing */
+      text-transform: uppercase; /* Uppercase letters */
+    } /* End of .player-tag */
+
+    .p1-tag { color: var(--p1); } /* Rose-red color for Player 1 */
+    .p2-tag { color: var(--p2); } /* Green color for Player 2 / Computer */
+
+    .number-pill { /* Rounded badge displaying the hand's number */
+      min-width: 34px; /* Minimum width */
+      height: 30px; /* Fixed height */
+      padding: 0 10px; /* Horizontal padding */
+      border-radius: 999px; /* Full pill shape */
+      display: inline-flex; /* Center content inline */
+      align-items: center; /* Vertical center */
+      justify-content: center; /* Horizontal center */
+      font-weight: 800; /* Bold text */
+      font-size: 0.95rem; /* Font size */
+      background: rgba(148, 163, 184, 0.15); /* Neutral dark tint */
+      border: 1px solid var(--border); /* Subtle border */
+      color: var(--text); /* White text */
+      transition: transform 0.2s ease, background 0.2s ease; /* Smooth transitions */
+    } /* End of .number-pill */
+
+    .number-pill.active-p1 { /* Player 1 themed badge */
+      background: rgba(244, 63, 94, 0.2); /* Translucent rose tint */
+      border-color: rgba(244, 63, 94, 0.5); /* Rose border */
+      color: #fda4af; /* Light rose text */
+    } /* End of .number-pill.active-p1 */
+
+    .number-pill.active-p2 { /* Player 2 themed badge */
+      background: rgba(34, 197, 94, 0.2); /* Translucent green tint */
+      border-color: rgba(34, 197, 94, 0.5); /* Green border */
+      color: #86efac; /* Light green text */
+    } /* End of .number-pill.active-p2 */
+
+    .hand-wrapper { /* Container for each player's SVG hand; receives shake and pop animations */
+      width: 165px; /* Width in 2-player reveal view */
+      height: 180px; /* Height in 2-player reveal view */
+      display: flex; /* Center the single hand */
+      align-items: center; /* Vertical centering */
+      justify-content: center; /* Horizontal centering */
+      transition: width 0.2s ease, height 0.2s ease; /* Smooth size change between solo and battle view */
+    } /* End of .hand-wrapper */
+
+    .hand-svg { /* SVG canvas drawing one 5-fingered hand */
+      width: 100%; /* Fill wrapper width */
+      height: 100%; /* Fill wrapper height */
+      overflow: visible; /* Allow drop shadow and thumb to render without clipping */
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.4)); /* Soft shadow under the hand */
+    } /* End of .hand-svg */
+
+    .finger-up { /* Extended vertical finger rectangle */
+      transform-box: fill-box; /* Use finger shape's own box for transform origin */
+      transform-origin: bottom center; /* Grow upward from knuckle base */
+      transform: scaleY(0.15); /* Shrunk down when curled */
+      opacity: 0; /* Hidden when curled */
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease; /* Springy pop-up transition */
+    } /* End of .finger-up */
+
+    .finger-curled { /* Curled knuckle shape shown when finger is down */
+      opacity: 1; /* Visible when curled */
+      transition: opacity 0.16s ease; /* Smooth fade */
+    } /* End of .finger-curled */
+
+    .finger.extended .finger-up { /* When finger has .extended class */
+      transform: scaleY(1); /* Full upright height */
+      opacity: 1; /* Fully visible */
+    } /* End of .finger.extended .finger-up */
+
+    .finger.extended .finger-curled { /* Hide curled knuckle when finger opens */
+      opacity: 0; /* Fade out */
+    } /* End of .finger.extended .finger-curled */
+
+    .thumb-up { /* Extended thumb group (next to index finger) */
+      transform-box: fill-box; /* Anchor transform to thumb bounding box */
+      transform-origin: bottom right; /* Pivot from palm joint */
+      transform: rotate(32deg) scale(0.2); /* Folded inward when closed */
+      opacity: 0; /* Hidden when curled */
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease; /* Springy unfold transition */
+    } /* End of .thumb-up */
+
+    .thumb-curled { /* Thumb folded across palm when closed */
+      opacity: 1; /* Visible when curled */
+      transition: opacity 0.16s ease; /* Smooth fade */
+    } /* End of .thumb-curled */
+
+    .finger.extended .thumb-up { /* When thumb is extended (number 5) */
+      transform: rotate(0deg) scale(1); /* Full size, angled outward */
+      opacity: 1; /* Fully visible */
+    } /* End of .finger.extended .thumb-up */
+
+    .finger.extended .thumb-curled { /* Hide tucked thumb when thumb extends */
+      opacity: 0; /* Fade out */
+    } /* End of .finger.extended .thumb-curled */
+
+    @keyframes handPump { /* Fist-pump shake animation keyframes */
+      0%, 100% { transform: translateY(0) rotate(0deg); } /* Start and end neutral */
+      45% { transform: translateY(-22px) rotate(-6deg); } /* Pump upward */
+      75% { transform: translateY(8px) rotate(4deg); } /* Drop slightly */
+    } /* End of @keyframes handPump */
+
+    @keyframes handRevealPop { /* Reveal bounce keyframes */
+      0% { transform: scale(0.92); } /* Slightly small before pop */
+      55% { transform: scale(1.08); } /* Overshoot bounce */
+      100% { transform: scale(1); } /* Return to normal size */
+    } /* End of @keyframes handRevealPop */
+
+    .hand-wrapper.shaking { /* Applied to both hands during 3-2-1 countdown */
+      animation: handPump 0.36s ease-in-out infinite; /* Continuous pump animation */
+    } /* End of .hand-wrapper.shaking */
+
+    .hand-wrapper.revealed { /* Applied when both hands open */
+      animation: handRevealPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); /* Single spring bounce */
+    } /* End of .hand-wrapper.revealed */
+
+    .vs-column { /* Center column between Player 1 and Player 2 hands */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack VS badge above sum text */
+      align-items: center; /* Center horizontally */
+      gap: 8px; /* Space between items */
+      min-width: 120px; /* Keep width steady */
+      text-align: center; /* Center text */
+    } /* End of .vs-column */
+
+    .vs-circle { /* Glowing center circle */
+      width: 56px; /* Width */
+      height: 56px; /* Height */
+      border-radius: 50%; /* Circle shape */
+      background: rgba(56, 189, 248, 0.14); /* Translucent blue fill */
+      border: 2px solid rgba(56, 189, 248, 0.45); /* Blue border */
+      display: flex; /* Center text */
+      align-items: center; /* Vertical center */
+      justify-content: center; /* Horizontal center */
+      font-weight: 800; /* Bold text */
+      font-size: 1.05rem; /* Font size */
+      color: var(--accent); /* Blue text */
+    } /* End of .vs-circle */
+
+    .sum-readout { /* Equation text ("3 + 4 = 7 (ODD)") */
+      font-size: 0.92rem; /* Font size */
+      font-weight: 700; /* Bold */
+      color: var(--gold); /* Gold highlight */
+      min-height: 22px; /* Reserve vertical space */
+    } /* End of .sum-readout */
+
+    .status-banner { /* Turn prompt / winner message bar */
+      margin-top: 14px; /* Space above banner */
+      text-align: center; /* Center text */
+      font-size: 1.05rem; /* Clear readable text */
+      font-weight: 700; /* Bold text */
+      min-height: 28px; /* Prevent layout jump */
+      color: var(--text); /* Default white */
+    } /* End of .status-banner */
+
+    .status-banner.p1-win { color: var(--p1); } /* Rose text for Player 1 win */
+    .status-banner.p2-win { color: var(--p2); } /* Green text for Player 2 / CPU win */
+    .status-banner.info { color: var(--accent); } /* Sky-blue text for turn prompts */
+
+    /* ================= CONTROLS ================= */
+    .controls { /* Wrapper for options, active player input, and action buttons */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack rows vertically */
+      gap: 16px; /* Space between rows */
+    } /* End of .controls */
+
+    .top-options { /* Row for Mode switch (1P/2P) and Odd/Even choice */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap on narrow screens */
+      align-items: center; /* Align vertically */
+      justify-content: space-between; /* Spread left and right */
+      gap: 12px; /* Gap when wrapped */
+    } /* End of .top-options */
+
+    .choice-group { /* Pill container for toggle button pairs */
+      display: flex; /* Horizontal row */
+      align-items: center; /* Vertical center */
+      gap: 6px; /* Space between buttons */
+      background: rgba(15, 23, 42, 0.65); /* Dark background */
+      padding: 6px; /* Inner padding */
+      border-radius: 14px; /* Rounded container */
+      border: 1px solid var(--border); /* Border */
+    } /* End of .choice-group */
+
+    .choice-btn { /* Individual toggle button inside a choice-group */
+      border: none; /* No border */
+      background: transparent; /* Transparent when inactive */
+      color: var(--muted); /* Muted text */
+      font-weight: 700; /* Bold text */
+      font-size: 0.88rem; /* Font size */
+      padding: 9px 15px; /* Clickable padding */
+      border-radius: 10px; /* Rounded corners */
+      cursor: pointer; /* Pointer cursor */
+      transition: all 0.2s ease; /* Smooth active transition */
+    } /* End of .choice-btn */
+
+    .choice-btn.active { /* Active toggle button */
+      background: var(--accent); /* Bright blue fill */
+      color: #0f172a; /* Dark text */
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); /* Soft blue glow */
+    } /* End of .choice-btn.active */
+
+    .players-inputs { /* Full-width container holding whichever player card is active */
+      display: grid; /* CSS Grid */
+      grid-template-columns: 1fr; /* Full width for the active player's selection panel */
+      gap: 14px; /* Gap if needed */
+    } /* End of .players-inputs */
+
+    .player-control-card { /* Card containing the active player's input and 0-5 buttons */
+      background: rgba(15, 23, 42, 0.6); /* Dark background */
+      border: 1px solid var(--border); /* Subtle border */
+      border-radius: 16px; /* Rounded corners */
+      padding: 16px; /* Inner padding */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack top row and digit buttons */
+      gap: 12px; /* Vertical gap */
+      transition: border-color 0.25s ease, box-shadow 0.25s ease; /* Smooth highlight transition */
+    } /* End of .player-control-card */
+
+    .player-control-card.turn-active-p1 { /* Highlight Player 1 card during Player 1 turn */
+      border-color: rgba(244, 63, 94, 0.65); /* Rose border */
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.14); /* Subtle rose glow */
+    } /* End of .player-control-card.turn-active-p1 */
+
+    .player-control-card.turn-active-p2 { /* Highlight Player 2 card during Player 2 turn */
+      border-color: rgba(34, 197, 94, 0.65); /* Green border */
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.14); /* Subtle green glow */
+    } /* End of .player-control-card.turn-active-p2 */
+
+    .player-control-top { /* Header row inside active player's input card */
+      display: flex; /* Horizontal flex */
+      align-items: center; /* Align vertically */
+      justify-content: space-between; /* Spread label and input */
+      gap: 10px; /* Minimum gap */
+    } /* End of .player-control-top */
+
+    .turn-pill { /* Small status tag ("Your Turn") */
+      font-size: 0.74rem; /* Small badge font */
+      font-weight: 700; /* Bold text */
+      padding: 3px 8px; /* Compact padding */
+      border-radius: 999px; /* Capsule rounding */
+      background: rgba(148, 163, 184, 0.15); /* Subtle dark badge fill */
+      color: var(--muted); /* Muted text */
+      margin-left: 6px; /* Space after player name */
+    } /* End of .turn-pill */
+
+    .number-input { /* Number entry box for 0-5 */
+      width: 90px; /* Fixed width */
+      height: 46px; /* Comfortable height */
+      border-radius: 12px; /* Rounded corners */
+      border: 2px solid var(--border); /* Border */
+      background: rgba(15, 23, 42, 0.9); /* Deep dark fill */
+      color: var(--text); /* White text */
+      font-size: 1.35rem; /* Large digit */
+      font-weight: 800; /* Extra-bold */
+      text-align: center; /* Center digit */
+      outline: none; /* Remove default outline */
+      transition: border-color 0.2s ease, box-shadow 0.2s ease; /* Smooth focus transition */
+    } /* End of .number-input */
+
+    .number-input.p1:focus { /* Focus highlight for Player 1 input */
+      border-color: var(--p1); /* Rose border */
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25); /* Rose halo */
+    } /* End of .number-input.p1:focus */
+
+    .number-input.p2:focus { /* Focus highlight for Player 2 input */
+      border-color: var(--p2); /* Green border */
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); /* Green halo */
+    } /* End of .number-input.p2:focus */
+
+    .number-input.error { /* Shake state for invalid characters */
+      border-color: var(--gold); /* Gold warning border */
+      animation: inputShake 0.25s ease; /* Shake horizontally */
+    } /* End of .number-input.error */
+
+    @keyframes inputShake { /* Invalid-input wiggle keyframes */
+      0%, 100% { transform: translateX(0); } /* Start and end centered */
+      25% { transform: translateX(-5px); } /* Left nudge */
+      75% { transform: translateX(5px); } /* Right nudge */
+    } /* End of @keyframes inputShake */
+
+    .quick-digits { /* Row of quick 0-5 buttons */
+      display: grid; /* 6 equal columns */
+      grid-template-columns: repeat(6, 1fr); /* One column per number 0..5 */
+      gap: 8px; /* Space between buttons */
+    } /* End of .quick-digits */
+
+    .digit-btn { /* Individual 0-5 quick button */
+      height: 42px; /* Button height */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid var(--border); /* Subtle border */
+      background: rgba(15, 23, 42, 0.75); /* Dark fill */
+      color: var(--text); /* White digit */
+      font-weight: 700; /* Bold */
+      font-size: 1rem; /* Size */
+      cursor: pointer; /* Pointer cursor */
+      transition: all 0.15s ease; /* Smooth hover animation */
+    } /* End of .digit-btn */
+
+    .digit-btn:hover:not(:disabled) { /* Hover lift on enabled digit buttons */
+      transform: translateY(-2px); /* Slight lift */
+      border-color: var(--accent); /* Blue highlight border */
+    } /* End of .digit-btn:hover:not(:disabled) */
+
+    .digit-btn.selected-p1 { /* Active button color for Player 1 */
+      background: var(--p1); /* Rose fill */
+      color: #fff; /* White text */
+      border-color: var(--p1); /* Rose border */
+    } /* End of .digit-btn.selected-p1 */
+
+    .digit-btn.selected-p2 { /* Active button color for Player 2 */
+      background: var(--p2); /* Green fill */
+      color: #052e16; /* Dark green text */
+      border-color: var(--p2); /* Green border */
+    } /* End of .digit-btn.selected-p2 */
+
+    .action-row { /* Bottom row with primary action button and Reset button */
+      display: flex; /* Horizontal flex */
+      gap: 12px; /* Space between buttons */
+      justify-content: space-between; /* Spread buttons */
+      align-items: center; /* Vertical center */
+      flex-wrap: wrap; /* Wrap if narrow */
+    } /* End of .action-row */
+
+    .play-btn { /* Primary turn-progression / Throw / Next Round button */
+      flex: 1; /* Take remaining width */
+      min-width: 200px; /* Minimum width */
+      height: 48px; /* Button height */
+      border: none; /* Remove border */
+      border-radius: 14px; /* Rounded corners */
+      background: linear-gradient(135deg, #f43f5e, #e11d48); /* Rose gradient during Player 1 turn */
+      color: #ffffff; /* White button text */
+      font-size: 1.05rem; /* Readable size */
+      font-weight: 800; /* Extra-bold */
+      cursor: pointer; /* Pointer cursor */
+      letter-spacing: 0.03em; /* Letter spacing */
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.28); /* Soft glow */
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.25s ease; /* Smooth transitions */
+    } /* End of .play-btn */
+
+    .play-btn.ready-throw { /* Green theme when ready to throw hands */
+      background: linear-gradient(135deg, #22c55e, #16a34a); /* Green gradient */
+      color: #052e16; /* Dark green contrast text */
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.3); /* Green glow */
+    } /* End of .play-btn.ready-throw */
+
+    .play-btn.next-round { /* Blue theme on the post-reveal Next Round button */
+      background: linear-gradient(135deg, #38bdf8, #0284c7); /* Sky-blue gradient */
+      color: #082f49; /* Dark navy text */
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.3); /* Blue glow */
+    } /* End of .play-btn.next-round */
+
+    .play-btn:hover:not(:disabled) { /* Hover lift */
+      transform: translateY(-2px); /* Slight lift */
+    } /* End of .play-btn:hover:not(:disabled) */
+
+    .play-btn:disabled { /* Disabled appearance during shake animation */
+      opacity: 0.55; /* Dimmed */
+      cursor: not-allowed; /* Disabled cursor */
+    } /* End of .play-btn:disabled */
+
+    .reset-btn { /* Secondary Reset Score button */
+      height: 48px; /* Match primary button height */
+      padding: 0 18px; /* Horizontal padding */
+      border-radius: 14px; /* Rounded corners */
+      border: 1px solid var(--border); /* Border */
+      background: rgba(15, 23, 42, 0.6); /* Dark background */
+      color: var(--muted); /* Muted text */
+      font-weight: 700; /* Bold */
+      cursor: pointer; /* Pointer cursor */
+      transition: color 0.2s ease, border-color 0.2s ease; /* Smooth hover */
+    } /* End of .reset-btn */
+
+    .reset-btn:hover { /* Hover effect on Reset button */
+      color: var(--text); /* Brighten text */
+      border-color: var(--muted); /* Brighten border */
+    } /* End of .reset-btn:hover */
+
+    .match-info-pill { /* Badge showing current innings & batting/target summary during match */
+      padding: 9px 15px; /* Pill padding */
+      border-radius: 14px; /* Rounded corners matching choice-group */
+      border: 1px solid rgba(250, 204, 21, 0.35); /* Subtle gold border */
+      background: rgba(250, 204, 21, 0.08); /* Soft gold tint */
+      color: var(--gold); /* Gold text */
+      font-weight: 700; /* Bold text */
+      font-size: 0.88rem; /* Match choice button font size */
+    } /* End of .match-info-pill */
+
+    .toss-choice-card { /* Card shown after toss so winner can pick Bat or Ball */
+      background: rgba(15, 23, 42, 0.72); /* Dark card fill */
+      border: 1px solid rgba(250, 204, 21, 0.45); /* Gold border highlighting toss winner choice */
+      border-radius: 16px; /* Rounded corners */
+      padding: 18px; /* Inner spacing */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack text and Bat/Ball buttons */
+      align-items: center; /* Center contents */
+      gap: 14px; /* Vertical gap */
+      text-align: center; /* Center text */
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.12); /* Soft gold glow */
+    } /* End of .toss-choice-card */
+
+    .toss-choice-title { /* Main prompt asking toss winner to pick Bat or Ball */
+      font-size: 1.05rem; /* Clear heading size */
+      font-weight: 800; /* Extra-bold */
+      color: var(--gold); /* Gold highlight */
+    } /* End of .toss-choice-title */
+
+    .toss-choice-sub { /* Supporting detail line inside toss choice card */
+      font-size: 0.86rem; /* Subtle helper text */
+      color: var(--muted); /* Muted gray-blue */
+    } /* End of .toss-choice-sub */
+
+    .bat-ball-row { /* Row holding the Bat and Ball selection buttons */
+      display: grid; /* Two equal columns */
+      grid-template-columns: 1fr 1fr; /* Equal width buttons */
+      gap: 12px; /* Space between Bat and Ball */
+      width: 100%; /* Stretch full width */
+      max-width: 420px; /* Keep buttons comfortably sized */
+    } /* End of .bat-ball-row */
+
+    .bat-ball-btn { /* Tactile button for choosing Bat or Ball */
+      height: 52px; /* Comfortable tap height */
+      border-radius: 14px; /* Rounded corners */
+      border: 1px solid var(--border); /* Subtle border */
+      font-size: 1.02rem; /* Clear readable text */
+      font-weight: 800; /* Extra-bold */
+      cursor: pointer; /* Pointer cursor */
+      transition: transform 0.15s ease, box-shadow 0.2s ease; /* Smooth hover lift */
+    } /* End of .bat-ball-btn */
+
+    .bat-ball-btn.bat { /* Bat button theme */
+      background: linear-gradient(135deg, #facc15, #eab308); /* Gold gradient */
+      color: #422006; /* High-contrast dark brown text */
+      border-color: rgba(250, 204, 21, 0.8); /* Gold border */
+      box-shadow: 0 8px 20px rgba(250, 204, 21, 0.25); /* Gold glow */
+    } /* End of .bat-ball-btn.bat */
+
+    .bat-ball-btn.ball { /* Ball button theme */
+      background: linear-gradient(135deg, #38bdf8, #0284c7); /* Sky-blue gradient */
+      color: #082f49; /* High-contrast dark navy text */
+      border-color: rgba(56, 189, 248, 0.8); /* Blue border */
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25); /* Blue glow */
+    } /* End of .bat-ball-btn.ball */
+
+    .bat-ball-btn:hover { /* Hover lift on Bat/Ball buttons */
+      transform: translateY(-2px); /* Slight upward lift */
+    } /* End of .bat-ball-btn:hover */
+
+    .vs-circle.out-circle { /* Highlight center circle in rose-red on OUT */
+      background: rgba(244, 63, 94, 0.2); /* Translucent rose fill */
+      border-color: rgba(244, 63, 94, 0.75); /* Rose border */
+      color: #fda4af; /* Light rose text */
+    } /* End of .vs-circle.out-circle */
+
+    .vs-circle.runs-circle { /* Highlight center circle in green when batter scores */
+      background: rgba(34, 197, 94, 0.18); /* Translucent green fill */
+      border-color: rgba(34, 197, 94, 0.65); /* Green border */
+      color: #86efac; /* Light green text */
+    } /* End of .vs-circle.runs-circle */
+
+    .hint-text { /* Bottom instruction line */
+      font-size: 0.82rem; /* Compact font size */
+      color: var(--muted); /* Muted color */
+      text-align: center; /* Centered text */
+    } /* End of .hint-text */
+
+    /* ================= ONLINE MULTIPLAYER LOBBY & ROOM BAR ================= */
+    .choice-btn:disabled { /* Read-only / disabled state for toggle buttons */
+      opacity: 0.55; /* Dimmed */
+      cursor: not-allowed; /* Disabled cursor */
+    } /* End of .choice-btn:disabled */
+
+    .number-input:disabled, .digit-btn:disabled { /* Locked-in input state after submitting pick */
+      opacity: 0.6; /* Dimmed */
+      cursor: not-allowed; /* Disabled cursor */
+    } /* End of locked input styles */
+
+    .online-room-bar { /* Compact status bar shown during an active online match */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap on small screens */
+      align-items: center; /* Center vertically */
+      justify-content: space-between; /* Spread left and right */
+      gap: 10px; /* Spacing */
+      background: rgba(15, 23, 42, 0.72); /* Dark inner panel */
+      border: 1px solid rgba(34, 197, 94, 0.35); /* Subtle green border */
+      border-radius: 14px; /* Rounded corners */
+      padding: 10px 14px; /* Compact padding */
+    } /* End of .online-room-bar */
+
+    .room-bar-info { /* Left side of room bar */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap on narrow screens */
+      align-items: center; /* Vertical center */
+      gap: 10px; /* Gap between badges */
+      font-size: 0.86rem; /* Readable compact size */
+      font-weight: 700; /* Bold text */
+    } /* End of .room-bar-info */
+
+    .status-dot { /* Live connection indicator dot */
+      width: 10px; /* Width */
+      height: 10px; /* Height */
+      border-radius: 50%; /* Circle */
+      background: var(--p2); /* Green fill */
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75); /* Green glow */
+      display: inline-block; /* Inline block */
+    } /* End of .status-dot */
+
+    .room-pill { /* Small room code pill */
+      padding: 3px 9px; /* Padding */
+      border-radius: 999px; /* Pill shape */
+      background: rgba(56, 189, 248, 0.15); /* Blue tint */
+      border: 1px solid rgba(56, 189, 248, 0.4); /* Blue border */
+      color: var(--accent); /* Sky-blue text */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* Monospace code */
+      letter-spacing: 0.08em; /* Spaced code characters */
+    } /* End of .room-pill */
+
+    .leave-room-btn { /* Compact button to leave online room */
+      padding: 6px 12px; /* Padding */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid rgba(244, 63, 94, 0.45); /* Rose border */
+      background: rgba(244, 63, 94, 0.14); /* Subtle rose fill */
+      color: #fda4af; /* Light rose text */
+      font-size: 0.82rem; /* Compact font */
+      font-weight: 700; /* Bold */
+      cursor: pointer; /* Pointer cursor */
+      transition: background 0.15s ease; /* Hover transition */
+    } /* End of .leave-room-btn */
+
+    .leave-room-btn:hover { /* Hover state */
+      background: rgba(244, 63, 94, 0.28); /* Stronger rose tint */
+    } /* End of .leave-room-btn:hover */
+
+    .online-lobby-card { /* Card shown when setting up or joining an online room */
+      background: rgba(15, 23, 42, 0.72); /* Dark inner panel */
+      border: 1px solid rgba(56, 189, 248, 0.35); /* Blue border */
+      border-radius: 16px; /* Rounded corners */
+      padding: 18px; /* Inner spacing */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack rows */
+      gap: 14px; /* Vertical spacing */
+    } /* End of .online-lobby-card */
+
+    .lobby-top-row { /* Row for player nickname input */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap on mobile */
+      align-items: center; /* Vertical center */
+      justify-content: space-between; /* Spread label and input */
+      gap: 10px; /* Gap */
+      padding-bottom: 12px; /* Bottom spacing */
+      border-bottom: 1px solid var(--border); /* Divider line */
+    } /* End of .lobby-top-row */
+
+    .lobby-name-input { /* Text input for player's display name */
+      height: 40px; /* Input height */
+      min-width: 190px; /* Comfortable width */
+      padding: 0 12px; /* Side padding */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid var(--border); /* Subtle border */
+      background: rgba(15, 23, 42, 0.9); /* Dark fill */
+      color: var(--text); /* White text */
+      font-size: 0.95rem; /* Font size */
+      font-weight: 700; /* Bold */
+      outline: none; /* Remove default outline */
+    } /* End of .lobby-name-input */
+
+    .lobby-name-input:focus { /* Focus highlight */
+      border-color: var(--accent); /* Blue border */
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); /* Blue halo */
+    } /* End of .lobby-name-input:focus */
+
+    .lobby-grid { /* Two-column grid for Create Room and Join Room */
+      display: grid; /* CSS grid */
+      grid-template-columns: 1fr 1fr; /* Two equal columns */
+      gap: 14px; /* Gap between boxes */
+    } /* End of .lobby-grid */
+
+    .lobby-box { /* Card for either Host or Guest action */
+      background: rgba(30, 41, 59, 0.55); /* Slightly lighter card fill */
+      border: 1px solid var(--border); /* Subtle border */
+      border-radius: 14px; /* Rounded corners */
+      padding: 14px; /* Inner padding */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack items */
+      gap: 10px; /* Vertical gap */
+    } /* End of .lobby-box */
+
+    .lobby-box-title { /* Heading inside Host/Guest box */
+      font-size: 0.95rem; /* Font size */
+      font-weight: 800; /* Extra-bold */
+      color: var(--text); /* White text */
+    } /* End of .lobby-box-title */
+
+    .lobby-box-sub { /* Helper description */
+      font-size: 0.82rem; /* Small text */
+      color: var(--muted); /* Muted text */
+      line-height: 1.35; /* Comfortable line spacing */
+    } /* End of .lobby-box-sub */
+
+    .lobby-action-row { /* Row holding input + button or code + copy button */
+      display: flex; /* Horizontal flex */
+      gap: 8px; /* Gap */
+      align-items: center; /* Vertical center */
+    } /* End of .lobby-action-row */
+
+    .room-code-box { /* Big display box for the generated room code */
+      flex: 1; /* Fill available width */
+      height: 44px; /* Match button height */
+      border-radius: 10px; /* Rounded corners */
+      background: rgba(15, 23, 42, 0.95); /* Deep fill */
+      border: 1px dashed rgba(56, 189, 248, 0.55); /* Dashed blue border */
+      display: flex; /* Center text */
+      align-items: center; /* Vertical center */
+      justify-content: center; /* Horizontal center */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* Monospace */
+      font-size: 1.25rem; /* Large code */
+      font-weight: 800; /* Bold */
+      letter-spacing: 0.16em; /* Wide spacing */
+      color: var(--gold); /* Gold code text */
+    } /* End of .room-code-box */
+
+    .code-input { /* Room code entry box for Guest */
+      flex: 1; /* Fill available width */
+      min-width: 0; /* Allow shrinking inside flex */
+      height: 44px; /* Match button height */
+      padding: 0 12px; /* Padding */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid var(--border); /* Border */
+      background: rgba(15, 23, 42, 0.95); /* Deep fill */
+      color: var(--text); /* White text */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* Monospace */
+      font-size: 1.05rem; /* Font size */
+      font-weight: 800; /* Bold */
+      letter-spacing: 0.14em; /* Wide spacing */
+      text-transform: uppercase; /* Force uppercase display */
+      text-align: center; /* Center code */
+      outline: none; /* Remove default outline */
+    } /* End of .code-input */
+
+    .code-input:focus { /* Focus highlight */
+      border-color: var(--p2); /* Green border */
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); /* Green halo */
+    } /* End of .code-input:focus */
+
+    .mp-btn { /* Primary button in online lobby */
+      height: 44px; /* Height */
+      padding: 0 16px; /* Horizontal padding */
+      border: none; /* Remove border */
+      border-radius: 10px; /* Rounded corners */
+      background: linear-gradient(135deg, #38bdf8, #0284c7); /* Sky-blue gradient */
+      color: #082f49; /* Dark navy text */
+      font-weight: 800; /* Extra-bold */
+      font-size: 0.92rem; /* Font size */
+      cursor: pointer; /* Pointer cursor */
+      white-space: nowrap; /* Keep label on one line */
+      transition: transform 0.15s ease, opacity 0.2s ease; /* Smooth transitions */
+    } /* End of .mp-btn */
+
+    .mp-btn.join { /* Green variant for Join Room */
+      background: linear-gradient(135deg, #22c55e, #16a34a); /* Green gradient */
+      color: #052e16; /* Dark green text */
+    } /* End of .mp-btn.join */
+
+    .mp-btn.secondary { /* Subtle secondary button (Copy / Cancel) */
+      background: rgba(148, 163, 184, 0.16); /* Muted dark fill */
+      color: var(--text); /* White text */
+      border: 1px solid var(--border); /* Subtle border */
+    } /* End of .mp-btn.secondary */
+
+    .mp-btn:hover:not(:disabled) { /* Hover lift */
+      transform: translateY(-1px); /* Slight lift */
+    } /* End of .mp-btn:hover:not(:disabled) */
+
+    .mp-btn:disabled { /* Disabled lobby button */
+      opacity: 0.55; /* Dimmed */
+      cursor: not-allowed; /* Disabled cursor */
+    } /* End of .mp-btn:disabled */
+
+    .lobby-status { /* Status message below Create/Join boxes */
+      font-size: 0.88rem; /* Font size */
+      font-weight: 700; /* Bold */
+      color: var(--accent); /* Blue default */
+      text-align: center; /* Centered */
+      min-height: 20px; /* Reserve vertical space */
+    } /* End of .lobby-status */
+
+    .lobby-status.error { color: var(--p1); } /* Rose text for connection errors */
+    .lobby-status.ok { color: var(--p2); } /* Green text for connected */
+
+    @media (max-width: 680px) { /* Stack lobby boxes on mobile */
+      .lobby-grid { /* Single column */
+        grid-template-columns: 1fr; /* Full width boxes */
+      } /* End mobile lobby grid */
+    } /* End mobile lobby media query */
+
+    @media (max-width: 680px) { /* Responsive rules for smaller screens */
+      .hands-stage { /* Stack both hands vertically during mobile battle reveal */
+        grid-template-columns: 1fr; /* Single column */
+      } /* End of single-column rule */
+      .hand-wrapper { /* Smaller single-hand size on phones */
+        width: 145px; /* Width */
+        height: 160px; /* Height */
+      } /* End of mobile .hand-wrapper */
+      .hands-stage.solo .hand-wrapper { /* Keep solo hand comfortable on phones */
+        width: 185px; /* Width */
+        height: 195px; /* Height */
+      } /* End of mobile solo .hand-wrapper */
+      .quick-digits { /* Keep 0-5 buttons in 6 columns on phones */
+        grid-template-columns: repeat(6, 1fr); /* 6 columns */
+      } /* End of mobile .quick-digits */
+      .vs-column { /* Align VS badge and sum horizontally on phones */
+        flex-direction: row; /* Horizontal layout */
+        justify-content: center; /* Center horizontally */
+      } /* End of mobile .vs-column */
+    } /* End of @media query */
+
+    /* ================= STARTING AUTH SCREEN & ACCOUNT BAR ================= */
+    .auth-container { /* Centered Login / Create Account card shown at startup */
+      width: 100%; /* Responsive width */
+      max-width: 440px; /* Compact card width */
+      background: var(--card); /* Translucent dark card fill */
+      border: 1px solid var(--border); /* Subtle outer border */
+      border-radius: 24px; /* Rounded corners */
+      padding: 28px 24px; /* Comfortable inner padding */
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); /* Soft drop shadow */
+      backdrop-filter: blur(12px); /* Frosted glass effect */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack children vertically */
+      gap: 18px; /* Vertical spacing */
+    } /* End of .auth-container */
+
+    .auth-header { /* Header block inside starting auth screen */
+      text-align: center; /* Center title and subtitle */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack vertically */
+      gap: 6px; /* Small gap */
+    } /* End of .auth-header */
+
+    .auth-title { /* Large gradient game title on starting screen */
+      font-size: 1.8rem; /* Prominent heading */
+      font-weight: 900; /* Extra-bold */
+      letter-spacing: 0.05em; /* Letter spacing */
+      background: linear-gradient(90deg, var(--accent), var(--gold)); /* Blue-to-gold gradient */
+      -webkit-background-clip: text; /* Clip gradient to text */
+      -webkit-text-fill-color: transparent; /* Transparent text fill */
+    } /* End of .auth-title */
+
+    .auth-sub { /* Subtitle under starting screen title */
+      font-size: 0.88rem; /* Compact font */
+      color: var(--muted); /* Muted text */
+    } /* End of .auth-sub */
+
+    .quick-resume-box { /* Banner when a returning user session is saved */
+      background: rgba(34, 197, 94, 0.1); /* Soft green tint */
+      border: 1px solid rgba(34, 197, 94, 0.35); /* Green border */
+      border-radius: 14px; /* Rounded corners */
+      padding: 12px 14px; /* Inner spacing */
+      display: flex; /* Horizontal flex */
+      align-items: center; /* Center vertically */
+      justify-content: space-between; /* Spread text and button */
+      gap: 10px; /* Spacing */
+    } /* End of .quick-resume-box */
+
+    .quick-resume-text { /* Text inside quick resume banner */
+      font-size: 0.86rem; /* Compact size */
+      font-weight: 700; /* Bold */
+      color: #86efac; /* Light green text */
+    } /* End of .quick-resume-text */
+
+    .auth-tabs { /* Tab toggle bar for Login vs Create Account */
+      display: grid; /* Two equal columns */
+      grid-template-columns: 1fr 1fr; /* Equal halves */
+      gap: 6px; /* Space between tabs */
+      background: rgba(15, 23, 42, 0.7); /* Dark pill fill */
+      padding: 6px; /* Inner padding */
+      border-radius: 14px; /* Rounded container */
+      border: 1px solid var(--border); /* Subtle border */
+    } /* End of .auth-tabs */
+
+    .auth-form { /* Login / Signup form layout */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack fields */
+      gap: 12px; /* Space between fields */
+    } /* End of .auth-form */
+
+    .auth-field { /* Single label + input group */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack label over input */
+      gap: 6px; /* Small gap */
+    } /* End of .auth-field */
+
+    .auth-label { /* Field label */
+      font-size: 0.82rem; /* Compact label */
+      font-weight: 700; /* Bold */
+      color: var(--muted); /* Muted text */
+    } /* End of .auth-label */
+
+    .auth-input { /* Full-width text/password input */
+      height: 44px; /* Comfortable height */
+      padding: 0 14px; /* Inner horizontal padding */
+      border-radius: 12px; /* Rounded corners */
+      border: 1px solid var(--border); /* Border */
+      background: rgba(15, 23, 42, 0.9); /* Dark input fill */
+      color: var(--text); /* White text */
+      font-size: 0.96rem; /* Readable text */
+      font-weight: 600; /* Semi-bold */
+      outline: none; /* Remove default outline */
+      transition: border-color 0.2s ease, box-shadow 0.2s ease; /* Smooth focus */
+    } /* End of .auth-input */
+
+    .auth-input:focus { /* Focus highlight on auth input */
+      border-color: var(--accent); /* Blue border */
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22); /* Blue glow */
+    } /* End of .auth-input:focus */
+
+    .auth-submit-btn { /* Primary button to log in or create account */
+      height: 48px; /* Tall tap target */
+      margin-top: 4px; /* Slight top spacing */
+      border: none; /* Remove border */
+      border-radius: 14px; /* Rounded corners */
+      background: linear-gradient(135deg, #38bdf8, #0284c7); /* Sky-blue gradient */
+      color: #082f49; /* High-contrast dark navy text */
+      font-size: 1rem; /* Readable text */
+      font-weight: 800; /* Extra-bold */
+      cursor: pointer; /* Pointer cursor */
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28); /* Soft glow */
+      transition: transform 0.15s ease; /* Smooth hover */
+    } /* End of .auth-submit-btn */
+
+    .auth-submit-btn.signup { /* Green gradient for Create Account button */
+      background: linear-gradient(135deg, #22c55e, #16a34a); /* Green gradient */
+      color: #052e16; /* Dark green contrast text */
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.28); /* Green glow */
+    } /* End of .auth-submit-btn.signup */
+
+    .auth-submit-btn:hover { /* Hover lift */
+      transform: translateY(-2px); /* Slight upward lift */
+    } /* End of .auth-submit-btn:hover */
+
+    .auth-message { /* Error or confirmation text inside auth screen */
+      min-height: 20px; /* Prevent layout jump */
+      font-size: 0.85rem; /* Compact size */
+      font-weight: 700; /* Bold */
+      text-align: center; /* Centered */
+      color: var(--p1); /* Rose error text */
+    } /* End of .auth-message */
+
+    .auth-message.ok { color: var(--p2); } /* Green success message */
+
+    .saved-accounts-wrap { /* List of saved account quick-fill chips */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack label and chips */
+      gap: 8px; /* Spacing */
+      padding-top: 10px; /* Top spacing */
+      border-top: 1px solid var(--border); /* Subtle divider */
+    } /* End of .saved-accounts-wrap */
+
+    .saved-accounts-chips { /* Row of saved account buttons */
+      display: flex; /* Wrap flex */
+      flex-wrap: wrap; /* Wrap chips */
+      gap: 6px; /* Gap between chips */
+    } /* End of .saved-accounts-chips */
+
+    .saved-chip { /* Quick-select pill for a saved username */
+      padding: 5px 10px; /* Compact padding */
+      border-radius: 999px; /* Pill shape */
+      border: 1px solid var(--border); /* Subtle border */
+      background: rgba(15, 23, 42, 0.75); /* Dark fill */
+      color: var(--text); /* White text */
+      font-size: 0.8rem; /* Compact size */
+      font-weight: 700; /* Bold */
+      cursor: pointer; /* Pointer */
+      transition: border-color 0.15s ease; /* Hover transition */
+    } /* End of .saved-chip */
+
+    .saved-chip:hover { /* Hover highlight */
+      border-color: var(--accent); /* Blue border */
+    } /* End of .saved-chip:hover */
+
+    .account-bar { /* Top user profile strip inside main game card */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap cleanly on narrow screens */
+      align-items: center; /* Center vertically */
+      justify-content: space-between; /* Spread user info and logout button */
+      gap: 10px; /* Spacing */
+      margin-bottom: 14px; /* Space above scoreboard */
+      padding: 8px 14px; /* Compact padding */
+      border-radius: 14px; /* Rounded corners */
+      background: rgba(15, 23, 42, 0.55); /* Subtle dark bar */
+      border: 1px solid var(--border); /* Subtle border */
+    } /* End of .account-bar */
+
+    .account-user-info { /* Left side of profile bar */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap if needed */
+      align-items: center; /* Vertical center */
+      gap: 10px; /* Gap */
+      font-size: 0.86rem; /* Compact font */
+      font-weight: 700; /* Bold */
+    } /* End of .account-user-info */
+
+    .account-badge { /* Highlighted username badge */
+      padding: 4px 10px; /* Padding */
+      border-radius: 999px; /* Pill shape */
+      background: rgba(56, 189, 248, 0.16); /* Blue tint */
+      border: 1px solid rgba(56, 189, 248, 0.4); /* Blue border */
+      color: var(--accent); /* Sky-blue text */
+    } /* End of .account-badge */
+
+    .account-stats { /* Wins/losses/best score summary */
+      color: var(--muted); /* Muted text */
+      font-size: 0.82rem; /* Compact size */
+    } /* End of .account-stats */
+
+    .logout-btn { /* Log out / switch account button */
+      padding: 6px 12px; /* Compact padding */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid var(--border); /* Subtle border */
+      background: rgba(148, 163, 184, 0.12); /* Subtle dark fill */
+      color: var(--text); /* White text */
+      font-size: 0.8rem; /* Compact size */
+      font-weight: 700; /* Bold */
+      cursor: pointer; /* Pointer cursor */
+      transition: border-color 0.15s ease, background 0.15s ease; /* Hover transition */
+    } /* End of .logout-btn */
+
+    .logout-btn:hover { /* Hover effect */
+      border-color: var(--accent); /* Blue border */
+      background: rgba(56, 189, 248, 0.15); /* Blue tint */
+    } /* End of .logout-btn:hover */
+
+    .account-actions { /* Right-side action buttons in account bar */
+      display: flex; /* Horizontal flex */
+      align-items: center; /* Vertical center */
+      gap: 8px; /* Space between Badges and Log Out buttons */
+    } /* End of .account-actions */
+
+    .badges-toggle-btn { /* Button opening the Badges showcase */
+      padding: 6px 12px; /* Compact padding */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid rgba(250, 204, 21, 0.45); /* Gold border */
+      background: rgba(250, 204, 21, 0.12); /* Soft gold tint */
+      color: var(--gold); /* Gold text */
+      font-size: 0.8rem; /* Compact size */
+      font-weight: 800; /* Bold */
+      cursor: pointer; /* Pointer cursor */
+      transition: background 0.15s ease, transform 0.15s ease; /* Smooth hover */
+    } /* End of .badges-toggle-btn */
+
+    .badges-toggle-btn:hover { /* Hover effect on Badges button */
+      background: rgba(250, 204, 21, 0.22); /* Brighter gold tint */
+      transform: translateY(-1px); /* Slight lift */
+    } /* End of .badges-toggle-btn:hover */
+
+    .badges-panel { /* Collapsible trophy/badges showcase card */
+      background: rgba(15, 23, 42, 0.78); /* Dark inner panel */
+      border: 1px solid rgba(250, 204, 21, 0.35); /* Gold border */
+      border-radius: 18px; /* Rounded corners */
+      padding: 16px; /* Inner spacing */
+      margin-bottom: 16px; /* Space above scoreboard */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack header and grid */
+      gap: 12px; /* Gap */
+    } /* End of .badges-panel */
+
+    .badges-panel-header { /* Header row of Badges drawer */
+      display: flex; /* Horizontal flex */
+      align-items: center; /* Vertical center */
+      justify-content: space-between; /* Title left, close right */
+      gap: 10px; /* Spacing */
+    } /* End of .badges-panel-header */
+
+    .badges-panel-title { /* Heading inside Badges drawer */
+      font-size: 0.96rem; /* Heading size */
+      font-weight: 800; /* Extra-bold */
+      color: var(--gold); /* Gold text */
+    } /* End of .badges-panel-title */
+
+    .badges-grid { /* Grid displaying all 8 achievement badges */
+      display: grid; /* CSS Grid */
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); /* Responsive columns */
+      gap: 10px; /* Space between badge cards */
+    } /* End of .badges-grid */
+
+    .badge-card { /* Individual achievement badge card */
+      background: rgba(30, 41, 59, 0.65); /* Card surface */
+      border: 1px solid var(--border); /* Subtle border */
+      border-radius: 14px; /* Rounded corners */
+      padding: 11px 12px; /* Inner spacing */
+      display: flex; /* Horizontal flex */
+      align-items: flex-start; /* Align icon top */
+      gap: 10px; /* Space between icon and text */
+      transition: border-color 0.2s ease, transform 0.2s ease; /* Smooth reveal */
+    } /* End of .badge-card */
+
+    .badge-card.locked { /* Dimmed state for locked badges */
+      opacity: 0.5; /* Faded */
+      filter: grayscale(0.7); /* Muted colors */
+    } /* End of .badge-card.locked */
+
+    .badge-card.unlocked { /* Glowing state for earned badges */
+      border-color: rgba(250, 204, 21, 0.55); /* Gold border */
+      background: rgba(250, 204, 21, 0.08); /* Subtle gold tint */
+      box-shadow: 0 4px 16px rgba(250, 204, 21, 0.1); /* Soft gold glow */
+    } /* End of .badge-card.unlocked */
+
+    .badge-icon { /* Emoji icon box */
+      font-size: 1.5rem; /* Large icon */
+      line-height: 1.1; /* Tight line height */
+      flex-shrink: 0; /* Keep icon size fixed */
+    } /* End of .badge-icon */
+
+    .badge-meta { /* Title and description stack */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack title over desc */
+      gap: 3px; /* Small gap */
+    } /* End of .badge-meta */
+
+    .badge-name { /* Badge title */
+      font-size: 0.85rem; /* Font size */
+      font-weight: 800; /* Extra-bold */
+      color: var(--text); /* White text */
+    } /* End of .badge-name */
+
+    .badge-desc { /* Unlock condition description */
+      font-size: 0.75rem; /* Compact text */
+      color: var(--muted); /* Muted text */
+      line-height: 1.3; /* Line height */
+    } /* End of .badge-desc */
+
+    .badge-toast { /* Pop-up banner shown when earning a new badge */
+      margin-bottom: 12px; /* Space above scoreboard */
+      padding: 10px 14px; /* Inner padding */
+      border-radius: 14px; /* Rounded corners */
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.2), rgba(56, 189, 248, 0.16)); /* Gold-blue gradient */
+      border: 1px solid rgba(250, 204, 21, 0.65); /* Gold border */
+      color: var(--gold); /* Gold text */
+      font-size: 0.9rem; /* Clear readable text */
+      font-weight: 800; /* Bold */
+      text-align: center; /* Centered */
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.18); /* Glow */
+    } /* End of .badge-toast */
+
+    .manual-toggle-btn { /* Button opening the How to Play Instruction Manual */
+      padding: 6px 12px; /* Compact padding */
+      border-radius: 10px; /* Rounded corners */
+      border: 1px solid rgba(56, 189, 248, 0.45); /* Blue border */
+      background: rgba(56, 189, 248, 0.12); /* Soft blue tint */
+      color: var(--accent); /* Sky-blue text */
+      font-size: 0.8rem; /* Compact size */
+      font-weight: 800; /* Bold */
+      cursor: pointer; /* Pointer cursor */
+      transition: background 0.15s ease, transform 0.15s ease; /* Smooth hover */
+    } /* End of .manual-toggle-btn */
+
+    .manual-toggle-btn:hover { /* Hover effect */
+      background: rgba(56, 189, 248, 0.22); /* Stronger blue tint */
+      transform: translateY(-1px); /* Slight lift */
+    } /* End of .manual-toggle-btn:hover */
+
+    .manual-panel { /* Collapsible Instruction Manual card */
+      background: rgba(15, 23, 42, 0.82); /* Dark inner panel */
+      border: 1px solid rgba(56, 189, 248, 0.35); /* Sky-blue border */
+      border-radius: 18px; /* Rounded corners */
+      padding: 18px; /* Inner spacing */
+      margin-bottom: 16px; /* Space above scoreboard */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack sections */
+      gap: 12px; /* Gap between sections */
+    } /* End of .manual-panel */
+
+    .manual-grid { /* Two-column grid for manual sections */
+      display: grid; /* CSS Grid */
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); /* Responsive columns */
+      gap: 10px; /* Gap between cards */
+    } /* End of .manual-grid */
+
+    .manual-card { /* Individual instruction section card */
+      background: rgba(30, 41, 59, 0.65); /* Dark card fill */
+      border: 1px solid var(--border); /* Subtle border */
+      border-radius: 14px; /* Rounded corners */
+      padding: 12px 14px; /* Inner padding */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack heading and bullets */
+      gap: 6px; /* Small gap */
+    } /* End of .manual-card */
+
+    .manual-card h3 { /* Manual section title */
+      font-size: 0.88rem; /* Crisp size */
+      font-weight: 800; /* Extra-bold */
+      color: var(--accent); /* Sky-blue heading */
+    } /* End of .manual-card h3 */
+
+    .manual-card ul { /* Bullet list inside manual card */
+      padding-left: 16px; /* Indent bullets */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack items */
+      gap: 4px; /* Gap between rules */
+      font-size: 0.79rem; /* Compact readable text */
+      color: var(--muted); /* Muted text */
+      line-height: 1.4; /* Line spacing */
+    } /* End of .manual-card ul */
+
+    .manual-card strong { /* Highlighted keywords in manual */
+      color: var(--text); /* Bright white */
+    } /* End of .manual-card strong */
+
+    /* ================= COMBINED 7F APP SWITCHER & LADDOO / PROFILE PAGES ================= */
+    .app-nav { /* Top tab switcher between Odd or Eve, Laddoo Guess (7F4), and Charvikh Page (7F2) */
+      display: grid; /* 3 equal tabs */
+      grid-template-columns: repeat(3, 1fr); /* 3 columns */
+      gap: 6px; /* Gap */
+      background: rgba(15, 23, 42, 0.72); /* Dark pill bar */
+      padding: 6px; /* Padding */
+      border-radius: 16px; /* Rounded bar */
+      border: 1px solid var(--border); /* Subtle border */
+      margin-bottom: 16px; /* Space below switcher */
+    } /* End of .app-nav */
+
+    .laddoo-stage { /* Main card for the Laddoo Guessing Game (from 7F4.py) */
+      background: rgba(15, 23, 42, 0.72); /* Dark inner panel */
+      border: 1px solid rgba(250, 204, 21, 0.35); /* Warm gold border */
+      border-radius: 20px; /* Rounded corners */
+      padding: 22px; /* Inner padding */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack sections */
+      gap: 16px; /* Vertical spacing */
+    } /* End of .laddoo-stage */
+
+    .laddoo-header { /* Title & guess counter row */
+      display: flex; /* Horizontal flex */
+      flex-wrap: wrap; /* Wrap on small screens */
+      align-items: center; /* Vertical center */
+      justify-content: space-between; /* Spread title and pill */
+      gap: 10px; /* Gap */
+    } /* End of .laddoo-header */
+
+    .tiffin-box { /* Visual tiffin box holding hidden or revealed laddoos */
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.9)); /* Metallic dark gradient */
+      border: 2px dashed rgba(250, 204, 21, 0.45); /* Gold dashed border */
+      border-radius: 18px; /* Rounded corners */
+      padding: 20px; /* Inner padding */
+      text-align: center; /* Center contents */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack */
+      align-items: center; /* Center */
+      gap: 10px; /* Gap */
+      min-height: 140px; /* Steady height */
+      justify-content: center; /* Center vertically */
+    } /* End of .tiffin-box */
+
+    .laddoo-icons { /* Grid of revealed laddoo emojis */
+      font-size: 1.65rem; /* Nice large laddoo icons */
+      line-height: 1.35; /* Line height */
+      letter-spacing: 3px; /* Spacing between laddoos */
+      max-width: 440px; /* Wrap cleanly */
+    } /* End of .laddoo-icons */
+
+    .laddoo-grid { /* Quick 1-20 guess buttons */
+      display: grid; /* 10 columns on desktop */
+      grid-template-columns: repeat(10, 1fr); /* 10 buttons per row */
+      gap: 8px; /* Space between buttons */
+    } /* End of .laddoo-grid */
+
+    .laddoo-btn-num { /* Individual 1-20 button */
+      height: 40px; /* Button height */
+      border-radius: 10px; /* Rounded */
+      border: 1px solid var(--border); /* Border */
+      background: rgba(15, 23, 42, 0.8); /* Dark fill */
+      color: var(--text); /* White text */
+      font-weight: 700; /* Bold */
+      cursor: pointer; /* Pointer */
+      transition: all 0.15s ease; /* Smooth hover */
+    } /* End of .laddoo-btn-num */
+
+    .laddoo-btn-num:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-2px); }
+    .laddoo-btn-num:disabled { opacity: 0.35; cursor: not-allowed; }
+    .laddoo-btn-num.eliminated { background: rgba(244, 63, 94, 0.12); color: var(--muted); text-decoration: line-through; }
+    .laddoo-btn-num.found { background: var(--p2); color: #052e16; border-color: var(--p2); }
+
+    .profile-7f2-card { /* Card displaying content from mandalapu nandan 7F2.html & 7F.html */
+      background: rgba(15, 23, 42, 0.72); /* Dark inner panel */
+      border: 1px solid rgba(56, 189, 248, 0.35); /* Blue border */
+      border-radius: 20px; /* Rounded corners */
+      padding: 28px 22px; /* Inner padding */
+      text-align: center; /* Centered */
+      display: flex; /* Vertical flex */
+      flex-direction: column; /* Stack */
+      align-items: center; /* Center horizontally */
+      gap: 14px; /* Vertical spacing */
+    } /* End of .profile-7f2-card */
+
+    @media (max-width: 680px) {
+      .app-nav { grid-template-columns: 1fr; }
+      .laddoo-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style> <!-- End of internal CSS -->
+</head> <!-- End of head -->
+<body> <!-- Start of visible webpage body -->
+  <!-- STARTING PAGE: CREATE AN ACCOUNT OR LOGIN TO AN OLD ONE -->
+  <section class="auth-container" id="authScreen" aria-label="Account Login or Sign Up"> <!-- Shown at startup -->
+    <div class="auth-header"> <!-- Title and tagline -->
+      <div class="auth-title">NANDAN 7F ARCADE</div> <!-- Game title -->
+      <div class="auth-sub">Odd or Eve • Laddoo Guess • Sign in or create an account to play</div> <!-- Subtitle -->
+    </div> <!-- End auth-header -->
+
+    <div class="quick-resume-box hidden-panel" id="quickResumeBox"> <!-- Shown if a returning account session is saved -->
+      <span class="quick-resume-text" id="quickResumeText">Welcome back!</span> <!-- Returning user label -->
+      <button class="mp-btn join" id="quickResumeBtn" type="button" style="height:36px;padding:0 12px;font-size:0.84rem;">Continue</button> <!-- 1-click resume -->
+    </div> <!-- End quick-resume-box -->
+
+    <div class="auth-tabs" role="tablist"> <!-- Switch between Login and Sign Up -->
+      <button class="choice-btn active" id="tabLoginBtn" type="button">Login</button> <!-- Existing account tab -->
+      <button class="choice-btn" id="tabSignupBtn" type="button">Sign Up</button> <!-- New account tab -->
+    </div> <!-- End auth-tabs -->
+
+    <!-- LOGIN FORM (OLD ACCOUNT) -->
+    <form class="auth-form" id="loginForm"> <!-- Login form -->
+      <div class="auth-field"> <!-- Username field -->
+        <label class="auth-label" for="loginUsername">Username</label> <!-- Label -->
+        <input class="auth-input" id="loginUsername" type="text" maxlength="16" placeholder="Enter your username" autocomplete="username" required /> <!-- Username input -->
+      </div> <!-- End field -->
+      <div class="auth-field"> <!-- Password field -->
+        <label class="auth-label" for="loginPassword">Password</label> <!-- Label -->
+        <input class="auth-input" id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required /> <!-- Password input -->
+      </div> <!-- End field -->
+      <button class="auth-submit-btn" id="loginSubmitBtn" type="submit">Login &amp; Play</button> <!-- Login button -->
+    </form> <!-- End loginForm -->
+
+    <!-- CREATE ACCOUNT FORM (NEW ACCOUNT) -->
+    <form class="auth-form hidden-panel" id="signupForm"> <!-- Signup form -->
+      <div class="auth-field"> <!-- New username field -->
+        <label class="auth-label" for="signupUsername">Choose Username (3–16 chars)</label> <!-- Label -->
+        <input class="auth-input" id="signupUsername" type="text" maxlength="16" placeholder="Pick a player name" autocomplete="username" required /> <!-- New username input -->
+      </div> <!-- End field -->
+      <div class="auth-field"> <!-- New password field -->
+        <label class="auth-label" for="signupPassword">Password (min 4 chars)</label> <!-- Label -->
+        <input class="auth-input" id="signupPassword" type="password" placeholder="Create a password" autocomplete="new-password" required /> <!-- Password input -->
+      </div> <!-- End field -->
+      <div class="auth-field"> <!-- Confirm password field -->
+        <label class="auth-label" for="signupConfirm">Confirm Password</label> <!-- Label -->
+        <input class="auth-input" id="signupConfirm" type="password" placeholder="Re-enter password" autocomplete="new-password" required /> <!-- Confirm input -->
+      </div> <!-- End field -->
+      <button class="auth-submit-btn signup" id="signupSubmitBtn" type="submit">Sign Up &amp; Play</button> <!-- Sign Up button -->
+    </form> <!-- End signupForm -->
+
+    <div class="auth-message" id="authStatus"></div> <!-- Validation / status feedback -->
+
+    <div class="saved-accounts-wrap hidden-panel" id="savedAccountsWrap"> <!-- Quick-fill saved accounts -->
+      <span class="auth-label">Saved Accounts on This Browser:</span> <!-- Heading -->
+      <div class="saved-accounts-chips" id="savedAccountsChips"></div> <!-- Account chips -->
+    </div> <!-- End saved-accounts-wrap -->
+  </section> <!-- End starting authScreen -->
+
+  <main class="game-container hidden-panel" id="gameContainer"> <!-- Main card container (revealed after login) -->
+    <!-- LOGGED-IN PLAYER PROFILE BAR -->
+    <div class="account-bar" id="accountBar"> <!-- Top account strip -->
+      <div class="account-user-info"> <!-- User name and career stats -->
+        <span class="account-badge" id="accountUserBadge">Player</span> <!-- Username pill -->
+        <span class="account-stats" id="accountStatsText">Matches: 0 • Wins: 0 • Best: 0</span> <!-- Career stats -->
+      </div> <!-- End account-user-info -->
+      <div class="account-actions"> <!-- Manual, Badges & logout buttons -->
+        <button class="manual-toggle-btn" id="manualBtn" type="button">📖 Manual</button> <!-- Toggle Instruction Manual -->
+        <button class="badges-toggle-btn" id="badgesBtn" type="button">🏅 Badges (0/9)</button> <!-- Toggle badges drawer -->
+        <button class="logout-btn" id="logoutBtn" type="button">Switch Account / Log Out</button> <!-- Return to starting page -->
+      </div> <!-- End account-actions -->
+    </div> <!-- End account-bar -->
+
+    <!-- BADGE UNLOCKED TOAST -->
+    <div class="badge-toast hidden-panel" id="badgeToast"></div> <!-- Pop-up notification when a badge is earned -->
+
+    <!-- COLLAPSIBLE INSTRUCTION MANUAL PANEL -->
+    <section class="manual-panel hidden-panel" id="manualPanel" aria-label="Instruction Manual"> <!-- In-game How to Play guide -->
+      <div class="badges-panel-header"> <!-- Header -->
+        <span class="badges-panel-title" style="color: var(--accent);">📖 Odd or Eve — Instruction Manual</span> <!-- Title -->
+        <button class="logout-btn" id="closeManualBtn" type="button">Close</button> <!-- Close manual button -->
+      </div> <!-- End header -->
+      <div class="manual-grid"> <!-- Guide cards -->
+        <div class="manual-card">
+          <h3>1. Accounts &amp; Progress</h3>
+          <ul>
+            <li><strong>Sign Up / Login:</strong> Create a new account or log in to an old one on the starting screen.</li>
+            <li><strong>Saved Stats:</strong> Matches, Wins, Losses, Best Score, and <strong>Badges</strong> are saved automatically per account.</li>
+          </ul>
+        </div>
+        <div class="manual-card">
+          <h3>2. Toss (Odd or Eve)</h3>
+          <ul>
+            <li>Player 1 picks <strong>Odd</strong> or <strong>Even</strong> (opponent gets the other).</li>
+            <li>Both players choose <strong>0–5</strong> on one hand.</li>
+            <li>If the sum matches Player 1's call, Player 1 wins the toss; otherwise Player 2 wins and picks <strong>Bat</strong> or <strong>Ball</strong>.</li>
+          </ul>
+        </div>
+        <div class="manual-card">
+          <h3>3. Batting, Bowling &amp; Zero Rule</h3>
+          <ul>
+            <li>Each ball, pick <strong>0–5</strong> by typing or clicking the digit buttons.</li>
+            <li><strong>Same number = OUT!</strong> 1st Innings ends and sets Target = Runs + 1.</li>
+            <li><strong>Different numbers:</strong> Batter scores their chosen runs (<strong>1–5</strong>).</li>
+            <li><strong>Zero Rule:</strong> If the batter keeps <strong>0</strong> and it is <strong>not OUT</strong>, the batter scores the <strong>other player's number</strong>!</li>
+          </ul>
+        </div>
+        <div class="manual-card">
+          <h3>4. Modes, Laddoo Guess &amp; Badges</h3>
+          <ul>
+            <li><strong>1P / 2P Local / Online:</strong> Play vs CPU, pass-and-play, or via 5-char PeerJS room code.</li>
+            <li><strong>🍬 Laddoo Guess (7F4):</strong> Guess <strong>1–20</strong> hidden laddoos in the tiffin box!</li>
+            <li><strong>Badges &amp; Shortcut:</strong> Unlock 9 badges across both games; press <strong>Enter</strong> to act quickly.</li>
+          </ul>
+        </div>
+      </div> <!-- End manual-grid -->
+    </section> <!-- End manualPanel -->
+
+    <!-- COMBINED 7F APP SWITCHER (ODD OR EVE + 7F4 LADDOO + 7F2 CHARVIKH PAGE) -->
+    <nav class="app-nav" aria-label="Choose Game or Page">
+      <button class="choice-btn active" id="navOddEvenBtn" type="button">🏏 Odd or Eve</button>
+      <button class="choice-btn" id="navLaddooBtn" type="button">🍬 Laddoo Guess (7F4)</button>
+      <button class="choice-btn" id="navProfileBtn" type="button">👋 Charvikh Page (7F2)</button>
+    </nav>
+
+    <!-- SECTION 1: ODD OR EVE -->
+    <div id="oddEvenSection">
+
+    <!-- COLLAPSIBLE BADGES SHOWCASE PANEL -->
+    <section class="badges-panel hidden-panel" id="badgesPanel" aria-label="Player Badges"> <!-- Trophy cabinet -->
+      <div class="badges-panel-header"> <!-- Header -->
+        <span class="badges-panel-title" id="badgesPanelTitle">🏅 Your Badges (0 / 9 Unlocked)</span> <!-- Title -->
+        <button class="logout-btn" id="closeBadgesBtn" type="button">Close</button> <!-- Close drawer button -->
+      </div> <!-- End header -->
+      <div class="badges-grid" id="badgesGrid"></div> <!-- Badge cards rendered by JS -->
+    </section> <!-- End badgesPanel -->
+    <!-- SCOREBOARD AT THE TOP (UPSIDE) -->
+    <header class="scoreboard"> <!-- Top scoreboard bar -->
+      <div class="score-box p1"> <!-- Player 1 score container (left) -->
+        <span class="score-label" id="p1ScoreLabel">Player 1 • Odd</span> <!-- Shows Player 1 and Odd/Even role -->
+        <span class="score-value" id="p1Score">0</span> <!-- Player 1's score -->
+      </div> <!-- End Player 1 score box -->
+
+      <div class="round-center"> <!-- Center title and stage/innings counter -->
+        <div class="game-title" id="gameTitle">ODD OR EVE</div> <!-- Main game title -->
+        <div class="round-badge" id="roundLabel">2 Players • Toss</div> <!-- Current mode and match stage -->
+      </div> <!-- End center header -->
+
+      <div class="score-box p2"> <!-- Player 2 / Computer score container (right) -->
+        <span class="score-label" id="p2ScoreLabel">Player 2 • Even</span> <!-- Shows Player 2 / CPU and Odd/Even role -->
+        <span class="score-value" id="p2Score">0</span> <!-- Player 2 / CPU score -->
+      </div> <!-- End Player 2 score box -->
+    </header> <!-- End top scoreboard -->
+
+    <!-- ANIMATION SCREEN SHOWING FULL-SPACE SOLO SELECTION OR BOTH HANDS AT THROW -->
+    <section class="arena"> <!-- Animation stage -->
+      <div class="hands-stage solo" id="handsStage"> <!-- Starts in solo full-space view for Player 1 -->
+        <!-- PLAYER 1 HAND -->
+        <div class="hand-panel active-turn" id="p1Panel"> <!-- Player 1 hand panel -->
+          <div class="hand-header"> <!-- Header above Player 1 hand -->
+            <span class="player-tag p1-tag" id="p1ArenaTag">Player 1</span> <!-- Player 1 label -->
+            <span class="number-pill active-p1" id="p1Badge">?</span> <!-- Number badge above Player 1 hand -->
+          </div> <!-- End header -->
+          <div class="hand-wrapper" id="p1HandWrap"> <!-- Animated wrapper for Player 1 hand (0-5) -->
+            <svg class="hand-svg" id="p1HandSvg" viewBox="0 0 220 240" aria-label="Player 1 hand"></svg> <!-- Single hand (0-5) -->
+          </div> <!-- End wrapper -->
+        </div> <!-- End Player 1 panel -->
+
+        <!-- CENTER VS / SUM DISPLAY (SHOWN ONLY DURING THROW & RESULT) -->
+        <div class="vs-column hidden-panel" id="vsColumn"> <!-- Hidden while a single player is selecting -->
+          <div class="vs-circle" id="vsCircle">VS</div> <!-- VS / countdown / total circle -->
+          <div class="sum-readout" id="sumReadout"></div> <!-- Sum equation display -->
+        </div> <!-- End center column -->
+
+        <!-- PLAYER 2 / COMPUTER HAND (HIDDEN WHEN PLAYER 1 IS SELECTING; FULL-SPACE ON TURN 2) -->
+        <div class="hand-panel hidden-panel" id="p2Panel"> <!-- Player 2 / Computer hand panel -->
+          <div class="hand-header"> <!-- Header above Player 2 hand -->
+            <span class="player-tag p2-tag" id="p2ArenaTag">Player 2</span> <!-- Player 2 / Computer label -->
+            <span class="number-pill active-p2" id="p2Badge">?</span> <!-- Number badge above Player 2 hand -->
+          </div> <!-- End header -->
+          <div class="hand-wrapper" id="p2HandWrap"> <!-- Animated wrapper for Player 2 hand (0-5) -->
+            <svg class="hand-svg" id="p2HandSvg" viewBox="0 0 220 240" aria-label="Player 2 hand"></svg> <!-- Single hand (0-5) -->
+          </div> <!-- End wrapper -->
+        </div> <!-- End Player 2 panel -->
+      </div> <!-- End hands-stage -->
+
+      <div class="status-banner info" id="statusBanner"> <!-- Live turn/result banner -->
+        Player 1: type a number (0–5) to show on your hand! <!-- Initial prompt -->
+      </div> <!-- End status banner -->
+    </section> <!-- End animation arena -->
+
+    <!-- GAME CONTROLS -->
+    <section class="controls"> <!-- Controls area below arena -->
+      <div class="top-options"> <!-- Row for 1P/2P Mode selector and Odd/Even choice -->
+        <div class="choice-group" role="group" aria-label="Choose Game Mode"> <!-- Mode toggle -->
+          <button class="choice-btn" id="mode1pBtn" type="button">1 Player (vs CPU)</button> <!-- Switch to 1-Player vs Computer -->
+          <button class="choice-btn active" id="mode2pBtn" type="button">2 Players (Local)</button> <!-- Switch to local 2-Player mode -->
+          <button class="choice-btn" id="modeOnlineBtn" type="button">Online Multiplayer</button> <!-- Switch to Online Room Multiplayer -->
+        </div> <!-- End mode toggle -->
+
+        <div class="choice-group" id="oddEvenGroup" role="group" aria-label="Choose Odd or Even for Player 1"> <!-- Odd/Even toggle (Toss only) -->
+          <button class="choice-btn active" id="p1OddBtn" type="button">P1: Odd</button> <!-- Assigns Odd to Player 1 -->
+          <button class="choice-btn" id="p1EvenBtn" type="button">P1: Even</button> <!-- Assigns Even to Player 1 -->
+        </div> <!-- End Odd/Even toggle -->
+
+        <div class="match-info-pill hidden-panel" id="matchInfoPill">1st Innings</div> <!-- Displays current innings/target after toss -->
+      </div> <!-- End top-options -->
+
+      <!-- COMPACT ROOM STATUS BAR (SHOWN WHILE CONNECTED IN ONLINE MULTIPLAYER) -->
+      <div class="online-room-bar hidden-panel" id="onlineRoomBar"> <!-- Active online connection bar -->
+        <div class="room-bar-info"> <!-- Connection summary -->
+          <span class="status-dot"></span> <!-- Green live dot -->
+          <span>Room <span class="room-pill" id="activeRoomCode">-----</span></span> <!-- Active room code -->
+          <span id="onlineRoleSummary">You: Player 1 • Opponent: Player 2</span> <!-- Names & roles -->
+        </div> <!-- End room-bar-info -->
+        <button class="leave-room-btn" id="leaveRoomTopBtn" type="button">Leave Room</button> <!-- Disconnect button -->
+      </div> <!-- End online-room-bar -->
+
+      <!-- ONLINE MULTIPLAYER LOBBY CARD (CREATE OR JOIN ROOM) -->
+      <div class="online-lobby-card hidden-panel" id="onlineLobbyCard"> <!-- Shown when Online Multiplayer is selected and not yet connected -->
+        <div class="lobby-top-row"> <!-- Nickname row -->
+          <div> <!-- Label container -->
+            <div class="lobby-box-title">Online Room Multiplayer</div> <!-- Lobby heading -->
+            <div class="lobby-box-sub">Play live against a friend on any device using a 5-character room code.</div> <!-- Subtitle -->
+          </div> <!-- End label container -->
+          <input id="mpNameInput" class="lobby-name-input" type="text" maxlength="16" placeholder="Your Name (optional)" autocomplete="off" /> <!-- Player nickname -->
+        </div> <!-- End lobby-top-row -->
+
+        <div class="lobby-grid"> <!-- Host and Guest panels -->
+          <div class="lobby-box"> <!-- Host Create Room box -->
+            <div class="lobby-box-title">Host a Match (Player 1)</div> <!-- Title -->
+            <div class="lobby-box-sub">Create a room and share the code with your friend.</div> <!-- Hint -->
+            <div class="lobby-action-row" id="hostCreateRow"> <!-- Create button row -->
+              <button class="mp-btn" id="createRoomBtn" type="button" style="width:100%;">Create Room</button> <!-- Create room button -->
+            </div> <!-- End hostCreateRow -->
+            <div class="lobby-action-row hidden-panel" id="hostCodeRow"> <!-- Displayed after room is created -->
+              <div class="room-code-box" id="hostRoomCodeDisplay">-----</div> <!-- Generated room code -->
+              <button class="mp-btn secondary" id="copyRoomBtn" type="button">Copy</button> <!-- Copy code button -->
+              <button class="mp-btn secondary" id="cancelHostBtn" type="button">Cancel</button> <!-- Cancel hosting -->
+            </div> <!-- End hostCodeRow -->
+          </div> <!-- End Host box -->
+
+          <div class="lobby-box"> <!-- Guest Join Room box -->
+            <div class="lobby-box-title">Join a Match (Player 2)</div> <!-- Title -->
+            <div class="lobby-box-sub">Enter the 5-character code from the host.</div> <!-- Hint -->
+            <div class="lobby-action-row"> <!-- Code input + Join button -->
+              <input id="joinCodeInput" class="code-input" type="text" maxlength="5" placeholder="CODE" autocomplete="off" /> <!-- Room code input -->
+              <button class="mp-btn join" id="joinRoomBtn" type="button">Join Room</button> <!-- Join button -->
+            </div> <!-- End join action row -->
+          </div> <!-- End Guest box -->
+        </div> <!-- End lobby-grid -->
+
+        <div class="lobby-status" id="mpLobbyStatus">Choose "Create Room" or enter a code to join.</div> <!-- Connection status text -->
+      </div> <!-- End online-lobby-card -->
+
+      <!-- TOSS WINNER BAT OR BALL SELECTION CARD -->
+      <div class="toss-choice-card hidden-panel" id="tossChoiceCard"> <!-- Shown right after the toss -->
+        <div class="toss-choice-title" id="tossChoiceTitle">Toss Winner: Choose Bat or Ball</div> <!-- Toss winner prompt -->
+        <div class="toss-choice-sub" id="tossChoiceSub">Winner decides who bats first in 1st Innings.</div> <!-- Helper text -->
+        <div class="bat-ball-row" id="batBallRow"> <!-- Bat / Ball choice buttons -->
+          <button class="bat-ball-btn bat" id="chooseBatBtn" type="button">🏏 Bat</button> <!-- Choose to bat first -->
+          <button class="bat-ball-btn ball" id="chooseBallBtn" type="button">🥎 Ball</button> <!-- Choose to ball first -->
+        </div> <!-- End bat-ball-row -->
+      </div> <!-- End toss-choice-card -->
+
+      <div class="players-inputs" id="playersInputs"> <!-- Holds only the active player's selection panel -->
+        <!-- PLAYER 1 CONTROLS -->
+        <div class="player-control-card turn-active-p1" id="p1Card"> <!-- Player 1 control panel -->
+          <div class="player-control-top"> <!-- Card top row -->
+            <div> <!-- Left label + status pill container -->
+              <label for="p1Input" class="player-tag p1-tag" id="p1InputLabel">Player 1 (0–5)</label> <!-- Label -->
+              <span class="turn-pill" id="p1TurnPill">Your Turn</span> <!-- Turn status badge -->
+            </div> <!-- End label container -->
+            <input id="p1Input" class="number-input p1" type="text" inputmode="numeric" maxlength="2" placeholder="0-5" autocomplete="off" /> <!-- P1 number box -->
+          </div> <!-- End top row -->
+          <div class="quick-digits" id="p1QuickDigits"> <!-- Quick-click buttons 0-5 for P1 -->
+            <button class="digit-btn" type="button" data-num="0">0</button> <!-- P1 quick 0 -->
+            <button class="digit-btn" type="button" data-num="1">1</button> <!-- P1 quick 1 -->
+            <button class="digit-btn" type="button" data-num="2">2</button> <!-- P1 quick 2 -->
+            <button class="digit-btn" type="button" data-num="3">3</button> <!-- P1 quick 3 -->
+            <button class="digit-btn" type="button" data-num="4">4</button> <!-- P1 quick 4 -->
+            <button class="digit-btn" type="button" data-num="5">5</button> <!-- P1 quick 5 -->
+          </div> <!-- End P1 quick digits -->
+        </div> <!-- End Player 1 card -->
+
+        <!-- PLAYER 2 CONTROLS (COMPLETELY HIDDEN UNTIL PLAYER 2'S TURN IN 2P MODE) -->
+        <div class="player-control-card turn-active-p2 hidden-panel" id="p2Card"> <!-- Player 2 control panel -->
+          <div class="player-control-top"> <!-- Card top row -->
+            <div> <!-- Left label + status pill container -->
+              <label for="p2Input" class="player-tag p2-tag" id="p2InputLabel">Player 2 (0–5)</label> <!-- Label -->
+              <span class="turn-pill" id="p2TurnPill">Your Turn</span> <!-- Turn status badge -->
+            </div> <!-- End label container -->
+            <input id="p2Input" class="number-input p2" type="text" inputmode="numeric" maxlength="2" placeholder="0-5" autocomplete="off" /> <!-- P2 number box -->
+          </div> <!-- End top row -->
+          <div class="quick-digits" id="p2QuickDigits"> <!-- Quick-click buttons 0-5 for P2 -->
+            <button class="digit-btn" type="button" data-num="0">0</button> <!-- P2 quick 0 -->
+            <button class="digit-btn" type="button" data-num="1">1</button> <!-- P2 quick 1 -->
+            <button class="digit-btn" type="button" data-num="2">2</button> <!-- P2 quick 2 -->
+            <button class="digit-btn" type="button" data-num="3">3</button> <!-- P2 quick 3 -->
+            <button class="digit-btn" type="button" data-num="4">4</button> <!-- P2 quick 4 -->
+            <button class="digit-btn" type="button" data-num="5">5</button> <!-- P2 quick 5 -->
+          </div> <!-- End P2 quick digits -->
+        </div> <!-- End Player 2 card -->
+      </div> <!-- End players-inputs -->
+
+      <div class="action-row"> <!-- Action buttons row -->
+        <button class="play-btn" id="actionBtn" type="button">Next: Player 2's Turn (Enter)</button> <!-- Advances turn, throws hands, or starts next phase -->
+        <button class="reset-btn" id="resetBtn" type="button">New Match</button> <!-- Resets match back to Toss -->
+      </div> <!-- End action-row -->
+
+      <p class="hint-text" id="hintText"> <!-- Bottom usage hint -->
+        2-Player Mode: Player 1 gets the whole screen to pick &rarr; then Player 2 gets the whole screen &rarr; then both hands battle! <!-- Hint -->
+      </p> <!-- End hint-text -->
+    </section> <!-- End controls -->
+    </div> <!-- End oddEvenSection -->
+
+    <!-- SECTION 2: LADDOO GUESSING GAME (FROM mandalapu nandan 7F4.py) -->
+    <section class="laddoo-stage hidden-panel" id="laddooSection" aria-label="Laddoo Guessing Game">
+      <div class="laddoo-header">
+        <div>
+          <div class="game-title" style="font-size:1.3rem;">🍬 HIDDEN LADDOOS (1–20)</div>
+          <div class="round-badge" style="text-align:left;">Code inspired by virat2's plan • From mandalapu nandan 7F4.py</div>
+        </div>
+        <div class="choice-group">
+          <button class="choice-btn active" id="laddoo1pBtn" type="button">1P (Tiffin Box)</button>
+          <button class="choice-btn" id="laddoo2pBtn" type="button">2P (Hide &amp; Guess)</button>
+        </div>
+      </div>
+
+      <div class="tiffin-box">
+        <div class="laddoo-icons" id="laddooIcons">🥡 🔒</div>
+        <div class="status-banner info" id="laddooStatus" style="margin-top:0;">
+          I have hidden some laddoos in a tiffin box. Guess how many, from 1 to 20!
+        </div>
+        <div class="round-badge" id="laddooGuessCounter">Guesses: 0 • Range: 1–20</div>
+      </div>
+
+      <div class="lobby-row" style="justify-content:center;">
+        <input id="laddooInput" class="number-input p1" type="text" inputmode="numeric" maxlength="2" placeholder="1-20" autocomplete="off" style="width:110px;" />
+        <button class="play-btn" id="laddooSubmitBtn" type="button" style="flex:0 1 220px;min-width:160px;">Check Guess (Enter)</button>
+        <button class="reset-btn" id="laddooResetBtn" type="button">New Tiffin</button>
+      </div>
+
+      <div class="laddoo-grid" id="laddooQuickGrid"></div>
+    </section>
+
+    <!-- SECTION 3: CHARVIKH & CINMAYI PAGE (FROM mandalapu nandan 7F2.html & 7F.html) -->
+    <section class="profile-7f2-card hidden-panel" id="profilePageSection" aria-label="Mandalapu Nandan 7F2 Page">
+      <span class="account-badge">mandalapu nandan 7F2.html &amp; 7F.html</span>
+      <h1 style="font-size:1.9rem;font-weight:900;color:var(--gold);">my name is charvikh</h1>
+      <p style="font-size:1.1rem;color:var(--text);">my sister name is cinmayi</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px;">
+        <button class="play-btn" id="page6OddEvenBtn" type="button" style="flex:0 1 auto;padding:0 22px;">Go to Odd or Eve (Page 6)</button>
+        <button class="mp-btn join" id="page6LaddooBtn" type="button" style="height:48px;padding:0 22px;border-radius:14px;">Play Laddoo Guess (7F4)</button>
+      </div>
+    </section>
+  </main> <!-- End game-container -->
+
+  <script> // Start of JavaScript game code
+    // ---------- 1. BUILD SVG HAND GRAPHICS ----------
+    function createHandMarkup(skinColor, shadeColor, outlineColor) { // Returns SVG shapes for a 5-fingered hand
+      return ` <!-- Begin SVG template string -->
+        <!-- Wrist and palm -->
+        <rect x="78" y="178" width="64" height="52" rx="18" fill="${shadeColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Wrist rectangle -->
+        <rect x="60" y="106" width="100" height="86" rx="34" fill="${skinColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Palm rectangle -->
+
+        <!-- Index Finger (finger 1) -->
+        <g class="finger" data-finger="1"> <!-- Group for finger #1 -->
+          <rect class="finger-up" x="64" y="26" width="21" height="90" rx="10.5" fill="${skinColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Extended index finger -->
+          <rect class="finger-curled" x="64" y="96" width="21" height="32" rx="10" fill="${shadeColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Curled index knuckle -->
+        </g> <!-- End finger #1 -->
+
+        <!-- Middle Finger (finger 2) -->
+        <g class="finger" data-finger="2"> <!-- Group for finger #2 -->
+          <rect class="finger-up" x="88" y="14" width="21" height="102" rx="10.5" fill="${skinColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Extended middle finger -->
+          <rect class="finger-curled" x="88" y="94" width="21" height="34" rx="10" fill="${shadeColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Curled middle knuckle -->
+        </g> <!-- End finger #2 -->
+
+        <!-- Ring Finger (finger 3) -->
+        <g class="finger" data-finger="3"> <!-- Group for finger #3 -->
+          <rect class="finger-up" x="112" y="24" width="21" height="92" rx="10.5" fill="${skinColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Extended ring finger -->
+          <rect class="finger-curled" x="112" y="96" width="21" height="32" rx="10" fill="${shadeColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Curled ring knuckle -->
+        </g> <!-- End finger #3 -->
+
+        <!-- Pinky Finger (finger 4) -->
+        <g class="finger" data-finger="4"> <!-- Group for finger #4 -->
+          <rect class="finger-up" x="136" y="44" width="20" height="74" rx="10" fill="${skinColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Extended pinky finger -->
+          <rect class="finger-curled" x="136" y="98" width="20" height="29" rx="9.5" fill="${shadeColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Curled pinky knuckle -->
+        </g> <!-- End finger #4 -->
+
+        <!-- Thumb (finger 5, on the index-finger side) -->
+        <g class="finger" data-finger="5"> <!-- Group for finger #5 -->
+          <g class="thumb-up"> <!-- Animated wrapper for open thumb -->
+            <rect x="18" y="114" width="54" height="22" rx="11" transform="rotate(28 72 125)" fill="${skinColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Extended thumb -->
+          </g> <!-- End thumb-up -->
+          <rect class="thumb-curled" x="66" y="124" width="48" height="22" rx="11" fill="${shadeColor}" stroke="${outlineColor}" stroke-width="3" /> <!-- Tucked thumb across palm -->
+        </g> <!-- End finger #5 -->
+      `; // End SVG template string
+    } // End createHandMarkup function
+
+    // ---------- 2. DOM ELEMENT REFERENCES ----------
+    const p1HandSvg = document.getElementById("p1HandSvg"); // Player 1 single SVG hand (0-5)
+    const p2HandSvg = document.getElementById("p2HandSvg"); // Player 2 / CPU single SVG hand (0-5)
+    p1HandSvg.innerHTML = createHandMarkup("#fda4af", "#fb7185", "#881337"); // Render rose hand for Player 1
+    p2HandSvg.innerHTML = createHandMarkup("#86efac", "#4ade80", "#14532d"); // Render green hand for Player 2 / CPU
+
+    const gameTitle = document.getElementById("gameTitle"); // Header title text
+    const p1ScoreEl = document.getElementById("p1Score"); // Top-left Player 1 score number
+    const p2ScoreEl = document.getElementById("p2Score"); // Top-right Player 2 / CPU score number
+    const p1ScoreLabel = document.getElementById("p1ScoreLabel"); // Top-left role label
+    const p2ScoreLabel = document.getElementById("p2ScoreLabel"); // Top-right role label
+    const roundLabel = document.getElementById("roundLabel"); // Round text in top center
+    const handsStage = document.getElementById("handsStage"); // Arena stage grid container
+    const p1ArenaTag = document.getElementById("p1ArenaTag"); // Arena label above Player 1 hand
+    const p2ArenaTag = document.getElementById("p2ArenaTag"); // Arena label above Player 2 / CPU hand
+    const p1Badge = document.getElementById("p1Badge"); // Number pill above Player 1 hand
+    const p2Badge = document.getElementById("p2Badge"); // Number pill above Player 2 / CPU hand
+    const p1HandWrap = document.getElementById("p1HandWrap"); // Shake/pop wrapper for Player 1 hand
+    const p2HandWrap = document.getElementById("p2HandWrap"); // Shake/pop wrapper for Player 2 / CPU hand
+    const p1Panel = document.getElementById("p1Panel"); // Arena panel for Player 1
+    const p2Panel = document.getElementById("p2Panel"); // Arena panel for Player 2 / CPU
+    const vsColumn = document.getElementById("vsColumn"); // Center VS / countdown / sum column
+    const vsCircle = document.getElementById("vsCircle"); // Center VS / countdown / total circle
+    const sumReadout = document.getElementById("sumReadout"); // Equation readout below VS circle
+    const statusBanner = document.getElementById("statusBanner"); // Status banner at bottom of arena
+
+    const mode1pBtn = document.getElementById("mode1pBtn"); // Button switching to 1-Player mode
+    const mode2pBtn = document.getElementById("mode2pBtn"); // Button switching to 2-Player Local mode
+    const modeOnlineBtn = document.getElementById("modeOnlineBtn"); // Button switching to Online Multiplayer mode
+    const oddEvenGroup = document.getElementById("oddEvenGroup"); // Odd/Even toggle container (shown during toss)
+    const matchInfoPill = document.getElementById("matchInfoPill"); // Match status pill (shown after toss)
+    const tossChoiceCard = document.getElementById("tossChoiceCard"); // Card for toss winner to pick Bat or Ball
+    const tossChoiceTitle = document.getElementById("tossChoiceTitle"); // Heading inside toss choice card
+    const tossChoiceSub = document.getElementById("tossChoiceSub"); // Subtext inside toss choice card
+    const batBallRow = document.getElementById("batBallRow"); // Container holding Bat and Ball buttons
+    const chooseBatBtn = document.getElementById("chooseBatBtn"); // Button to choose Bat
+    const chooseBallBtn = document.getElementById("chooseBallBtn"); // Button to choose Ball
+    const p1OddBtn = document.getElementById("p1OddBtn"); // Button choosing P1 = Odd
+    const p1EvenBtn = document.getElementById("p1EvenBtn"); // Button choosing P1 = Even
+    const p1Card = document.getElementById("p1Card"); // Player 1 control card
+    const p2Card = document.getElementById("p2Card"); // Player 2 control card
+    const p1InputLabel = document.getElementById("p1InputLabel"); // Label inside Player 1 control card
+    const p2InputLabel = document.getElementById("p2InputLabel"); // Label inside Player 2 control card
+    const p1TurnPill = document.getElementById("p1TurnPill"); // Role/turn badge on P1 card
+    const p2TurnPill = document.getElementById("p2TurnPill"); // Role/turn badge on P2 card
+    const p1Input = document.getElementById("p1Input"); // Number input box for Player 1
+    const p2Input = document.getElementById("p2Input"); // Number input box for Player 2
+    const p1QuickButtons = document.querySelectorAll("#p1QuickDigits .digit-btn"); // Player 1 quick 0-5 buttons
+    const p2QuickButtons = document.querySelectorAll("#p2QuickDigits .digit-btn"); // Player 2 quick 0-5 buttons
+    const actionBtn = document.getElementById("actionBtn"); // Primary button (Next / Throw / Next Ball)
+    const resetBtn = document.getElementById("resetBtn"); // New Match button
+    const hintText = document.getElementById("hintText"); // Bottom tip text
+
+    // Account Screen & Profile DOM References
+    const authScreen = document.getElementById("authScreen"); // Starting Login/Signup card
+    const gameContainer = document.getElementById("gameContainer"); // Main game card
+    const quickResumeBox = document.getElementById("quickResumeBox"); // Returning user banner
+    const quickResumeText = document.getElementById("quickResumeText"); // Returning user label
+    const quickResumeBtn = document.getElementById("quickResumeBtn"); // 1-click resume button
+    const tabLoginBtn = document.getElementById("tabLoginBtn"); // Login tab button
+    const tabSignupBtn = document.getElementById("tabSignupBtn"); // Create Account tab button
+    const loginForm = document.getElementById("loginForm"); // Login form
+    const signupForm = document.getElementById("signupForm"); // Create Account form
+    const loginUsername = document.getElementById("loginUsername"); // Login username input
+    const loginPassword = document.getElementById("loginPassword"); // Login password input
+    const signupUsername = document.getElementById("signupUsername"); // Signup username input
+    const signupPassword = document.getElementById("signupPassword"); // Signup password input
+    const signupConfirm = document.getElementById("signupConfirm"); // Signup confirm password input
+    const authStatus = document.getElementById("authStatus"); // Error / success message
+    const savedAccountsWrap = document.getElementById("savedAccountsWrap"); // Saved accounts container
+    const savedAccountsChips = document.getElementById("savedAccountsChips"); // Saved account chips
+    const accountUserBadge = document.getElementById("accountUserBadge"); // Top profile username pill
+    const accountStatsText = document.getElementById("accountStatsText"); // Top profile stats text
+    const manualBtn = document.getElementById("manualBtn"); // Button to toggle Instruction Manual
+    const manualPanel = document.getElementById("manualPanel"); // Instruction Manual drawer
+    const closeManualBtn = document.getElementById("closeManualBtn"); // Close Instruction Manual button
+    const badgesBtn = document.getElementById("badgesBtn"); // Button to toggle Badges panel
+    const badgesPanel = document.getElementById("badgesPanel"); // Badges showcase drawer
+    const badgesPanelTitle = document.getElementById("badgesPanelTitle"); // Badges panel heading
+    const badgesGrid = document.getElementById("badgesGrid"); // Grid holding badge cards
+    const closeBadgesBtn = document.getElementById("closeBadgesBtn"); // Close Badges drawer button
+    const badgeToast = document.getElementById("badgeToast"); // Badge unlocked toast banner
+    const logoutBtn = document.getElementById("logoutBtn"); // Log out / switch account button
+
+    // Online Multiplayer Lobby & Room Bar DOM References
+    const onlineRoomBar = document.getElementById("onlineRoomBar"); // Connected room status bar
+    const activeRoomCodeEl = document.getElementById("activeRoomCode"); // Active room code pill
+    const onlineRoleSummary = document.getElementById("onlineRoleSummary"); // You vs Opponent text
+    const leaveRoomTopBtn = document.getElementById("leaveRoomTopBtn"); // Leave room button
+    const onlineLobbyCard = document.getElementById("onlineLobbyCard"); // Online lobby card
+    const mpNameInput = document.getElementById("mpNameInput"); // Display name input for online play
+    const hostCreateRow = document.getElementById("hostCreateRow"); // Host Create button row
+    const createRoomBtn = document.getElementById("createRoomBtn"); // Create Room button
+    const hostCodeRow = document.getElementById("hostCodeRow"); // Generated code display row
+    const hostRoomCodeDisplay = document.getElementById("hostRoomCodeDisplay"); // Room code text
+    const copyRoomBtn = document.getElementById("copyRoomBtn"); // Copy room code button
+    const cancelHostBtn = document.getElementById("cancelHostBtn"); // Cancel hosting button
+    const joinCodeInput = document.getElementById("joinCodeInput"); // Room code input for Guest
+    const joinRoomBtn = document.getElementById("joinRoomBtn"); // Join Room button
+    const mpLobbyStatus = document.getElementById("mpLobbyStatus"); // Lobby status message
+
+    // ---------- 3. ACCOUNT & BADGE SYSTEM (CREATE ACCOUNT / LOGIN / STATS / BADGES) ----------
+    const ACCOUNTS_KEY = "oddOrEveAccounts_v1"; // localStorage key for all created accounts
+    const SESSION_KEY = "oddOrEveSession_v1"; // localStorage key for last active username
+    let currentUserKey = null; // Normalized lowercase username of logged-in user
+    let badgeToastTimer = null; // Timeout handle for hiding badge toast
+
+    const BADGE_DEFINITIONS = [ // All 8 unlockable achievement badges
+      { id: "first_match", icon: "🏏", name: "Debutant", desc: "Complete your first 1P or Online match." },
+      { id: "first_win", icon: "🏆", name: "First Victory", desc: "Win your first 1P or Online match." },
+      { id: "hat_trick_wins", icon: "🔥", name: "On Fire", desc: "Reach 3 total wins on your account." },
+      { id: "rising_star", icon: "⭐", name: "Rising Star", desc: "Score 25+ runs in a single innings." },
+      { id: "half_century", icon: "💯", name: "Half Century", desc: "Score 50+ runs in a single innings." },
+      { id: "zero_hero", icon: "🥷", name: "Zero Hero", desc: "Keep 0 when not OUT and score opponent's 5!" },
+      { id: "golden_duck", icon: "🦆", name: "Golden Duck", desc: "Get OUT on Ball 1 with 0 runs." },
+      { id: "clutch_chase", icon: "🎯", name: "Chase Master", desc: "Win by chasing down a target in 2nd Innings." },
+      { id: "laddoo_master", icon: "🍬", name: "Laddoo Master", desc: "Find the hidden laddoos (1–20) in 3 or fewer guesses!" }
+    ]; // End BADGE_DEFINITIONS
+
+    function hashPassword(password) { // Deterministic pure-JS hash (works offline & on file://)
+      let h1 = 0xdeadbeef; // Seed 1
+      let h2 = 0x41c6ce57; // Seed 2
+      for (let i = 0; i < password.length; i++) { // Mix every character
+        const ch = password.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    } // End hashPassword
+
+    function loadAccounts() { // Reads saved accounts map safely from localStorage
+      try {
+        const raw = localStorage.getItem(ACCOUNTS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (err) {
+        return {};
+      }
+    } // End loadAccounts
+
+    function saveAccounts(accounts) { // Writes accounts map safely to localStorage
+      try {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      } catch (err) {
+        // Ignore storage quota / privacy mode errors gracefully
+      }
+    } // End saveAccounts
+
+    function getCurrentAccount() { // Returns active account object or null
+      if (!currentUserKey) return null;
+      const accounts = loadAccounts();
+      return accounts[currentUserKey] || null;
+    } // End getCurrentAccount
+
+    function setAuthMessage(text, isOk = false) { // Updates error or success text on auth screen
+      authStatus.textContent = text;
+      authStatus.classList.toggle("ok", Boolean(isOk));
+    } // End setAuthMessage
+
+    function switchAuthTab(tab) { // Switches between "login" and "signup" forms
+      const isLogin = tab === "login";
+      tabLoginBtn.classList.toggle("active", isLogin);
+      tabSignupBtn.classList.toggle("active", !isLogin);
+      loginForm.classList.toggle("hidden-panel", !isLogin);
+      signupForm.classList.toggle("hidden-panel", isLogin);
+      setAuthMessage("");
+      if (isLogin) {
+        loginUsername.focus();
+      } else {
+        signupUsername.focus();
+      }
+    } // End switchAuthTab
+
+    function renderSavedAccountsUI() { // Populates quick-resume banner and saved username chips
+      const accounts = loadAccounts();
+      const keys = Object.keys(accounts);
+      savedAccountsChips.innerHTML = "";
+      savedAccountsWrap.classList.toggle("hidden-panel", keys.length === 0);
+
+      keys.forEach((key) => {
+        const acc = accounts[key];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "saved-chip";
+        chip.textContent = `${acc.username} (${acc.wins || 0}W)`;
+        chip.addEventListener("click", () => {
+          switchAuthTab("login");
+          loginUsername.value = acc.username;
+          loginPassword.focus();
+        });
+        savedAccountsChips.appendChild(chip);
+      });
+
+      let lastKey = "";
+      try {
+        lastKey = localStorage.getItem(SESSION_KEY) || "";
+      } catch (err) {
+        lastKey = "";
+      }
+
+      if (lastKey && accounts[lastKey]) {
+        quickResumeText.textContent = `Welcome back, ${accounts[lastKey].username}!`;
+        quickResumeBox.classList.remove("hidden-panel");
+        quickResumeBox.dataset.userKey = lastKey;
+      } else {
+        quickResumeBox.classList.add("hidden-panel");
+        delete quickResumeBox.dataset.userKey;
+      }
+    } // End renderSavedAccountsUI
+
+    function showBadgeToast(badgesList) { // Displays a temporary toast when new badges are unlocked
+      if (!badgesList.length) return;
+      const names = badgesList.map((b) => `${b.icon} ${b.name}`).join(" • ");
+      badgeToast.textContent = `🏅 Badge Unlocked: ${names}!`;
+      badgeToast.classList.remove("hidden-panel");
+      if (badgeToastTimer) clearTimeout(badgeToastTimer);
+      badgeToastTimer = setTimeout(() => {
+        badgeToast.classList.add("hidden-panel");
+      }, 4500);
+    } // End showBadgeToast
+
+    function renderBadgesGrid(acc) { // Renders all 8 badge cards inside the Badges showcase
+      const unlockedIds = new Set(Array.isArray(acc && acc.badges) ? acc.badges : []);
+      const unlockedCount = BADGE_DEFINITIONS.filter((b) => unlockedIds.has(b.id)).length;
+      badgesBtn.textContent = `🏅 Badges (${unlockedCount}/${BADGE_DEFINITIONS.length})`;
+      badgesPanelTitle.textContent = `🏅 Your Badges (${unlockedCount} / ${BADGE_DEFINITIONS.length} Unlocked)`;
+
+      badgesGrid.innerHTML = "";
+      BADGE_DEFINITIONS.forEach((badge) => {
+        const isUnlocked = unlockedIds.has(badge.id);
+        const card = document.createElement("div");
+        card.className = `badge-card ${isUnlocked ? "unlocked" : "locked"}`;
+        card.innerHTML = `
+          <div class="badge-icon">${badge.icon}</div>
+          <div class="badge-meta">
+            <div class="badge-name">${badge.name} ${isUnlocked ? "✓" : "🔒"}</div>
+            <div class="badge-desc">${badge.desc}</div>
+          </div>
+        `;
+        badgesGrid.appendChild(card);
+      });
+    } // End renderBadgesGrid
+
+    function unlockBadges(badgeIds, alwaysAllow = false) { // Unlocks one or more badges on the logged-in account
+      if (!currentUserKey || !badgeIds || !badgeIds.length) return;
+      if (!alwaysAllow && state.mode !== "1p" && state.mode !== "online") return;
+
+      const accounts = loadAccounts();
+      const acc = accounts[currentUserKey];
+      if (!acc) return;
+      if (!Array.isArray(acc.badges)) acc.badges = [];
+
+      const newlyUnlocked = [];
+      badgeIds.forEach((id) => {
+        if (!acc.badges.includes(id)) {
+          const def = BADGE_DEFINITIONS.find((b) => b.id === id);
+          if (def) {
+            acc.badges.push(id);
+            newlyUnlocked.push(def);
+          }
+        }
+      });
+
+      if (newlyUnlocked.length > 0) {
+        saveAccounts(accounts);
+        refreshAccountBar();
+        showBadgeToast(newlyUnlocked);
+      }
+    } // End unlockBadges
+
+    function refreshAccountBar() { // Updates top profile badge, stats, and badges drawer
+      const acc = getCurrentAccount();
+      if (!acc) return;
+      accountUserBadge.textContent = `👤 ${acc.username}`;
+      accountStatsText.textContent = `Matches: ${acc.matches || 0} • Wins: ${acc.wins || 0} • Losses: ${acc.losses || 0} • Best: ${acc.highScore || 0}`;
+      renderBadgesGrid(acc);
+    } // End refreshAccountBar
+
+    function enterGameAs(userKey) { // Logs user into the main game view
+      const accounts = loadAccounts();
+      const acc = accounts[userKey];
+      if (!acc) return;
+      currentUserKey = userKey;
+      try {
+        localStorage.setItem(SESSION_KEY, userKey);
+      } catch (err) {
+        // Ignore storage error
+      }
+      if (!mpNameInput.value.trim()) {
+        mpNameInput.value = acc.username;
+      }
+      refreshAccountBar();
+      authScreen.classList.add("hidden-panel");
+      gameContainer.classList.remove("hidden-panel");
+      resetGame();
+    } // End enterGameAs
+
+    function recordMatchOutcome(winnerPlayer) { // Updates logged-in user's career stats after 1P or Online match
+      if (!currentUserKey) return;
+      if (state.mode !== "1p" && state.mode !== "online") return; // Only track solo vs CPU and Online matches
+
+      const accounts = loadAccounts();
+      const acc = accounts[currentUserKey];
+      if (!acc) return;
+
+      const myNum = state.mode === "online" ? mp.myPlayer : 1;
+      const myRuns = myNum === 1 ? state.p1Runs : state.p2Runs;
+
+      acc.matches = (acc.matches || 0) + 1;
+      if (winnerPlayer === null) {
+        acc.ties = (acc.ties || 0) + 1;
+      } else if (winnerPlayer === myNum) {
+        acc.wins = (acc.wins || 0) + 1;
+      } else {
+        acc.losses = (acc.losses || 0) + 1;
+      }
+      acc.highScore = Math.max(acc.highScore || 0, myRuns);
+      saveAccounts(accounts);
+      refreshAccountBar();
+
+      const earnedIds = ["first_match"];
+      if (winnerPlayer === myNum) earnedIds.push("first_win");
+      if ((acc.wins || 0) >= 3) earnedIds.push("hat_trick_wins");
+      if (myRuns >= 25) earnedIds.push("rising_star");
+      if (myRuns >= 50) earnedIds.push("half_century");
+      if (winnerPlayer === myNum && state.stage === "match_over" && state.battingPlayer === myNum && myRuns >= (state.target || Infinity)) {
+        earnedIds.push("clutch_chase");
+      }
+      unlockBadges(earnedIds);
+    } // End recordMatchOutcome
+
+    manualBtn.addEventListener("click", () => {
+      badgesPanel.classList.add("hidden-panel");
+      manualPanel.classList.toggle("hidden-panel");
+    });
+    closeManualBtn.addEventListener("click", () => {
+      manualPanel.classList.add("hidden-panel");
+    });
+    badgesBtn.addEventListener("click", () => {
+      manualPanel.classList.add("hidden-panel");
+      badgesPanel.classList.toggle("hidden-panel");
+    });
+    closeBadgesBtn.addEventListener("click", () => {
+      badgesPanel.classList.add("hidden-panel");
+    });
+
+    tabLoginBtn.addEventListener("click", () => switchAuthTab("login"));
+    tabSignupBtn.addEventListener("click", () => switchAuthTab("signup"));
+
+    quickResumeBtn.addEventListener("click", () => {
+      const key = quickResumeBox.dataset.userKey;
+      if (key) enterGameAs(key);
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = loginUsername.value.trim();
+      const pw = loginPassword.value;
+      const key = rawName.toLowerCase();
+      const accounts = loadAccounts();
+
+      if (!rawName || !pw) {
+        setAuthMessage("Please enter both username and password.");
+        return;
+      }
+      const acc = accounts[key];
+      if (!acc) {
+        setAuthMessage("Account not found. Switch to Create Account to make one!");
+        return;
+      }
+      if (acc.passwordHash !== hashPassword(pw)) {
+        setAuthMessage("Incorrect password. Please try again.");
+        return;
+      }
+      loginPassword.value = "";
+      setAuthMessage("");
+      enterGameAs(key);
+    });
+
+    signupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = signupUsername.value.trim();
+      const pw = signupPassword.value;
+      const confirm = signupConfirm.value;
+      const key = rawName.toLowerCase();
+
+      if (rawName.length < 3 || rawName.length > 16) {
+        setAuthMessage("Username must be between 3 and 16 characters.");
+        return;
+      }
+      if (pw.length < 4) {
+        setAuthMessage("Password must be at least 4 characters.");
+        return;
+      }
+      if (pw !== confirm) {
+        setAuthMessage("Passwords do not match.");
+        return;
+      }
+
+      const accounts = loadAccounts();
+      if (accounts[key]) {
+        setAuthMessage("That username is already taken. Try logging in instead!");
+        return;
+      }
+
+      accounts[key] = {
+        username: rawName,
+        passwordHash: hashPassword(pw),
+        matches: 0,
+        wins: 0,
+        losses: 0,
+        ties: 0,
+        highScore: 0,
+        badges: []
+      };
+      saveAccounts(accounts);
+      signupPassword.value = "";
+      signupConfirm.value = "";
+      setAuthMessage("");
+      enterGameAs(key);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      if (state.mode === "online") {
+        leaveOnlineRoom(false);
+      }
+      currentUserKey = null;
+      mpNameInput.value = "";
+      manualPanel.classList.add("hidden-panel");
+      badgesPanel.classList.add("hidden-panel");
+      badgeToast.classList.add("hidden-panel");
+      gameContainer.classList.add("hidden-panel");
+      authScreen.classList.remove("hidden-panel");
+      renderSavedAccountsUI();
+      switchAuthTab("login");
+    });
+
+    // ---------- 4. GAME STATE & ONLINE MULTIPLAYER STATE ----------
+    const state = { // Stores all current match and toss data
+      mode: "2p", // Active mode: "1p" (vs Computer), "2p" (Local), or "online" (Room Multiplayer)
+      p1Choice: "odd", // Player 1's toss call ("odd" or "even"); opponent gets the opposite
+      stage: "toss", // Match stage: "toss", "toss_choice", "innings1", "innings2", or "match_over"
+      phase: "p1", // Turn phase: "p1", "p2", "mp_lobby", "mp_pick", "animating", "toss_choice", "result", "innings_break", or "match_over"
+      tossWinner: null, // 1 or 2 once the toss finishes
+      cpuTossSelection: null, // "bat" or "ball" when CPU wins the toss in 1P mode
+      battingPlayer: null, // 1 or 2 during innings1 / innings2
+      firstBatter: null, // Tracks which player (1 or 2) batted in 1st Innings
+      target: null, // Runs needed in 2nd Innings (firstInningsRuns + 1)
+      ballNumber: 1, // Current ball counter within the active innings
+      p1Number: null, // Number chosen by Player 1 (0-5, or null if not chosen yet)
+      p2Number: null, // Number chosen by Player 2 or Computer (0-5, or null if not chosen yet)
+      p1Runs: 0, // Player 1's runs in the match
+      p2Runs: 0 // Player 2 / Computer's runs in the match
+    }; // End state object
+
+    const mp = { // Online multiplayer room & transport state
+      peer: null, // PeerJS instance
+      conn: null, // Active PeerJS DataConnection
+      channel: null, // Optional BroadcastChannel fallback if PeerJS library is offline
+      usingFallback: false, // True when using BroadcastChannel fallback
+      role: null, // "host" (Player 1) or "guest" (Player 2)
+      myPlayer: 1, // 1 for Host, 2 for Guest
+      roomCode: "", // 5-character room code
+      connected: false, // True once both players are connected in a room
+      hosting: false, // True while Host is waiting for Guest
+      joining: false, // True while Guest is attempting connection
+      myName: "Player 1", // Local player's display name
+      opponentName: "Player 2", // Remote player's display name
+      seq: 1, // Round/ball sequence ID preventing stale network messages
+      p1Locked: false, // Whether Host has locked in this round's pick
+      p2Locked: false, // Whether Guest has locked in this round's pick
+      p1Ready: false, // Whether Host clicked Next Ball / Play Again
+      p2Ready: false, // Whether Guest clicked Next Ball / Play Again
+      p2ReadySeq: 0 // Sequence number of early READY_NEXT from Guest during animation
+    }; // End mp object
+
+    // ---------- 5. HAND RENDERING & FULL-STAGE VIEW HELPERS ----------
+    function setSingleHandNumber(svgElement, count) { // Shows 0 to 5 raised fingers on one SVG hand
+      const fingers = svgElement.querySelectorAll(".finger"); // Select all 5 finger groups
+      fingers.forEach((fingerEl) => { // Loop over fingers 1 through 5
+        const fingerIndex = Number(fingerEl.dataset.finger); // Read finger index (1..5)
+        fingerEl.classList.toggle("extended", fingerIndex <= count); // Raise finger if index <= count
+      }); // End finger loop
+    } // End setSingleHandNumber function
+
+    function setHandNumber(playerNum, count) { // Shows 0 to 5 raised fingers on a player's single hand
+      const svg = playerNum === 1 ? p1HandSvg : p2HandSvg;
+      setSingleHandNumber(svg, Math.max(0, Math.min(5, count)));
+    } // End setHandNumber function
+
+    function getPlayerName(playerNum) { // Returns mode-aware player label
+      if (state.mode === "online") {
+        if (playerNum === 1) return mp.myPlayer === 1 ? mp.myName : mp.opponentName;
+        return mp.myPlayer === 2 ? mp.myName : mp.opponentName;
+      }
+      if (playerNum === 1) {
+        const acc = getCurrentAccount();
+        if (state.mode === "1p") return acc ? acc.username : "You";
+        return acc ? acc.username : "Player 1";
+      }
+      return state.mode === "1p" ? "Computer" : "Player 2"; // P2/CPU name
+    } // End getPlayerName function
+
+    function getRoleText(playerNum) { // Returns current role tag ("ODD"/"EVEN" during toss, "BAT"/"BALL" during match)
+      if (state.stage === "toss" || state.stage === "toss_choice") { // Toss roles
+        const p2Choice = state.p1Choice === "odd" ? "even" : "odd"; // Opposite parity
+        return (playerNum === 1 ? state.p1Choice : p2Choice).toUpperCase(); // "ODD" or "EVEN"
+      } // End toss role check
+      return state.battingPlayer === playerNum ? "BAT 🏏" : "BALL 🥎"; // Match role
+    } // End getRoleText function
+
+    function updateScoreboardValues() { // Updates top-left and top-right run displays
+      if (state.stage === "toss" || state.stage === "toss_choice") { // Pre-match toss display
+        p1ScoreEl.textContent = "0"; // Show 0 before innings begin
+        p2ScoreEl.textContent = "0"; // Show 0 before innings begin
+        return; // Done
+      } // End toss display
+
+      if (state.stage === "innings1") { // Only the 1st-innings batter has runs so far
+        p1ScoreEl.textContent = state.battingPlayer === 1 ? String(state.p1Runs) : "—"; // Dash for yet-to-bat
+        p2ScoreEl.textContent = state.battingPlayer === 2 ? String(state.p2Runs) : "—"; // Dash for yet-to-bat
+        return; // Done
+      } // End innings1 display
+
+      p1ScoreEl.textContent = String(state.p1Runs); // Show P1 runs
+      p2ScoreEl.textContent = String(state.p2Runs); // Show P2/CPU runs
+    } // End updateScoreboardValues function
+
+    function setInputsEnabled(playerNum, enabled) { // Enables or disables a player's input and 0-5 buttons
+      const inputEl = playerNum === 1 ? p1Input : p2Input;
+      const buttons = playerNum === 1 ? p1QuickButtons : p2QuickButtons;
+      inputEl.disabled = !enabled;
+      buttons.forEach((btn) => { btn.disabled = !enabled; });
+    } // End setInputsEnabled
+
+    function refreshLabels() { // Updates top scoreboard, arena tags, stage badge, and role buttons
+      const is1P = state.mode === "1p";
+      const isOnline = state.mode === "online";
+      const p1Name = getPlayerName(1);
+      const p2Name = getPlayerName(2);
+      const modeText = isOnline ? "Online" : (is1P ? "1 Player" : "2 Players");
+
+      gameTitle.textContent = "ODD OR EVE";
+      p1ScoreLabel.textContent = `${p1Name} • ${getRoleText(1)}`;
+      p2ScoreLabel.textContent = `${p2Name} • ${getRoleText(2)}`;
+      p1ArenaTag.textContent = `${p1Name}${state.stage.startsWith("innings") ? ` (${state.battingPlayer === 1 ? "Bat" : "Ball"})` : ""}`;
+      p2ArenaTag.textContent = `${p2Name}${state.stage.startsWith("innings") ? ` (${state.battingPlayer === 2 ? "Bat" : "Ball"})` : ""}`;
+      p1InputLabel.textContent = `${p1Name} (0–5)`;
+      p2InputLabel.textContent = `${p2Name} (0–5)`;
+      p1TurnPill.textContent = state.stage === "toss" ? "Toss Pick" : (state.battingPlayer === 1 ? "Batting" : "Bowling");
+      p2TurnPill.textContent = state.stage === "toss" ? "Toss Pick" : (state.battingPlayer === 2 ? "Batting" : "Bowling");
+      p1OddBtn.textContent = is1P ? "You: Odd" : `${p1Name}: Odd`;
+      p1EvenBtn.textContent = is1P ? "You: Even" : `${p1Name}: Even`;
+      p1OddBtn.classList.toggle("active", state.p1Choice === "odd");
+      p1EvenBtn.classList.toggle("active", state.p1Choice === "even");
+
+      if (isOnline && mp.connected) {
+        activeRoomCodeEl.textContent = mp.roomCode;
+        onlineRoleSummary.textContent = `You: ${mp.myName} (P${mp.myPlayer}) • Opponent: ${mp.opponentName} (P${mp.myPlayer === 1 ? 2 : 1})`;
+      }
+
+      if (isOnline && !mp.connected) {
+        roundLabel.textContent = "Online • Lobby";
+        oddEvenGroup.classList.add("hidden-panel");
+        matchInfoPill.classList.add("hidden-panel");
+        hintText.textContent = "Create a room or enter your friend's 5-character room code to start an online match!";
+        updateScoreboardValues();
+        return;
+      }
+
+      if (state.stage === "toss") { // Toss stage badge and hint
+        roundLabel.textContent = `${modeText} • Toss`;
+        oddEvenGroup.classList.remove("hidden-panel");
+        const lockParity = isOnline && (mp.myPlayer !== 1 || mp.p1Locked || mp.p2Locked);
+        p1OddBtn.disabled = lockParity;
+        p1EvenBtn.disabled = lockParity;
+        matchInfoPill.classList.add("hidden-panel");
+        hintText.innerHTML = isOnline
+          ? "<strong>Online Toss:</strong> Both players secretly pick <strong>0–5</strong> and lock in! Host sets Odd/Even before anyone locks in."
+          : (is1P
+            ? "<strong>Toss (1P):</strong> Pick Odd or Even, enter <strong>0–5</strong>, and press <strong>Enter</strong>. Toss winner chooses Bat or Ball!"
+            : "<strong>Toss (2P):</strong> Player 1 picks 0–5 solo &rarr; Player 2 picks 0–5 solo &rarr; Toss winner chooses Bat or Ball!");
+      } else if (state.stage === "toss_choice") { // Bat or Ball choice stage
+        roundLabel.textContent = `${modeText} • Bat or Ball`;
+        oddEvenGroup.classList.add("hidden-panel");
+        matchInfoPill.classList.remove("hidden-panel");
+        matchInfoPill.textContent = `🏆 ${getPlayerName(state.tossWinner)} Won the Toss`;
+        hintText.textContent = "Select Bat or Ball to start the 1st Innings!";
+      } else if (state.stage === "innings1") { // 1st Innings stage
+        const batterName = getPlayerName(state.battingPlayer);
+        roundLabel.textContent = `${modeText} • 1st Innings (Ball ${state.ballNumber})`;
+        oddEvenGroup.classList.add("hidden-panel");
+        matchInfoPill.classList.remove("hidden-panel");
+        matchInfoPill.textContent = `🏏 ${batterName} Batting • 1st Innings`;
+        hintText.textContent = "Same number = OUT! Keeping 0 (not OUT) scores the other player's number (1–5).";
+      } else if (state.stage === "innings2") { // 2nd Innings chase stage
+        const batterName = getPlayerName(state.battingPlayer);
+        const currentRuns = state.battingPlayer === 1 ? state.p1Runs : state.p2Runs;
+        const runsNeeded = Math.max(0, state.target - currentRuns);
+        roundLabel.textContent = `${modeText} • 2nd Innings (Target ${state.target})`;
+        oddEvenGroup.classList.add("hidden-panel");
+        matchInfoPill.classList.remove("hidden-panel");
+        matchInfoPill.textContent = `🎯 ${batterName} needs ${runsNeeded} more run${runsNeeded === 1 ? "" : "s"}`;
+        hintText.textContent = `2nd Innings: Reach ${state.target} before getting OUT to win!`;
+      } else { // Match over stage
+        roundLabel.textContent = `${modeText} • Match Complete`;
+        oddEvenGroup.classList.add("hidden-panel");
+        matchInfoPill.classList.remove("hidden-panel");
+        matchInfoPill.textContent = `🏁 Final: ${p1Name} ${state.p1Runs} — ${p2Name} ${state.p2Runs}`;
+        hintText.textContent = "Press Play Again (Enter) to start a fresh Toss!";
+      }
+
+      updateScoreboardValues();
+    } // End refreshLabels function
+
+    function renderPhaseUI() { // Controls which panels occupy the arena & controls in each phase
+      const p1Name = getPlayerName(1);
+      const isOnline = state.mode === "online";
+
+      // Show/hide Online Lobby and Room Bar
+      onlineLobbyCard.classList.toggle("hidden-panel", !(isOnline && !mp.connected));
+      onlineRoomBar.classList.toggle("hidden-panel", !(isOnline && mp.connected));
+      resetBtn.classList.toggle("hidden-panel", isOnline && !mp.connected);
+
+      if (isOnline && !mp.connected) { // Online Lobby view (not yet connected)
+        handsStage.classList.remove("solo");
+        p1Panel.classList.remove("hidden-panel", "active-turn", "winner");
+        vsColumn.classList.remove("hidden-panel");
+        p2Panel.classList.remove("hidden-panel", "active-turn", "winner");
+        p1Badge.textContent = "?";
+        p2Badge.textContent = "?";
+        vsCircle.textContent = "VS";
+        vsCircle.classList.remove("out-circle", "runs-circle");
+        sumReadout.textContent = "";
+        setHandNumber(1, 0);
+        setHandNumber(2, 0);
+        tossChoiceCard.classList.add("hidden-panel");
+        p1Card.classList.add("hidden-panel");
+        p2Card.classList.add("hidden-panel");
+        actionBtn.classList.add("hidden-panel");
+        return;
+      }
+
+      if (state.phase === "mp_pick") { // Simultaneous secret pick in Online Multiplayer
+        const myNum = mp.myPlayer;
+        const myLocked = myNum === 1 ? mp.p1Locked : mp.p2Locked;
+        const oppLocked = myNum === 1 ? mp.p2Locked : mp.p1Locked;
+
+        handsStage.classList.remove("solo");
+        p1Panel.classList.remove("hidden-panel", "active-turn", "winner");
+        vsColumn.classList.remove("hidden-panel");
+        p2Panel.classList.remove("hidden-panel", "active-turn", "winner");
+        (myNum === 1 ? p1Panel : p2Panel).classList.add("active-turn");
+
+        // Show only the local player's hand preview; keep opponent's hand closed until reveal
+        const oppBadgeEl = myNum === 1 ? p2Badge : p1Badge;
+        const oppPlayerNum = myNum === 1 ? 2 : 1;
+        oppBadgeEl.textContent = oppLocked ? "🔒" : "?";
+        setHandNumber(oppPlayerNum, 0);
+
+        tossChoiceCard.classList.add("hidden-panel");
+        p1Card.classList.toggle("hidden-panel", myNum !== 1);
+        p2Card.classList.toggle("hidden-panel", myNum !== 2);
+        setInputsEnabled(1, myNum === 1 && !myLocked);
+        setInputsEnabled(2, myNum === 2 && !myLocked);
+
+        actionBtn.classList.remove("hidden-panel", "next-round");
+        actionBtn.classList.toggle("ready-throw", !myLocked);
+        actionBtn.disabled = myLocked;
+        actionBtn.textContent = myLocked ? "Locked In • Waiting for Opponent..." : "Lock In Pick! (Enter)";
+
+        if (!myLocked) {
+          (myNum === 1 ? p1Input : p2Input).focus();
+        }
+        return;
+      }
+
+      if (state.phase === "p1") { // Phase 1 (Local 1P/2P): ONLY Player 1 is visible
+        handsStage.classList.add("solo");
+        p1Panel.classList.remove("hidden-panel", "winner");
+        p1Panel.classList.add("active-turn");
+        vsColumn.classList.add("hidden-panel");
+        p2Panel.classList.add("hidden-panel");
+        p2Panel.classList.remove("winner", "active-turn");
+
+        tossChoiceCard.classList.add("hidden-panel");
+        p1Card.classList.remove("hidden-panel");
+        p2Card.classList.add("hidden-panel");
+        setInputsEnabled(1, true);
+
+        actionBtn.classList.remove("hidden-panel", "ready-throw", "next-round");
+        actionBtn.disabled = false;
+        actionBtn.textContent = state.mode === "1p"
+          ? "Throw Hands! (Enter)"
+          : "Next: Player 2's Turn (Enter)";
+        p1Input.focus();
+        return;
+      }
+
+      if (state.phase === "p2") { // Phase 2 (Local 2P only): ONLY Player 2 is visible
+        handsStage.classList.add("solo");
+        p1Panel.classList.add("hidden-panel");
+        p1Panel.classList.remove("active-turn", "winner");
+        vsColumn.classList.add("hidden-panel");
+        p2Panel.classList.remove("hidden-panel", "winner");
+        p2Panel.classList.add("active-turn");
+
+        tossChoiceCard.classList.add("hidden-panel");
+        p1Card.classList.add("hidden-panel");
+        p2Card.classList.remove("hidden-panel");
+        setInputsEnabled(2, true);
+
+        actionBtn.classList.remove("hidden-panel", "next-round");
+        actionBtn.disabled = false;
+        actionBtn.classList.add("ready-throw");
+        actionBtn.textContent = "Throw Hands! (Enter)";
+        p2Input.focus();
+        return;
+      }
+
+      // Phases "animating", "toss_choice", "result", "innings_break", "match_over": show BOTH hands side-by-side
+      handsStage.classList.remove("solo");
+      p1Panel.classList.remove("hidden-panel", "active-turn");
+      vsColumn.classList.remove("hidden-panel");
+      p2Panel.classList.remove("hidden-panel", "active-turn");
+
+      p1Card.classList.add("hidden-panel");
+      p2Card.classList.add("hidden-panel");
+
+      if (state.phase === "toss_choice") { // Toss finished -> winner selects Bat or Ball
+        tossChoiceCard.classList.remove("hidden-panel");
+        const isCpuWinner = state.mode === "1p" && state.tossWinner === 2;
+        const isRemoteWinner = isOnline && state.tossWinner !== mp.myPlayer;
+        batBallRow.classList.toggle("hidden-panel", isCpuWinner || isRemoteWinner);
+
+        if (isCpuWinner) {
+          tossChoiceTitle.textContent = `Computer won the toss and chose to ${state.cpuTossSelection.toUpperCase()}!`;
+          tossChoiceSub.textContent = state.cpuTossSelection === "bat"
+            ? "Computer will bat first, and you will bowl first."
+            : "Computer will bowl first, and you will bat first!";
+          actionBtn.classList.remove("hidden-panel", "ready-throw");
+          actionBtn.disabled = false;
+          actionBtn.classList.add("next-round");
+          actionBtn.textContent = "Start 1st Innings (Enter)";
+        } else if (isRemoteWinner) {
+          const winnerLabel = getPlayerName(state.tossWinner);
+          tossChoiceTitle.textContent = `${winnerLabel} won the toss!`;
+          tossChoiceSub.textContent = `Waiting for ${winnerLabel} to choose Bat or Ball...`;
+          actionBtn.classList.add("hidden-panel");
+        } else {
+          const winnerLabel = getPlayerName(state.tossWinner);
+          tossChoiceTitle.textContent = `${winnerLabel} won the toss! Select Bat or Ball:`;
+          tossChoiceSub.textContent = "Choose whether you want to bat first or bowl first.";
+          actionBtn.classList.add("hidden-panel");
+        }
+        return;
+      }
+
+      tossChoiceCard.classList.add("hidden-panel");
+      actionBtn.classList.remove("hidden-panel");
+
+      if (state.phase === "animating") {
+        actionBtn.disabled = true;
+        actionBtn.classList.remove("next-round");
+        actionBtn.classList.add("ready-throw");
+        actionBtn.textContent = "Shaking...";
+        return;
+      }
+
+      if (isOnline) { // Online post-throw phases require both players to click Ready
+        const myReady = mp.myPlayer === 1 ? mp.p1Ready : mp.p2Ready;
+        actionBtn.disabled = myReady;
+        actionBtn.classList.remove("ready-throw");
+        actionBtn.classList.add("next-round");
+
+        if (myReady) {
+          actionBtn.textContent = `Waiting for ${mp.opponentName}...`;
+        } else if (state.phase === "innings_break") {
+          actionBtn.textContent = `Start 2nd Innings (Target: ${state.target}) — Enter`;
+        } else if (state.phase === "match_over") {
+          actionBtn.textContent = "Play Again (New Toss) — Enter";
+        } else {
+          actionBtn.textContent = "Next Ball — Enter";
+        }
+        return;
+      }
+
+      if (state.phase === "innings_break") {
+        actionBtn.disabled = false;
+        actionBtn.classList.remove("ready-throw");
+        actionBtn.classList.add("next-round");
+        actionBtn.textContent = `Start 2nd Innings (Target: ${state.target}) — Enter`;
+      } else if (state.phase === "match_over") {
+        actionBtn.disabled = false;
+        actionBtn.classList.remove("ready-throw");
+        actionBtn.classList.add("next-round");
+        actionBtn.textContent = "Play Again (New Toss) — Enter";
+      } else {
+        actionBtn.disabled = false;
+        actionBtn.classList.remove("ready-throw");
+        actionBtn.classList.add("next-round");
+        actionBtn.textContent = `Next Ball (${p1Name} Turn) — Enter`;
+      }
+    } // End renderPhaseUI function
+
+    function updatePlayerPick(playerNum, num) { // Updates stored pick, input value, badge, and SVG hands
+      const isP1 = playerNum === 1;
+      const inputEl = isP1 ? p1Input : p2Input;
+      const badgeEl = isP1 ? p1Badge : p2Badge;
+      const buttons = isP1 ? p1QuickButtons : p2QuickButtons;
+      const selectedClass = isP1 ? "selected-p1" : "selected-p2";
+
+      if (isP1) {
+        state.p1Number = num;
+      } else {
+        state.p2Number = num;
+      }
+
+      if (num === null) {
+        inputEl.value = "";
+        badgeEl.textContent = "?";
+        setHandNumber(playerNum, 0);
+        buttons.forEach((btn) => btn.classList.remove(selectedClass));
+        return;
+      }
+
+      inputEl.value = String(num);
+      inputEl.classList.remove("error");
+      badgeEl.textContent = String(num);
+      setHandNumber(playerNum, num);
+
+      buttons.forEach((btn) => {
+        btn.classList.toggle(selectedClass, Number(btn.dataset.num) === num);
+      });
+    } // End updatePlayerPick function
+
+    // ---------- 6. ONLINE MULTIPLAYER TRANSPORT (PEERJS + BROADCAST FALLBACK) ----------
+    function generateRoomCode() { // Generates a readable 5-char room code
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    } // End generateRoomCode
+
+    function setLobbyStatus(text, type = "") { // Updates online lobby status line
+      mpLobbyStatus.textContent = text;
+      mpLobbyStatus.classList.remove("error", "ok");
+      if (type) mpLobbyStatus.classList.add(type);
+    } // End setLobbyStatus
+
+    function getLocalOnlineName(fallback) { // Resolves display name for online multiplayer
+      const typed = mpNameInput.value.trim();
+      if (typed) return typed;
+      const acc = getCurrentAccount();
+      return acc ? acc.username : fallback;
+    } // End getLocalOnlineName
+
+    function sendMpMessage(payload) { // Sends JSON message over PeerJS or BroadcastChannel fallback
+      if (mp.usingFallback && mp.channel) {
+        mp.channel.postMessage({ sender: mp.role, payload });
+        return;
+      }
+      if (mp.conn && mp.conn.open) {
+        mp.conn.send(payload);
+      }
+    } // End sendMpMessage
+
+    function resetOnlineRoundFlags() { // Clears per-ball online lock & ready flags
+      mp.p1Locked = false;
+      mp.p2Locked = false;
+      mp.p1Ready = false;
+      mp.p2Ready = false;
+      mp.p2ReadySeq = 0;
+    } // End resetOnlineRoundFlags
+
+    function closeOnlineTransport() { // Cleans up PeerJS / BroadcastChannel connections
+      if (mp.conn) {
+        try { mp.conn.close(); } catch (e) {}
+        mp.conn = null;
+      }
+      if (mp.peer) {
+        try { mp.peer.destroy(); } catch (e) {}
+        mp.peer = null;
+      }
+      if (mp.channel) {
+        try { mp.channel.close(); } catch (e) {}
+        mp.channel = null;
+      }
+      mp.usingFallback = false;
+      mp.connected = false;
+      mp.hosting = false;
+      mp.joining = false;
+      mp.roomCode = "";
+      mp.role = null;
+      resetOnlineRoundFlags();
+      hostCreateRow.classList.remove("hidden-panel");
+      hostCodeRow.classList.add("hidden-panel");
+      createRoomBtn.disabled = false;
+      joinRoomBtn.disabled = false;
+    } // End closeOnlineTransport
+
+    function leaveOnlineRoom(showDisconnectedMsg = false) { // Disconnects from room and returns to lobby
+      closeOnlineTransport();
+      if (state.mode === "online") {
+        resetGame();
+        if (showDisconnectedMsg) {
+          setLobbyStatus("Opponent disconnected or room closed.", "error");
+          statusBanner.className = "status-banner info";
+          statusBanner.textContent = "Opponent disconnected. Create or join a room to play again.";
+        } else {
+          setLobbyStatus('Choose "Create Room" or enter a code to join.');
+        }
+      }
+    } // End leaveOnlineRoom
+
+    function handleIncomingMpMessage(msg) { // Dispatches all multiplayer messages from opponent
+      if (!msg || !msg.type) return;
+
+      if (msg.type === "HELLO" && mp.role === "host") { // Guest joined Host's room
+        mp.opponentName = msg.name || "Player 2";
+        mp.connected = true;
+        mp.hosting = false;
+        mp.seq = 1;
+        resetOnlineRoundFlags();
+        sendMpMessage({
+          type: "WELCOME",
+          hostName: mp.myName,
+          seq: mp.seq,
+          p1Choice: state.p1Choice
+        });
+        resetGame();
+        statusBanner.className = "status-banner p2-win";
+        statusBanner.textContent = `${mp.opponentName} joined! Toss: pick 0–5 and Lock In!`;
+        return;
+      }
+
+      if (msg.type === "WELCOME" && mp.role === "guest") { // Guest connected to Host
+        mp.opponentName = msg.hostName || "Player 1";
+        mp.connected = true;
+        mp.joining = false;
+        mp.seq = msg.seq || 1;
+        state.p1Choice = msg.p1Choice || "odd";
+        resetOnlineRoundFlags();
+        resetGame();
+        statusBanner.className = "status-banner p2-win";
+        statusBanner.textContent = `Connected to ${mp.opponentName}! Toss: pick 0–5 and Lock In!`;
+        return;
+      }
+
+      if (msg.type === "PARITY_UPDATE" && mp.role === "guest") { // Host toggled Odd/Even during Toss
+        if (state.stage === "toss" && msg.seq === mp.seq) {
+          state.p1Choice = msg.p1Choice;
+          refreshLabels();
+        }
+        return;
+      }
+
+      if (msg.type === "OPPONENT_LOCKED" && mp.role === "guest") { // Host locked in their pick
+        if (msg.seq === mp.seq && state.phase === "mp_pick") {
+          mp.p1Locked = true;
+          refreshLabels();
+          renderPhaseUI();
+          if (!mp.p2Locked) {
+            statusBanner.className = "status-banner info";
+            statusBanner.textContent = `${mp.opponentName} locked in! Pick 0–5 and press Lock In!`;
+          }
+        }
+        return;
+      }
+
+      if (msg.type === "PICK" && mp.role === "host") { // Guest locked in their number
+        if (msg.seq !== mp.seq || state.phase !== "mp_pick" || mp.p2Locked) return;
+        state.p2Number = msg.num;
+        mp.p2Locked = true;
+        refreshLabels();
+        renderPhaseUI();
+        if (mp.p1Locked) {
+          mpStartThrow();
+        } else {
+          statusBanner.className = "status-banner info";
+          statusBanner.textContent = `${mp.opponentName} locked in! Pick 0–5 and press Lock In!`;
+        }
+        return;
+      }
+
+      if (msg.type === "START_THROW" && mp.role === "guest") { // Both locked in -> reveal hands!
+        if (msg.seq !== mp.seq) return;
+        state.p1Choice = msg.p1Choice;
+        state.p1Number = msg.p1Number;
+        state.p2Number = msg.p2Number;
+        playRound();
+        return;
+      }
+
+      if (msg.type === "TOSS_CHOICE" && mp.role === "host") { // Guest won toss and picked Bat or Ball
+        if (msg.seq !== mp.seq || state.stage !== "toss_choice" || state.tossWinner !== 2) return;
+        mp.seq++;
+        sendMpMessage({ type: "APPLY_TOSS_CHOICE", seq: mp.seq, selection: msg.selection });
+        applyTossChoice(msg.selection);
+        return;
+      }
+
+      if (msg.type === "APPLY_TOSS_CHOICE" && mp.role === "guest") { // Sync Bat/Ball choice to Guest
+        if (state.stage !== "toss_choice") return;
+        mp.seq = msg.seq;
+        applyTossChoice(msg.selection);
+        return;
+      }
+
+      if (msg.type === "READY_STATUS" && mp.role === "guest") { // Host is ready to move to next ball/match
+        if (msg.seq === mp.seq) {
+          mp.p1Ready = true;
+          renderPhaseUI();
+        }
+        return;
+      }
+
+      if (msg.type === "READY_NEXT" && mp.role === "host") { // Guest is ready to move to next ball/match
+        if (msg.seq !== mp.seq) return;
+        mp.p2ReadySeq = msg.seq;
+        if (state.phase === "animating") return;
+        mp.p2Ready = true;
+        renderPhaseUI();
+        checkBothReadyToAdvance();
+        return;
+      }
+
+      if (msg.type === "ADVANCE_TURN" && mp.role === "guest") { // Host advances both players cleanly
+        mp.seq = msg.newSeq;
+        resetOnlineRoundFlags();
+        if (msg.action === "second_innings") {
+          startSecondInnings();
+        } else if (msg.action === "new_match") {
+          resetGame();
+        } else {
+          startNextTurn();
+        }
+        return;
+      }
+
+      if (msg.type === "RESTART_REQUEST" && mp.role === "host") { // Guest clicked New Match
+        if (state.phase === "animating") return;
+        mp.seq++;
+        resetOnlineRoundFlags();
+        sendMpMessage({ type: "RESTART_MATCH", newSeq: mp.seq });
+        resetGame();
+        return;
+      }
+
+      if (msg.type === "RESTART_MATCH" && mp.role === "guest") { // Host restarted match
+        mp.seq = msg.newSeq;
+        resetOnlineRoundFlags();
+        resetGame();
+      }
+    } // End handleIncomingMpMessage
+
+    function mpStartThrow() { // Host triggers synchronized 3-2-1 shake on both devices
+      sendMpMessage({
+        type: "START_THROW",
+        seq: mp.seq,
+        p1Number: state.p1Number,
+        p2Number: state.p2Number,
+        p1Choice: state.p1Choice
+      });
+      playRound();
+    } // End mpStartThrow
+
+    function checkBothReadyToAdvance() { // Host advances once both players clicked Next Ball / Play Again
+      if (mp.role !== "host") return;
+      if (!mp.p1Ready || !mp.p2Ready) return;
+      if (state.phase === "animating") return;
+
+      let action = "next_ball";
+      if (state.phase === "innings_break") action = "second_innings";
+      else if (state.phase === "match_over") action = "new_match";
+
+      mp.seq++;
+      resetOnlineRoundFlags();
+      sendMpMessage({ type: "ADVANCE_TURN", newSeq: mp.seq, action });
+
+      if (action === "second_innings") {
+        startSecondInnings();
+      } else if (action === "new_match") {
+        resetGame();
+      } else {
+        startNextTurn();
+      }
+    } // End checkBothReadyToAdvance
+
+    function setupBroadcastFallback(role, code) { // Same-browser multi-tab fallback when PeerJS is offline
+      if (typeof BroadcastChannel === "undefined") {
+        setLobbyStatus("Online library failed to load and BroadcastChannel is unsupported here.", "error");
+        createRoomBtn.disabled = false;
+        joinRoomBtn.disabled = false;
+        return;
+      }
+      mp.usingFallback = true;
+      mp.channel = new BroadcastChannel(`odd-or-eve-bc-${code}`);
+      mp.channel.onmessage = (ev) => {
+        if (!ev.data || ev.data.sender === mp.role) return;
+        handleIncomingMpMessage(ev.data.payload);
+      };
+
+      if (role === "host") {
+        hostCreateRow.classList.add("hidden-panel");
+        hostCodeRow.classList.remove("hidden-panel");
+        hostRoomCodeDisplay.textContent = code;
+        setLobbyStatus(`Offline fallback active (same browser tabs). Share code ${code}.`, "ok");
+      } else {
+        setLobbyStatus(`Connecting via browser channel to ${code}...`);
+        sendMpMessage({ type: "HELLO", name: mp.myName });
+      }
+    } // End setupBroadcastFallback
+
+    function createOnlineRoom() { // Host creates a 5-char room code via PeerJS
+      closeOnlineTransport();
+      const code = generateRoomCode();
+      mp.role = "host";
+      mp.myPlayer = 1;
+      mp.roomCode = code;
+      mp.myName = getLocalOnlineName("Player 1");
+      mp.hosting = true;
+      createRoomBtn.disabled = true;
+      joinRoomBtn.disabled = true;
+
+      if (typeof Peer === "undefined") {
+        setupBroadcastFallback("host", code);
+        return;
+      }
+
+      setLobbyStatus("Creating room...");
+      const peerId = `odd-or-eve-7f3-${code}`;
+      const peer = new Peer(peerId, {
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" }
+          ]
+        }
+      });
+      mp.peer = peer;
+
+      peer.on("open", () => {
+        hostCreateRow.classList.add("hidden-panel");
+        hostCodeRow.classList.remove("hidden-panel");
+        hostRoomCodeDisplay.textContent = code;
+        setLobbyStatus(`Room ${code} ready! Waiting for Player 2 to join...`, "ok");
+      });
+
+      peer.on("connection", (conn) => {
+        if (mp.conn && mp.conn.open) {
+          conn.close();
+          return;
+        }
+        mp.conn = conn;
+        conn.on("data", handleIncomingMpMessage);
+        conn.on("close", () => leaveOnlineRoom(true));
+        conn.on("error", () => leaveOnlineRoom(true));
+      });
+
+      peer.on("error", (err) => {
+        if (err && err.type === "unavailable-id") {
+          createOnlineRoom(); // Rare code collision -> retry automatically
+          return;
+        }
+        setLobbyStatus(`Could not host room (${err.type || "network error"}). Check internet or try again.`, "error");
+        closeOnlineTransport();
+      });
+    } // End createOnlineRoom
+
+    function joinOnlineRoom() { // Guest connects to Host's 5-char room code
+      const code = joinCodeInput.value.trim().toUpperCase();
+      if (code.length < 4) {
+        setLobbyStatus("Please enter the 5-character room code.", "error");
+        joinCodeInput.focus();
+        return;
+      }
+
+      closeOnlineTransport();
+      mp.role = "guest";
+      mp.myPlayer = 2;
+      mp.roomCode = code;
+      mp.myName = getLocalOnlineName("Player 2");
+      mp.joining = true;
+      createRoomBtn.disabled = true;
+      joinRoomBtn.disabled = true;
+
+      if (typeof Peer === "undefined") {
+        setupBroadcastFallback("guest", code);
+        return;
+      }
+
+      setLobbyStatus(`Joining room ${code}...`);
+      const peer = new Peer({
+        config: {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" }
+          ]
+        }
+      });
+      mp.peer = peer;
+
+      const connectTimeout = setTimeout(() => {
+        if (!mp.connected && mp.joining) {
+          setLobbyStatus(`Room "${code}" not found or timed out. Check the code and try again.`, "error");
+          closeOnlineTransport();
+        }
+      }, 12000);
+
+      peer.on("open", () => {
+        const conn = peer.connect(`odd-or-eve-7f3-${code}`, { reliable: true });
+        mp.conn = conn;
+
+        conn.on("open", () => {
+          clearTimeout(connectTimeout);
+          sendMpMessage({ type: "HELLO", name: mp.myName });
+        });
+
+        conn.on("data", handleIncomingMpMessage);
+        conn.on("close", () => {
+          clearTimeout(connectTimeout);
+          leaveOnlineRoom(true);
+        });
+        conn.on("error", () => {
+          clearTimeout(connectTimeout);
+          setLobbyStatus("Connection error while joining room.", "error");
+          closeOnlineTransport();
+        });
+      });
+
+      peer.on("error", (err) => {
+        clearTimeout(connectTimeout);
+        setLobbyStatus(`Could not join room (${err.type || "network error"}).`, "error");
+        closeOnlineTransport();
+      });
+    } // End joinOnlineRoom
+
+    createRoomBtn.addEventListener("click", createOnlineRoom);
+    cancelHostBtn.addEventListener("click", () => leaveOnlineRoom(false));
+    leaveRoomTopBtn.addEventListener("click", () => leaveOnlineRoom(false));
+    joinRoomBtn.addEventListener("click", joinOnlineRoom);
+
+    joinCodeInput.addEventListener("input", () => {
+      joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    });
+
+    joinCodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        joinOnlineRoom();
+      }
+    });
+
+    copyRoomBtn.addEventListener("click", () => {
+      if (!mp.roomCode) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(mp.roomCode).then(() => {
+          copyRoomBtn.textContent = "Copied!";
+          setTimeout(() => { copyRoomBtn.textContent = "Copy"; }, 1500);
+        }).catch(() => {});
+      }
+    });
+
+    // ---------- 7. MODE & ODD/EVEN HANDLERS ----------
+    function setMode(newMode) { // Switch between "1p", "2p", and "online"
+      if (state.phase === "animating") return;
+      if (state.mode === "online" && newMode !== "online") {
+        closeOnlineTransport();
+      }
+      state.mode = newMode;
+      mode1pBtn.classList.toggle("active", newMode === "1p");
+      mode2pBtn.classList.toggle("active", newMode === "2p");
+      modeOnlineBtn.classList.toggle("active", newMode === "online");
+      resetGame();
+    } // End setMode function
+
+    function setP1Choice(choice) { // Assigns Odd or Even to Player 1 during Toss
+      if (state.phase === "animating" || state.stage !== "toss") return;
+      if (state.mode === "online") {
+        if (!mp.connected || mp.myPlayer !== 1 || mp.p1Locked || mp.p2Locked) return;
+        state.p1Choice = choice;
+        sendMpMessage({ type: "PARITY_UPDATE", seq: mp.seq, p1Choice: choice });
+        refreshLabels();
+        return;
+      }
+      state.p1Choice = choice;
+      refreshLabels();
+    } // End setP1Choice function
+
+    function applyTossChoice(selection) { // Applies toss winner's Bat or Ball choice and begins 1st Innings
+      if (state.stage !== "toss_choice") return;
+      const winner = state.tossWinner;
+      const loser = winner === 1 ? 2 : 1;
+      state.battingPlayer = selection === "bat" ? winner : loser;
+      state.firstBatter = state.battingPlayer;
+      state.stage = "innings1";
+      state.ballNumber = 1;
+      refreshLabels();
+      startNextTurn();
+    } // End applyTossChoice function
+
+    function handleBatBallClick(selection) { // Handles local or online Bat/Ball button click
+      if (state.stage !== "toss_choice") return;
+      if (state.mode === "online") {
+        if (!mp.connected || state.tossWinner !== mp.myPlayer) return;
+        if (mp.role === "host") {
+          mp.seq++;
+          sendMpMessage({ type: "APPLY_TOSS_CHOICE", seq: mp.seq, selection });
+          applyTossChoice(selection);
+        } else {
+          sendMpMessage({ type: "TOSS_CHOICE", seq: mp.seq, selection });
+        }
+        return;
+      }
+      applyTossChoice(selection);
+    } // End handleBatBallClick
+
+    mode1pBtn.addEventListener("click", () => setMode("1p"));
+    mode2pBtn.addEventListener("click", () => setMode("2p"));
+    modeOnlineBtn.addEventListener("click", () => setMode("online"));
+    p1OddBtn.addEventListener("click", () => setP1Choice("odd"));
+    p1EvenBtn.addEventListener("click", () => setP1Choice("even"));
+    chooseBatBtn.addEventListener("click", () => handleBatBallClick("bat"));
+    chooseBallBtn.addEventListener("click", () => handleBatBallClick("ball"));
+
+    // ---------- 8. TYPING & QUICK BUTTON HANDLERS ----------
+    function canPlayerEditPick(playerNum) { // Checks whether playerNum may change their 0-5 pick right now
+      if (state.mode === "online") {
+        if (!mp.connected || state.phase !== "mp_pick" || playerNum !== mp.myPlayer) return false;
+        return playerNum === 1 ? !mp.p1Locked : !mp.p2Locked;
+      }
+      return state.phase === (playerNum === 1 ? "p1" : "p2");
+    } // End canPlayerEditPick
+
+    function updatePickStatusHint(playerNum, parsed) { // Updates live banner hint after typing or clicking 0-5
+      const actor = (state.mode === "1p" && playerNum === 1) ? "You show" : `${getPlayerName(playerNum)} shows`;
+      statusBanner.className = "status-banner info";
+      if (state.mode === "online") {
+        statusBanner.textContent = `${actor} ${parsed} — press Lock In Pick (Enter)!`;
+      } else if (state.mode === "2p" && playerNum === 1) {
+        statusBanner.textContent = `${actor} ${parsed} — press Next (Enter) for Player 2!`;
+      } else {
+        statusBanner.textContent = `${actor} ${parsed} — press Throw Hands (Enter)!`;
+      }
+    } // End updatePickStatusHint
+
+    function handleNumberInput(playerNum, inputEl) { // Validates and previews typed numbers (0-5)
+      if (!canPlayerEditPick(playerNum)) return;
+
+      const raw = inputEl.value.trim();
+      const currentVal = playerNum === 1 ? state.p1Number : state.p2Number;
+
+      if (raw === "") {
+        updatePlayerPick(playerNum, null);
+        return;
+      }
+
+      const latestChar = raw.slice(-1);
+      if (!/^[0-5]$/.test(latestChar)) {
+        inputEl.value = currentVal === null ? "" : String(currentVal);
+        inputEl.classList.remove("error");
+        void inputEl.offsetWidth;
+        inputEl.classList.add("error");
+        statusBanner.className = "status-banner info";
+        statusBanner.textContent = "Please type a number from 0 to 5.";
+        return;
+      }
+
+      const parsed = Number(latestChar);
+      updatePlayerPick(playerNum, parsed);
+      updatePickStatusHint(playerNum, parsed);
+    } // End handleNumberInput function
+
+    p1Input.addEventListener("input", () => handleNumberInput(1, p1Input));
+    p2Input.addEventListener("input", () => handleNumberInput(2, p2Input));
+
+    p1QuickButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!canPlayerEditPick(1)) return;
+        const num = Number(btn.dataset.num);
+        updatePlayerPick(1, num);
+        updatePickStatusHint(1, num);
+      });
+    });
+
+    p2QuickButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!canPlayerEditPick(2)) return;
+        const num = Number(btn.dataset.num);
+        updatePlayerPick(2, num);
+        updatePickStatusHint(2, num);
+      });
+    });
+
+    // ---------- 9. TURN FLOW, ANIMATION, AND SCORING ----------
+    function triggerInvalidInput(inputEl, message) { // Shakes input and prompts user to pick 0-5
+      inputEl.classList.remove("error");
+      void inputEl.offsetWidth;
+      inputEl.classList.add("error");
+      inputEl.focus();
+      statusBanner.className = "status-banner info";
+      statusBanner.textContent = message;
+    } // End triggerInvalidInput function
+
+    function startNextTurn() { // Prepares a fresh Toss or Ball turn
+      state.p1Number = null;
+      state.p2Number = null;
+      vsCircle.textContent = "VS";
+      vsCircle.classList.remove("out-circle", "runs-circle");
+      sumReadout.textContent = "";
+      p1HandWrap.classList.remove("revealed");
+      p2HandWrap.classList.remove("revealed");
+      updatePlayerPick(1, null);
+      updatePlayerPick(2, null);
+
+      if (state.mode === "online") {
+        resetOnlineRoundFlags();
+        state.phase = mp.connected ? "mp_pick" : "mp_lobby";
+        refreshLabels();
+        renderPhaseUI();
+
+        statusBanner.className = "status-banner info";
+        if (!mp.connected) {
+          statusBanner.textContent = "Create or join a room below to play Online Multiplayer!";
+        } else if (state.stage === "toss") {
+          statusBanner.textContent = `Toss — pick 0–5 and Lock In! (You are ${getRoleText(mp.myPlayer)})`;
+        } else {
+          const myRole = state.battingPlayer === mp.myPlayer ? "Batting" : "Bowling";
+          const inningsText = state.stage === "innings1" ? "1st Innings" : "2nd Innings";
+          statusBanner.textContent = `${inningsText} (You: ${myRole}) — pick 0–5 and Lock In!`;
+        }
+        return;
+      }
+
+      state.phase = "p1";
+      refreshLabels();
+      renderPhaseUI();
+
+      statusBanner.className = "status-banner info";
+      if (state.stage === "toss") {
+        statusBanner.textContent = state.mode === "1p"
+          ? "Toss: type 0–5 to show on your hand!"
+          : `Toss — ${getPlayerName(1)}'s turn: type 0–5 to show on your hand!`;
+      } else {
+        const p1Role = state.battingPlayer === 1 ? "Batting" : "Bowling";
+        const inningsText = state.stage === "innings1" ? "1st Innings" : "2nd Innings";
+        statusBanner.textContent = state.mode === "1p"
+          ? `${inningsText} (${getPlayerName(1)}: ${p1Role}) — pick 0–5!`
+          : `${inningsText} — ${getPlayerName(1)} (${p1Role}): pick 0–5!`;
+      }
+    } // End startNextTurn function
+
+    function startSecondInnings() { // Transitions from 1st Innings break into 2nd Innings chase
+      state.battingPlayer = state.firstBatter === 1 ? 2 : 1;
+      state.stage = "innings2";
+      state.ballNumber = 1;
+      startNextTurn();
+    } // End startSecondInnings function
+
+    function handlePrimaryAction() { // Handles Next Turn, Throw Hands, Online Lock-In, Innings transitions, and Play Again
+      if (state.phase === "animating") return;
+
+      if (state.mode === "online") {
+        if (!mp.connected) return;
+
+        if (state.phase === "mp_pick") {
+          const myNum = mp.myPlayer;
+          const myPick = myNum === 1 ? state.p1Number : state.p2Number;
+          const myInput = myNum === 1 ? p1Input : p2Input;
+
+          if (myNum === 1 ? mp.p1Locked : mp.p2Locked) return;
+          if (myPick === null) {
+            triggerInvalidInput(myInput, "Please type or click a number (0–5) before locking in!");
+            return;
+          }
+
+          if (mp.role === "host") {
+            mp.p1Locked = true;
+            sendMpMessage({ type: "OPPONENT_LOCKED", seq: mp.seq, locked: true });
+            refreshLabels();
+            renderPhaseUI();
+            if (mp.p2Locked) {
+              mpStartThrow();
+            } else {
+              statusBanner.className = "status-banner info";
+              statusBanner.textContent = `Locked in ${myPick}! Waiting for ${mp.opponentName}...`;
+            }
+          } else {
+            mp.p2Locked = true;
+            sendMpMessage({ type: "PICK", seq: mp.seq, num: myPick });
+            refreshLabels();
+            renderPhaseUI();
+            if (!mp.p1Locked) {
+              statusBanner.className = "status-banner info";
+              statusBanner.textContent = `Locked in ${myPick}! Waiting for ${mp.opponentName}...`;
+            } else {
+              statusBanner.className = "status-banner info";
+              statusBanner.textContent = `Locked in ${myPick}! Starting throw...`;
+            }
+          }
+          return;
+        }
+
+        if (state.phase === "result" || state.phase === "innings_break" || state.phase === "match_over") {
+          if (mp.role === "host") {
+            if (mp.p1Ready) return;
+            mp.p1Ready = true;
+            sendMpMessage({ type: "READY_STATUS", seq: mp.seq, hostReady: true });
+            renderPhaseUI();
+            checkBothReadyToAdvance();
+          } else {
+            if (mp.p2Ready) return;
+            mp.p2Ready = true;
+            sendMpMessage({ type: "READY_NEXT", seq: mp.seq });
+            renderPhaseUI();
+          }
+          return;
+        }
+        return;
+      }
+
+      if (state.phase === "p1") { // Player 1's turn (1P / 2P Local)
+        if (state.p1Number === null) {
+          const p1Text = state.mode === "1p" ? "Please" : `${getPlayerName(1)}: please`;
+          triggerInvalidInput(p1Input, `${p1Text} type or click a number (0–5) first!`);
+          return;
+        }
+
+        if (state.mode === "1p") {
+          state.p2Number = Math.floor(Math.random() * 6);
+          playRound();
+        } else {
+          state.phase = "p2";
+          renderPhaseUI();
+          const p2Role = state.stage === "toss" ? "Toss" : (state.battingPlayer === 2 ? "Batting" : "Bowling");
+          statusBanner.className = "status-banner info";
+          statusBanner.textContent = `Player 2 (${p2Role}): type 0–5 to show on your hand, then press Throw!`;
+        }
+        return;
+      }
+
+      if (state.phase === "p2") { // Player 2's turn (2P Local mode)
+        if (state.p2Number === null) {
+          triggerInvalidInput(p2Input, "Player 2: please type or click a number (0–5) first!");
+          return;
+        }
+        playRound();
+        return;
+      }
+
+      if (state.phase === "toss_choice") {
+        if (state.mode === "1p" && state.tossWinner === 2 && state.cpuTossSelection) {
+          applyTossChoice(state.cpuTossSelection);
+        }
+        return;
+      }
+
+      if (state.phase === "innings_break") {
+        startSecondInnings();
+        return;
+      }
+
+      if (state.phase === "match_over") {
+        resetGame();
+        return;
+      }
+
+      if (state.phase === "result") {
+        startNextTurn();
+      }
+    } // End handlePrimaryAction function
+
+    actionBtn.addEventListener("click", handlePrimaryAction);
+
+    document.addEventListener("keydown", (e) => { // Global keyboard shortcut
+      if (!authScreen.classList.contains("hidden-panel")) return; // Ignore while on login/signup screen
+      if (activeAppTab !== "odd_even") return; // Only handle Odd or Eve Enter shortcut on Odd or Eve tab
+      if (document.activeElement === mpNameInput || document.activeElement === joinCodeInput) return; // Ignore in lobby inputs
+      if (state.phase === "animating") return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handlePrimaryAction();
+      }
+    });
+
+    function popScore(el) { // Plays pop scale animation on whichever score increased
+      el.classList.remove("pop");
+      void el.offsetWidth;
+      el.classList.add("pop");
+      setTimeout(() => el.classList.remove("pop"), 260);
+    } // End popScore function
+
+    function playRound() { // Shows both hands side-by-side and runs 3-2-1 shake countdown
+      state.phase = "animating";
+      renderPhaseUI();
+
+      p1Badge.textContent = "?";
+      p2Badge.textContent = "?";
+      sumReadout.textContent = "";
+      setHandNumber(1, 0);
+      setHandNumber(2, 0);
+      p1HandWrap.classList.add("shaking");
+      p2HandWrap.classList.add("shaking");
+
+      const countdownSteps = ["3...", "2...", "1..."];
+      let stepIndex = 0;
+
+      vsCircle.textContent = countdownSteps[0];
+      statusBanner.className = "status-banner info";
+      statusBanner.textContent = "Shaking hands...";
+
+      const timer = setInterval(() => {
+        stepIndex++;
+        if (stepIndex < countdownSteps.length) {
+          vsCircle.textContent = countdownSteps[stepIndex];
+        } else {
+          clearInterval(timer);
+          revealResult();
+        }
+      }, 340);
+    } // End playRound function
+
+    function revealResult() { // Opens both hands and resolves either the Toss or the current Innings ball
+      const n1 = state.p1Number;
+      const n2 = state.p2Number;
+
+      p1HandWrap.classList.remove("shaking");
+      p2HandWrap.classList.remove("shaking");
+
+      setHandNumber(1, n1);
+      setHandNumber(2, n2);
+
+      p1HandWrap.classList.add("revealed");
+      p2HandWrap.classList.add("revealed");
+
+      p1Badge.textContent = String(n1);
+      p2Badge.textContent = String(n2);
+
+      if (state.stage === "toss") { // Resolve the Odd or Eve Toss
+        const total = n1 + n2;
+        const resultType = total % 2 === 0 ? "even" : "odd";
+        const p1WonToss = resultType === state.p1Choice;
+
+        vsCircle.textContent = String(total);
+        sumReadout.textContent = `${n1} + ${n2} = ${total} (${resultType.toUpperCase()})`;
+
+        state.tossWinner = p1WonToss ? 1 : 2;
+        state.stage = "toss_choice";
+        state.phase = "toss_choice";
+
+        if (p1WonToss) {
+          p1Panel.classList.add("winner");
+          statusBanner.className = "status-banner p1-win";
+          statusBanner.textContent = `Total is ${resultType.toUpperCase()} — ${getPlayerName(1)} won the toss! Choose Bat or Ball.`;
+        } else {
+          p2Panel.classList.add("winner");
+          statusBanner.className = "status-banner p2-win";
+          if (state.mode === "1p") {
+            state.cpuTossSelection = Math.random() < 0.5 ? "bat" : "ball";
+            statusBanner.textContent = `Total is ${resultType.toUpperCase()} — Computer won the toss and chose to ${state.cpuTossSelection.toUpperCase()}!`;
+          } else {
+            statusBanner.textContent = `Total is ${resultType.toUpperCase()} — ${getPlayerName(2)} won the toss! Choose Bat or Ball.`;
+          }
+        }
+
+        refreshLabels();
+        renderPhaseUI();
+        return;
+      }
+
+      // Resolve a ball during 1st Innings or 2nd Innings
+      const batterNum = state.battingPlayer === 1 ? n1 : n2;
+      const bowlerNum = state.battingPlayer === 1 ? n2 : n1;
+      const batterName = getPlayerName(state.battingPlayer);
+      const bowlerPlayer = state.battingPlayer === 1 ? 2 : 1;
+      const bowlerName = getPlayerName(bowlerPlayer);
+      const isOut = batterNum === bowlerNum;
+
+      if (isOut) {
+        vsCircle.textContent = "OUT!";
+        vsCircle.classList.add("out-circle");
+        sumReadout.textContent = `Both showed ${batterNum}!`;
+
+        const myNum = state.mode === "online" ? mp.myPlayer : 1;
+        const batterRunsNow = state.battingPlayer === 1 ? state.p1Runs : state.p2Runs;
+        if (state.battingPlayer === myNum && state.ballNumber === 1 && batterRunsNow === 0) {
+          unlockBadges(["golden_duck"]);
+        }
+
+        if (state.stage === "innings1") {
+          const firstRuns = state.firstBatter === 1 ? state.p1Runs : state.p2Runs;
+          state.target = firstRuns + 1;
+          state.phase = "innings_break";
+          if (state.mode === "online" && mp.role === "host" && mp.p2ReadySeq === mp.seq) {
+            mp.p2Ready = true;
+          }
+          (bowlerPlayer === 1 ? p1Panel : p2Panel).classList.add("winner");
+          statusBanner.className = `status-banner ${bowlerPlayer === 1 ? "p1-win" : "p2-win"}`;
+          statusBanner.textContent = `OUT! ${batterName} scored ${firstRuns} run${firstRuns === 1 ? "" : "s"}. ${bowlerName} needs ${state.target} to win!`;
+        } else {
+          const firstRuns = state.firstBatter === 1 ? state.p1Runs : state.p2Runs;
+          const secondRuns = state.battingPlayer === 1 ? state.p1Runs : state.p2Runs;
+          state.stage = "match_over";
+          state.phase = "match_over";
+          if (state.mode === "online" && mp.role === "host" && mp.p2ReadySeq === mp.seq) {
+            mp.p2Ready = true;
+          }
+
+          if (secondRuns < firstRuns) {
+            const margin = firstRuns - secondRuns;
+            (state.firstBatter === 1 ? p1Panel : p2Panel).classList.add("winner");
+            statusBanner.className = `status-banner ${state.firstBatter === 1 ? "p1-win" : "p2-win"}`;
+            statusBanner.textContent = `OUT! ${getPlayerName(state.firstBatter)} wins by ${margin} run${margin === 1 ? "" : "s"}!`;
+            recordMatchOutcome(state.firstBatter);
+          } else {
+            statusBanner.className = "status-banner info";
+            statusBanner.textContent = `OUT! Scores are tied at ${firstRuns}–${secondRuns}! Match Drawn!`;
+            recordMatchOutcome(null);
+          }
+        }
+
+        refreshLabels();
+        renderPhaseUI();
+        return;
+      }
+
+      // Not out -> If batter kept 0, add the other player's number; otherwise add batter's number!
+      const usedZeroRule = batterNum === 0;
+      const runsScored = usedZeroRule ? bowlerNum : batterNum;
+
+      if (state.battingPlayer === 1) {
+        state.p1Runs += runsScored;
+        p1ScoreEl.textContent = String(state.p1Runs);
+        popScore(p1ScoreEl);
+        p1Panel.classList.add("winner");
+      } else {
+        state.p2Runs += runsScored;
+        p2ScoreEl.textContent = String(state.p2Runs);
+        popScore(p2ScoreEl);
+        p2Panel.classList.add("winner");
+      }
+
+      vsCircle.textContent = `+${runsScored}`;
+      vsCircle.classList.add("runs-circle");
+      sumReadout.textContent = usedZeroRule
+        ? `${batterName} kept 0 → gets ${bowlerName}'s ${runsScored} run${runsScored === 1 ? "" : "s"}!`
+        : `${batterName} scored ${runsScored} run${runsScored === 1 ? "" : "s"}!`;
+
+      const currentBatterRuns = state.battingPlayer === 1 ? state.p1Runs : state.p2Runs;
+      const myNumForBall = state.mode === "online" ? mp.myPlayer : 1;
+      if (state.battingPlayer === myNumForBall) {
+        const ballBadges = [];
+        if (usedZeroRule && runsScored === 5) ballBadges.push("zero_hero");
+        if (currentBatterRuns >= 25) ballBadges.push("rising_star");
+        if (currentBatterRuns >= 50) ballBadges.push("half_century");
+        if (ballBadges.length) unlockBadges(ballBadges);
+      }
+
+      if (state.stage === "innings2" && currentBatterRuns >= state.target) {
+        state.stage = "match_over";
+        state.phase = "match_over";
+        if (state.mode === "online" && mp.role === "host" && mp.p2ReadySeq === mp.seq) {
+          mp.p2Ready = true;
+        }
+        statusBanner.className = `status-banner ${state.battingPlayer === 1 ? "p1-win" : "p2-win"}`;
+        statusBanner.textContent = `Target chased! ${batterName} wins with ${currentBatterRuns} runs!`;
+        recordMatchOutcome(state.battingPlayer);
+        refreshLabels();
+        renderPhaseUI();
+        return;
+      }
+
+      statusBanner.className = `status-banner ${state.battingPlayer === 1 ? "p1-win" : "p2-win"}`;
+      statusBanner.textContent = `${batterName} scores ${runsScored}! Total: ${currentBatterRuns}${state.stage === "innings2" ? ` (Target: ${state.target})` : ""}.`;
+      state.ballNumber++;
+      state.phase = "result";
+      if (state.mode === "online" && mp.role === "host" && mp.p2ReadySeq === mp.seq) {
+        mp.p2Ready = true;
+      }
+      refreshLabels();
+      renderPhaseUI();
+    } // End revealResult function
+
+    function resetGame() { // Resets the entire match back to a fresh Odd or Eve Toss
+      if (state.phase === "animating") return;
+      state.stage = "toss";
+      state.tossWinner = null;
+      state.cpuTossSelection = null;
+      state.battingPlayer = null;
+      state.firstBatter = null;
+      state.target = null;
+      state.ballNumber = 1;
+      state.p1Runs = 0;
+      state.p2Runs = 0;
+      refreshLabels();
+      startNextTurn();
+    } // End resetGame function
+
+    resetBtn.addEventListener("click", () => {
+      if (state.phase === "animating") return;
+      if (state.mode === "online" && mp.connected) {
+        if (mp.role === "host") {
+          mp.seq++;
+          resetOnlineRoundFlags();
+          sendMpMessage({ type: "RESTART_MATCH", newSeq: mp.seq });
+          resetGame();
+        } else {
+          sendMpMessage({ type: "RESTART_REQUEST" });
+        }
+        return;
+      }
+      resetGame();
+    });
+
+    // ---------- 10. COMBINED 7F TAB SWITCHER & LADDOO GUESSING GAME (7F4.py) ----------
+    let activeAppTab = "odd_even";
+    const navOddEvenBtn = document.getElementById("navOddEvenBtn");
+    const navLaddooBtn = document.getElementById("navLaddooBtn");
+    const navProfileBtn = document.getElementById("navProfileBtn");
+    const oddEvenSection = document.getElementById("oddEvenSection");
+    const laddooSection = document.getElementById("laddooSection");
+    const profilePageSection = document.getElementById("profilePageSection");
+    const page6OddEvenBtn = document.getElementById("page6OddEvenBtn");
+    const page6LaddooBtn = document.getElementById("page6LaddooBtn");
+
+    function switchAppTab(tab) {
+      activeAppTab = tab;
+      navOddEvenBtn.classList.toggle("active", tab === "odd_even");
+      navLaddooBtn.classList.toggle("active", tab === "laddoo");
+      navProfileBtn.classList.toggle("active", tab === "profile");
+      oddEvenSection.classList.toggle("hidden-panel", tab !== "odd_even");
+      laddooSection.classList.toggle("hidden-panel", tab !== "laddoo");
+      profilePageSection.classList.toggle("hidden-panel", tab !== "profile");
+    }
+
+    navOddEvenBtn.addEventListener("click", () => switchAppTab("odd_even"));
+    navLaddooBtn.addEventListener("click", () => switchAppTab("laddoo"));
+    navProfileBtn.addEventListener("click", () => switchAppTab("profile"));
+    page6OddEvenBtn.addEventListener("click", () => switchAppTab("odd_even"));
+    page6LaddooBtn.addEventListener("click", () => switchAppTab("laddoo"));
+
+    // Laddoo Guessing Game Logic (from mandalapu nandan 7F4.py)
+    const laddoo1pBtn = document.getElementById("laddoo1pBtn");
+    const laddoo2pBtn = document.getElementById("laddoo2pBtn");
+    const laddooIcons = document.getElementById("laddooIcons");
+    const laddooStatus = document.getElementById("laddooStatus");
+    const laddooGuessCounter = document.getElementById("laddooGuessCounter");
+    const laddooInput = document.getElementById("laddooInput");
+    const laddooSubmitBtn = document.getElementById("laddooSubmitBtn");
+    const laddooResetBtn = document.getElementById("laddooResetBtn");
+    const laddooQuickGrid = document.getElementById("laddooQuickGrid");
+
+    const laddoo = {
+      mode: "1p", // "1p" (AI hides) or "2p" (Player 1 hides, Player 2 guesses)
+      phase: "guess", // "hide", "guess", or "won"
+      secret: 1,
+      guesses: 0,
+      low: 1,
+      high: 20
+    };
+
+    function buildLaddooGrid() {
+      laddooQuickGrid.innerHTML = "";
+      for (let n = 1; n <= 20; n++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "laddoo-btn-num";
+        btn.textContent = String(n);
+        btn.dataset.num = String(n);
+        btn.addEventListener("click", () => {
+          if (laddoo.phase === "won") return;
+          laddooInput.value = String(n);
+          submitLaddooAction();
+        });
+        laddooQuickGrid.appendChild(btn);
+      }
+    }
+
+    function updateLaddooGridUI() {
+      const btns = laddooQuickGrid.querySelectorAll(".laddoo-btn-num");
+      btns.forEach((btn) => {
+        const n = Number(btn.dataset.num);
+        btn.classList.remove("eliminated", "found");
+        btn.disabled = laddoo.phase === "won";
+        if (laddoo.phase === "guess" && (n < laddoo.low || n > laddoo.high)) {
+          btn.classList.add("eliminated");
+          btn.disabled = true;
+        }
+        if (laddoo.phase === "won" && n === laddoo.secret) {
+          btn.classList.add("found");
+        }
+      });
+      laddooGuessCounter.textContent = laddoo.phase === "hide"
+        ? "Player 1: Pick 1–20 to hide in the tiffin box!"
+        : `Guesses: ${laddoo.guesses} • Possible Range: ${laddoo.low}–${laddoo.high}`;
+    }
+
+    function resetLaddooGame() {
+      laddoo.guesses = 0;
+      laddoo.low = 1;
+      laddoo.high = 20;
+      laddooInput.value = "";
+      if (laddoo.mode === "2p") {
+        laddoo.phase = "hide";
+        laddoo.secret = null;
+        laddooIcons.textContent = "🥡 🤫";
+        laddooStatus.className = "status-banner info";
+        laddooStatus.textContent = "Player 1: hide 1 to 20 laddoos in the tiffin box!";
+        laddooSubmitBtn.textContent = "Hide Laddoos (Enter)";
+      } else {
+        laddoo.phase = "guess";
+        laddoo.secret = Math.floor(Math.random() * 20) + 1;
+        laddooIcons.textContent = "🥡 🔒";
+        laddooStatus.className = "status-banner info";
+        laddooStatus.textContent = "I have hidden some laddoos in a tiffin box. Guess how many, from 1 to 20!";
+        laddooSubmitBtn.textContent = "Check Guess (Enter)";
+      }
+      updateLaddooGridUI();
+    }
+
+    function submitLaddooAction() {
+      if (laddoo.phase === "won") {
+        resetLaddooGame();
+        return;
+      }
+      const val = Number(laddooInput.value.trim());
+      if (!Number.isInteger(val) || val < 1 || val > 20) {
+        laddooStatus.className = "status-banner p1-win";
+        laddooStatus.textContent = "Please enter a whole number between 1 and 20.";
+        laddooInput.focus();
+        return;
+      }
+
+      if (laddoo.phase === "hide") {
+        laddoo.secret = val;
+        laddoo.phase = "guess";
+        laddooInput.value = "";
+        laddooIcons.textContent = "🥡 🔒";
+        laddooStatus.className = "status-banner info";
+        laddooStatus.textContent = "Laddoos hidden! Player 2: guess how many, from 1 to 20!";
+        laddooSubmitBtn.textContent = "Check Guess (Enter)";
+        updateLaddooGridUI();
+        laddooInput.focus();
+        return;
+      }
+
+      laddoo.guesses++;
+      laddooInput.value = "";
+      if (val < laddoo.secret) {
+        laddoo.low = Math.max(laddoo.low, val + 1);
+        laddooStatus.className = "status-banner info";
+        laddooStatus.textContent = "More laddoos than that!";
+      } else if (val > laddoo.secret) {
+        laddoo.high = Math.min(laddoo.high, val - 1);
+        laddooStatus.className = "status-banner info";
+        laddooStatus.textContent = "Fewer laddoos than that!";
+      } else {
+        laddoo.phase = "won";
+        const unit = laddoo.guesses === 1 ? "guess" : "guesses";
+        laddooIcons.textContent = "🟡 ".repeat(laddoo.secret).trim();
+        laddooStatus.className = "status-banner p2-win";
+        laddooStatus.textContent = `You got it in ${laddoo.guesses} ${unit}! (${laddoo.secret} laddoos!)`;
+        laddooSubmitBtn.textContent = "Play Again (Enter)";
+        if (laddoo.guesses <= 3) unlockBadges(["laddoo_master"], true);
+      }
+      updateLaddooGridUI();
+    }
+
+    laddoo1pBtn.addEventListener("click", () => {
+      laddoo.mode = "1p";
+      laddoo1pBtn.classList.add("active");
+      laddoo2pBtn.classList.remove("active");
+      resetLaddooGame();
+    });
+    laddoo2pBtn.addEventListener("click", () => {
+      laddoo.mode = "2p";
+      laddoo2pBtn.classList.add("active");
+      laddoo1pBtn.classList.remove("active");
+      resetLaddooGame();
+    });
+    laddooSubmitBtn.addEventListener("click", submitLaddooAction);
+    laddooResetBtn.addEventListener("click", resetLaddooGame);
+    laddooInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitLaddooAction();
+      }
+    });
+
+    // ---------- 11. STARTUP INITIALIZATION ----------
+    buildLaddooGrid();
+    resetLaddooGame();
+    renderSavedAccountsUI(); // Populate returning user banner & saved accounts on startup
+    switchAuthTab("login"); // Start on the Login / Create Account screen
+    refreshLabels();
+    startNextTurn();
+  </script> <!-- End of JavaScript -->
+</body> <!-- End of webpage body -->
+</html> <!-- End of HTML document -->

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroCraft Studio — Build &amp; Fly Your Plane</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="viewport"></canvas>
+
+  <!-- HANGAR BUILDER UI -->
+  <div id="hangar-ui" class="overlay">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">AC</div>
+        <div>
+          <h1>AeroCraft Studio</h1>
+          <span class="subtitle">3D Aircraft Workshop &amp; Flight Simulator</span>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <label class="plane-name-wrap">
+          <span>Craft Name</span>
+          <input id="plane-name" type="text" maxlength="28" value="Skyhopper MK-I" />
+        </label>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-markers" class="btn btn-ghost active" title="Show Center of Mass, Lift, and Thrust">
+          CoM / CoL
+        </button>
+        <button id="btn-test-engine" class="btn btn-ghost" title="Spin props or fire jet afterburner in hangar">
+          Test Engine
+        </button>
+        <button id="btn-randomize" class="btn btn-ghost" title="Generate a random aircraft">
+          Randomize
+        </button>
+        <button id="btn-mute-hangar" class="btn btn-ghost" title="Toggle Audio">
+          Sound: On
+        </button>
+        <button id="btn-fly-air" class="btn btn-secondary" title="Launch airborne over the bay">
+          Air Launch
+        </button>
+        <button id="btn-fly-runway" class="btn btn-primary">
+          Take Off (Runway)
+        </button>
+      </div>
+    </header>
+
+    <div class="hangar-body">
+      <!-- Left Builder Panel -->
+      <aside class="panel panel-left">
+        <nav class="tabs" id="builder-tabs">
+          <button class="tab active" data-tab="airframe">Airframe</button>
+          <button class="tab" data-tab="wings">Wings</button>
+          <button class="tab" data-tab="engine">Engine</button>
+          <button class="tab" data-tab="gear">Gear &amp; Paint</button>
+          <button class="tab" data-tab="presets">Presets</button>
+        </nav>
+
+        <div id="tab-content" class="tab-content"></div>
+      </aside>
+
+      <!-- Center Hangar Hint -->
+      <div class="hangar-hint">
+        Drag to orbit &bull; Scroll to zoom &bull; Slide wings fore/aft to tune pitch balance
+      </div>
+
+      <!-- Right Aerodynamics Panel -->
+      <aside class="panel panel-right">
+        <div class="panel-header">
+          <h2>Flight Engineering</h2>
+          <span id="stability-badge" class="pill good">Balanced</span>
+        </div>
+
+        <p id="stability-tip" class="tip-box"></p>
+
+        <div class="marker-legend">
+          <span><i class="dot dot-com"></i> CoM (Mass)</span>
+          <span><i class="dot dot-col"></i> CoL (Lift)</span>
+          <span><i class="dot dot-cot"></i> CoT (Thrust)</span>
+        </div>
+
+        <div class="balance-bar-wrap">
+          <div class="balance-labels">
+            <span>Tail-Heavy</span>
+            <span>Ideal Margin</span>
+            <span>Nose-Heavy</span>
+          </div>
+          <div class="balance-track">
+            <div class="balance-ideal"></div>
+            <div id="balance-pin" class="balance-pin"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="stats-grid"></div>
+
+        <div id="special-badges" class="special-badges"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- FLIGHT HUD -->
+  <div id="flight-hud" class="overlay hidden">
+    <header class="hud-topbar">
+      <div class="hud-left-group">
+        <button id="btn-back-hangar" class="btn btn-ghost">
+          &larr; Hangar
+        </button>
+        <div class="hud-craft-title" id="hud-craft-name">Skyhopper MK-I</div>
+      </div>
+
+      <div class="hud-center-group">
+        <button id="btn-challenge" class="btn btn-accent">
+          Start Ring Challenge (12 Rings)
+        </button>
+        <div id="challenge-status" class="challenge-pill hidden">
+          <span id="challenge-rings">0 / 12</span>
+          <span id="challenge-timer">0.0s</span>
+        </div>
+        <div id="heading-tape" class="heading-tape">HDG 000&deg;</div>
+      </div>
+
+      <div class="hud-right-group">
+        <button id="btn-camera" class="btn btn-ghost">Cam: Chase (C)</button>
+        <button id="btn-gear" class="btn btn-ghost hidden">Gear: Down (G)</button>
+        <button id="btn-reset-runway" class="btn btn-ghost">Runway (R)</button>
+        <button id="btn-reset-air" class="btn btn-ghost">Air Drop</button>
+        <button id="btn-mute-flight" class="btn btn-ghost">Sound: On</button>
+      </div>
+    </header>
+
+    <!-- Center Artificial Horizon -->
+    <div class="hud-center-reticle">
+      <svg id="horizon-svg" viewBox="-120 -120 240 240" width="220" height="220">
+        <defs>
+          <clipPath id="hud-clip">
+            <circle cx="0" cy="0" r="96" />
+          </clipPath>
+        </defs>
+        <circle cx="0" cy="0" r="98" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5" />
+        <g clip-path="url(#hud-clip)">
+          <g id="horizon-group">
+            <line x1="-90" y1="0" x2="-24" y2="0" stroke="#38bdf8" stroke-width="2" />
+            <line x1="24" y1="0" x2="90" y2="0" stroke="#38bdf8" stroke-width="2" />
+            <line x1="-45" y1="-30" x2="45" y2="-30" stroke="rgba(56,189,248,0.55)" stroke-width="1.2" stroke-dasharray="6 6" />
+            <line x1="-45" y1="30" x2="45" y2="30" stroke="rgba(251,191,36,0.55)" stroke-width="1.2" stroke-dasharray="6 6" />
+          </g>
+        </g>
+        <!-- Fixed Aircraft Bore Sight -->
+        <path d="M -22 0 L -8 0 L -4 6 L 0 0 L 4 6 L 8 0 L 22 0" fill="none" stroke="#facc15" stroke-width="2.2" />
+      </svg>
+
+      <div id="stall-alert" class="alert-banner danger hidden">STALL WARNING &mdash; NOSE DOWN / ADD THROTTLE</div>
+      <div id="thermal-alert" class="alert-banner thermal hidden">THERMAL UPDRAFT &uarr;</div>
+      <div id="crash-alert" class="alert-banner crash hidden">
+        <span id="crash-reason">Hard Impact!</span>
+        <button id="btn-crash-reset" class="btn btn-primary btn-sm">Reset to Runway (R)</button>
+      </div>
+      <div id="challenge-complete" class="alert-banner victory hidden">
+        <span id="victory-text">Course Complete!</span>
+        <button id="btn-victory-retry" class="btn btn-primary btn-sm">Fly Course Again</button>
+      </div>
+    </div>
+
+    <!-- Side Instruments -->
+    <div class="hud-instrument hud-speed">
+      <div class="inst-label">AIRSPEED</div>
+      <div class="inst-value"><span id="hud-knots">0</span> <small>KTS</small></div>
+      <div class="inst-sub" id="hud-aoa">AoA 0.0&deg;</div>
+    </div>
+
+    <div class="hud-instrument hud-alt">
+      <div class="inst-label">ALTITUDE</div>
+      <div class="inst-value"><span id="hud-alt">0</span> <small>FT</small></div>
+      <div class="inst-sub" id="hud-vsi">VSI 0 fpm</div>
+    </div>
+
+    <!-- Bottom Controls & Throttle -->
+    <div class="hud-bottom-left">
+      <div class="throttle-card">
+        <div class="throttle-header">
+          <span>THROTTLE</span>
+          <strong id="hud-throttle-pct">0%</strong>
+        </div>
+        <input id="throttle-slider" type="range" min="0" max="100" value="0" />
+        <div class="throttle-presets">
+          <button data-thr="0" class="btn-chip">Idle</button>
+          <button data-thr="50" class="btn-chip">50%</button>
+          <button data-thr="80" class="btn-chip">80%</button>
+          <button data-thr="100" class="btn-chip">MAX</button>
+        </div>
+        <div class="hud-toggles">
+          <button id="btn-mouse-stick" class="btn-chip">Mouse Stick: Off (M)</button>
+          <button id="btn-invert-pitch" class="btn-chip">Invert Pitch: Off (I)</button>
+          <button id="btn-toggle-help" class="btn-chip">Controls (H)</button>
+        </div>
+      </div>
+
+      <div id="controls-help" class="controls-help">
+        <div><b>W / S</b> or <b>&uarr; / &darr;</b> Pitch</div>
+        <div><b>A / D</b> or <b>&larr; / &rarr;</b> Roll</div>
+        <div><b>Q / E</b> Rudder Yaw</div>
+        <div><b>Shift / Ctrl</b> Throttle &plus;/&minus;</div>
+        <div><b>Space</b> Afterburner / Smoke</div>
+        <div><b>B</b> Airbrake / Wheel Brakes</div>
+        <div><b>C</b> Camera &bull; <b>G</b> Gear &bull; <b>R</b> Reset</div>
+      </div>
+    </div>
+
+    <!-- Bottom Right Radar Minimap -->
+    <div class="hud-bottom-right">
+      <div class="radar-card">
+        <div class="radar-title">NAVI RADAR</div>
+        <canvas id="radar-canvas" width="150" height="150"></canvas>
+        <div class="radar-legend">
+          <span><i class="dot dot-rwy"></i> Runway</span>
+          <span><i class="dot dot-ring"></i> Ring</span>
+          <span><i class="dot dot-thm"></i> Thermal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./lib/three.min.js"></script>
+  <script defer src="./src/parts.js"></script>
+  <script defer src="./src/planeMesh.js"></script>
+  <script defer src="./src/audio.js"></script>
+  <script defer src="./src/world.js"></script>
+  <script defer src="./src/flight.js"></script>
+  <script defer src="./src/main.js"></script>
+</body>
+</html>

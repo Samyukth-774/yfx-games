@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c0e1d" />
+  <title>Hogwarts Chronicles — Wand &amp; Journey (Remastered)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 109'%3E%3Cpath d='M50 3 93 13v41c0 26-20 42-43 52C27 96 7 80 7 54V13z' fill='%232a2f52' stroke='%23f1d38a' stroke-width='6'/%3E%3Cpath d='m50 28 6.500 14 15 2-11 10.500 2.700 15L50 62l-13.200 7.500 2.700-15-11-10.500 15-2z' fill='%23e3b95b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <!-- media="print" + onload: the web fonts load in the background, so a slow connection never delays the game starting. -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-stage="name">
+  <canvas id="magic-canvas" aria-hidden="true"></canvas>
+  <div id="backdrop-castle" class="backdrop-castle" aria-hidden="true"></div>
+
+  <!-- Travel overlay between the first screens -->
+  <div id="transition-overlay" class="transition-overlay hidden" aria-live="polite">
+    <div class="transition-content">
+      <div class="transition-sigil" aria-hidden="true"></div>
+      <h2 id="transition-title">Travelling...</h2>
+      <p id="transition-subtitle"></p>
+    </div>
+  </div>
+
+  <!-- HUD -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-id">
+      <span id="hud-house-crest" class="hud-crest" title="House"></span>
+      <div class="hud-id-text">
+        <div id="hud-name" class="hud-name">Young Wizard</div>
+        <div id="hud-wand-summary" class="hud-sub">No wand yet</div>
+      </div>
+    </div>
+
+    <div class="hud-level" title="Experience toward next level">
+      <div class="hud-level-row">
+        <span id="hud-level-code" class="level-code">Level 0 · Year 1</span>
+        <span id="hud-cap-badge" class="cap-badge">Cap: lvl 5</span>
+      </div>
+      <div class="bar bar-xp"><div id="hud-xp-fill" class="bar-fill" style="width: 0%"></div></div>
+      <span id="hud-xp-text" class="xp-text">0 / 100 XP</span>
+    </div>
+
+    <div class="hud-stats">
+      <div class="hud-chip chip-hp" title="Health">
+        <span class="chip-icon" data-icon="heart"></span>
+        <div class="chip-body">
+          <span class="chip-label"><span class="chip-word">HP</span> <strong id="hud-hp">100/100</strong></span>
+          <div class="bar bar-hp"><div id="hud-hp-fill" class="bar-fill"></div></div>
+        </div>
+      </div>
+      <div class="hud-chip chip-mp" title="Magical Focus — spent to cast spells">
+        <span class="chip-icon" data-icon="focus"></span>
+        <div class="chip-body">
+          <span class="chip-label"><span class="chip-word">Focus</span> <strong id="hud-mp">50/50</strong></span>
+          <div class="bar bar-mp"><div id="hud-mp-fill" class="bar-fill"></div></div>
+        </div>
+      </div>
+      <div class="hud-chip chip-coin" title="Galleons">
+        <span class="chip-icon" data-icon="coin"></span>
+        <span class="chip-label"><span class="chip-word">Galleons</span> <strong id="hud-galleons">15</strong></span>
+      </div>
+      <div class="hud-chip chip-points" title="House Points">
+        <span class="chip-icon" data-icon="hourglass"></span>
+        <span class="chip-label"><span class="chip-word">House pts</span> <strong id="hud-points">0</strong></span>
+      </div>
+      <button id="btn-reset-save" class="btn btn-ghost btn-sm" title="Start a new wizard">New Game</button>
+    </div>
+  </header>
+
+  <main class="app-shell" id="main">
+    <!-- Three-step onboarding progress -->
+    <ol class="steps" aria-label="Getting started">
+      <li><span class="step-dot">1</span><span class="step-text">Sign the registry</span></li>
+      <li><span class="step-dot">2</span><span class="step-text">Craft your wand</span></li>
+      <li><span class="step-dot">3</span><span class="step-text">Join a House</span></li>
+    </ol>
+
+    <!-- STAGE 1: NAME -->
+    <section id="screen-name" class="screen active">
+      <div class="letter">
+        <div class="letter-seal" data-seal="✦" aria-hidden="true"></div>
+        <p class="eyebrow">Owl Post &bull; Acceptance Letter</p>
+        <h1 class="main-title">Hogwarts Chronicles</h1>
+        <p class="title-sub">Wand &amp; Journey</p>
+        <p class="letter-body">
+          Dear Student,<br /><br />
+          We are pleased to inform you that you have been accepted at Hogwarts School of Witchcraft and Wizardry.
+          Before boarding the Hogwarts Express, you must first sign the registry and travel to Diagon Alley to craft your very first wand.
+        </p>
+
+        <form id="name-form" class="name-form" novalidate>
+          <label for="wizard-name-input" class="input-label">Sign your name</label>
+          <div class="input-row">
+            <input id="wizard-name-input" type="text" maxlength="28" placeholder="e.g. Alistair Finch" autocomplete="off" aria-describedby="name-error" />
+            <button type="submit" class="btn btn-primary">Sign &amp; travel to Ollivanders</button>
+          </div>
+          <p id="name-error" class="error-text" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- STAGE 2: WAND -->
+    <section id="screen-wand" class="screen">
+      <div class="screen-head">
+        <div>
+          <p class="eyebrow">Diagon Alley &bull; South Side</p>
+          <h2>Ollivanders: Makers of Fine Wands</h2>
+        </div>
+        <blockquote class="shopkeeper-quote" id="ollivander-dialogue">
+          "Ah, welcome! Every Ollivander wand has a core of powerful magical substance. Choose your materials carefully, and let us forge your first wand."
+        </blockquote>
+      </div>
+
+      <div class="wand-layout">
+        <div class="wand-choices">
+          <fieldset class="panel choice-group">
+            <legend><span class="legend-num">1</span> Wand wood</legend>
+            <div id="wood-options" class="option-grid" role="radiogroup" aria-label="Wand wood"></div>
+          </fieldset>
+          <fieldset class="panel choice-group">
+            <legend><span class="legend-num">2</span> Magical core</legend>
+            <div id="core-options" class="option-grid" role="radiogroup" aria-label="Magical core"></div>
+          </fieldset>
+          <fieldset class="panel choice-group">
+            <legend><span class="legend-num">3</span> Length &amp; flexibility</legend>
+            <div id="length-options" class="option-grid" role="radiogroup" aria-label="Length and flexibility"></div>
+          </fieldset>
+        </div>
+
+        <aside class="wand-side">
+          <div class="panel wand-bench">
+            <h3>Your wand</h3>
+            <div class="wand-stage" id="wand-stage"></div>
+            <div id="wand-title-preview" class="wand-title-preview">Select all 3 materials</div>
+            <ul id="wand-checklist" class="wand-checklist" aria-label="Materials chosen"></ul>
+            <div id="wand-stats-preview" class="wand-stats-box"></div>
+          </div>
+          <div class="wand-action">
+            <p id="craft-hint" class="hint" aria-live="polite"></p>
+            <button id="btn-craft-wand" class="btn btn-primary btn-large" disabled>Craft my first wand</button>
+            <div id="wand-crafted-panel" class="crafted-panel hidden">
+              <div class="crafted-banner">Wand forged — golden sparks shower the workshop!</div>
+              <p id="crafted-lore" class="crafted-lore"></p>
+              <button id="btn-go-hogwarts" class="btn btn-gold btn-large">Board the Hogwarts Express &rarr;</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STAGE 3: SORTING -->
+    <section id="screen-sorting" class="screen">
+      <div class="sorting-card">
+        <p class="eyebrow">The Great Hall &bull; Start-of-Term Feast</p>
+        <h2>The Sorting Ceremony</h2>
+        <p id="sorting-intro" class="lede">
+          You step into the candlelit Great Hall beneath an enchanted starry ceiling. Four great House banners hang above the tables — choose the banner that calls to your spirit.
+        </p>
+        <div id="sorting-banners" class="sorting-banners-grid" role="radiogroup" aria-label="Hogwarts House Banners"></div>
+        <p id="sorting-hint" class="hint">Pick a banner to see what the House gives you. You can change your mind until you enter the castle.</p>
+        <div id="sorting-result-box" class="sorting-result hidden">
+          <div id="sorting-house-banner" class="house-banner"></div>
+          <p id="sorting-house-desc"></p>
+          <button id="btn-enter-hogwarts" class="btn btn-gold btn-large">Begin your Hogwarts journey</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 4: HUB -->
+    <section id="screen-hogwarts" class="screen">
+      <div class="hub">
+        <nav class="nav-tabs" aria-label="Hogwarts Activities">
+          <button class="nav-tab active" data-tab="explore"><span class="nav-icon" data-icon="explore"></span><span class="nav-label">Explore</span></button>
+          <button class="nav-tab" data-tab="classes"><span class="nav-icon" data-icon="classes"></span><span class="nav-label">Classes</span></button>
+          <button class="nav-tab" data-tab="potions" id="nav-tab-potions"><span class="nav-icon" data-icon="potions"></span><span class="nav-label">Potions</span><span id="potions-nav-badge" class="badge">0 Brews</span></button>
+          <button class="nav-tab" data-tab="duel"><span class="nav-icon" data-icon="duel"></span><span class="nav-label">Duel</span></button>
+          <button class="nav-tab" data-tab="quests" id="nav-tab-quests"><span class="nav-icon" data-icon="quests"></span><span class="nav-label">Quests</span><span id="quests-nav-badge" class="badge ready">1</span></button>
+          <button class="nav-tab" data-tab="trial" id="nav-tab-trial"><span class="nav-icon" data-icon="trial"></span><span class="nav-label">Trial</span><span id="trial-lock-badge" class="badge">Locked</span></button>
+          <button class="nav-tab" data-tab="spellbook"><span class="nav-icon" data-icon="spellbook"></span><span class="nav-label">Spells</span></button>
+        </nav>
+
+        <section class="hub-main">
+          <!-- What to do next (main mission) -->
+          <div id="tracker-main-box" class="next-step"></div>
+
+          <!-- TAB: EXPLORE -->
+          <div id="tab-explore" class="tab-pane active">
+            <div class="pane-header">
+              <div>
+                <h3>Explore Hogwarts</h3>
+                <p class="muted">Each visit plays out a short scene. Pick how you respond to earn XP, Galleons and House Points.</p>
+              </div>
+              <button id="btn-rest" class="btn btn-secondary"><span data-icon="heal"></span> Hospital Wing — full heal</button>
+            </div>
+            <div id="explore-event-box" class="scene-panel hidden">
+              <div id="event-art" class="scene-art"></div>
+              <div class="scene-body">
+                <h4 id="event-title"></h4>
+                <p id="event-text"></p>
+                <div id="event-choices" class="event-choices"></div>
+              </div>
+            </div>
+            <div id="location-grid" class="card-grid location-grid"></div>
+          </div>
+
+          <!-- TAB: CLASSES -->
+          <div id="tab-classes" class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h3>Hogwarts Classes</h3>
+                <p class="muted">Answer the professor's question. A correct answer earns full XP, House Points and +10 Focus; a miscast still earns a little XP.</p>
+              </div>
+            </div>
+            <div id="class-challenge-box" class="panel challenge-box hidden">
+              <h4 id="challenge-title"></h4>
+              <p id="challenge-prompt"></p>
+              <div id="challenge-options" class="challenge-options"></div>
+            </div>
+            <div id="classes-grid" class="card-grid classes-grid"></div>
+          </div>
+
+          <!-- TAB: DUEL -->
+          <div id="tab-duel" class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h3>Dueling Club</h3>
+                <p class="muted">Turn-based duels: you cast, then your opponent strikes back. Stronger foes unlock in higher years.</p>
+              </div>
+            </div>
+
+            <div id="duel-lobby" class="duel-lobby">
+              <div id="enemy-select-grid" class="card-grid enemy-grid"></div>
+            </div>
+
+            <div id="duel-arena" class="duel-arena hidden">
+              <div class="duel-stage" id="duel-stage">
+                <div class="duel-backdrop" id="duel-backdrop"></div>
+                <div class="plate plate-player">
+                  <div class="combatant-name" id="duel-player-name">You</div>
+                  <div class="bar-label"><span>HP</span><span id="duel-player-hp-text">100/100</span></div>
+                  <div class="bar bar-hp"><div id="duel-player-hp-bar" class="bar-fill"></div></div>
+                  <div class="bar-label"><span>Focus</span><span id="duel-player-mp-text">50/50</span></div>
+                  <div class="bar bar-mp"><div id="duel-player-mp-bar" class="bar-fill"></div></div>
+                  <div id="duel-player-status" class="status-tags"></div>
+                </div>
+                <div class="plate plate-enemy">
+                  <div class="combatant-name" id="duel-enemy-name">Opponent</div>
+                  <div class="bar-label"><span>HP</span><span id="duel-enemy-hp-text">60/60</span></div>
+                  <div class="bar bar-enemy"><div id="duel-enemy-hp-bar" class="bar-fill"></div></div>
+                  <div id="duel-enemy-intent" class="enemy-intent">Preparing a hex...</div>
+                </div>
+                <div class="fighter fighter-player" id="fx-player">
+                  <div class="shield-dome" aria-hidden="true"></div>
+                  <div id="duel-player-art" class="fighter-art"></div>
+                </div>
+                <div class="fighter fighter-enemy" id="fx-enemy">
+                  <div id="duel-enemy-art" class="fighter-art"></div>
+                </div>
+                <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+              </div>
+
+              <div id="duel-caption" class="duel-caption" aria-live="polite"></div>
+              <div id="duel-potion-belt" class="duel-potion-belt hidden"></div>
+              <div id="duel-spell-buttons" class="duel-actions"></div>
+              <div id="duel-end-actions" class="duel-end hidden">
+                <button id="btn-duel-return" class="btn btn-gold btn-large">Return to Hogwarts</button>
+              </div>
+              <details class="duel-log-wrap">
+                <summary>Full duel log</summary>
+                <div id="duel-combat-log" class="duel-log"></div>
+              </details>
+            </div>
+          </div>
+
+          <!-- TAB: POTIONS -->
+          <div id="tab-potions" class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h3>Potions &amp; Cauldron</h3>
+                <p class="muted">Forage ingredients, brew them into potions, then drink for timed boosts. Timers run in real seconds.</p>
+              </div>
+            </div>
+
+            <div class="brew-bench panel">
+              <div class="cauldron-wrap" id="cauldron"></div>
+              <div class="brew-side">
+                <div class="section-title-row">
+                  <h4>Active boosts</h4>
+                  <span class="eyebrow">Live timers</span>
+                </div>
+                <div id="active-potions-list" class="active-potions-grid"></div>
+              </div>
+            </div>
+
+            <div class="quest-section">
+              <div class="section-title-row">
+                <h4>1 · Forage in the Forbidden Forest</h4>
+                <span class="eyebrow">Gather ingredients</span>
+              </div>
+              <div id="forage-zone-buttons" class="forage-zone-buttons"></div>
+              <div id="forage-result-box" class="forage-result-box hidden" aria-live="polite"></div>
+              <div class="satchel-header">
+                <span>Ingredient satchel</span>
+              </div>
+              <div id="forage-materials-grid" class="satchel-grid"></div>
+            </div>
+
+            <div class="quest-section">
+              <div class="section-title-row">
+                <h4>2 · Brew &amp; drink</h4>
+                <span class="eyebrow">Recipes</span>
+              </div>
+              <div id="potions-craft-grid" class="card-grid potions-grid"></div>
+            </div>
+          </div>
+
+          <!-- TAB: QUESTS -->
+          <div id="tab-quests" class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h3>Missions &amp; Quests</h3>
+                <p class="muted">Quests are graded S / A / B / C on speed (time against par) and efficiency (few wasted actions, miscasts and defeats). Better ranks pay bonus rewards.</p>
+              </div>
+            </div>
+
+            <div class="quest-section">
+              <div class="section-title-row">
+                <h4>Main mission</h4>
+                <span class="eyebrow">Story progression</span>
+              </div>
+              <div id="main-mission-active"></div>
+            </div>
+
+            <div class="quest-section">
+              <div class="section-title-row">
+                <h4>Side quests</h4>
+                <span class="eyebrow">Timed contracts</span>
+              </div>
+              <div id="side-quests-grid" class="card-grid quests-grid"></div>
+            </div>
+
+            <div class="quest-section">
+              <div class="section-title-row">
+                <h4>Ledger</h4>
+                <span class="eyebrow">Best results</span>
+              </div>
+              <div id="completed-quests-list" class="card-grid completed-quests-grid"></div>
+            </div>
+          </div>
+
+          <!-- TAB: TRIAL -->
+          <div id="tab-trial" class="tab-pane">
+            <div class="panel trial-card">
+              <div id="trial-art" class="trial-art"></div>
+              <div class="trial-body">
+                <p class="eyebrow">Year trial</p>
+                <h3 id="trial-heading">Year 1 Final Trial</h3>
+                <p id="trial-desc" class="lede"></p>
+                <div id="trial-status-box" class="trial-status-box"></div>
+                <button id="btn-start-trial" class="btn btn-gold btn-large" disabled>Begin Year Trial</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: SPELLBOOK -->
+          <div id="tab-spellbook" class="tab-pane">
+            <div class="pane-header">
+              <div>
+                <h3>Wand &amp; Spellbook</h3>
+                <p class="muted">New spells are learned automatically as you level up.</p>
+              </div>
+            </div>
+            <div class="panel wand-detail-card">
+              <div id="spellbook-wand-details"></div>
+            </div>
+            <div id="spellbook-list" class="card-grid spellbook-grid"></div>
+          </div>
+        </section>
+
+        <aside class="hub-side">
+          <div class="panel status-card">
+            <div class="status-header">
+              <span id="side-level-badge" class="level-code">Level 0 · Year 1</span>
+              <span id="side-cap-status" class="cap-status">Leveling</span>
+            </div>
+            <p id="side-year-title" class="year-title">Year 1</p>
+            <p id="side-cap-hint" class="cap-hint"></p>
+            <div class="attr-list">
+              <div title="Adds damage to every spell"><span>Power</span><strong id="stat-power">10</strong></div>
+              <div title="Reduces damage you take"><span>Defense</span><strong id="stat-defense">10</strong></div>
+              <div title="Raises your critical hit chance"><span>Precision</span><strong id="stat-precision">10</strong></div>
+            </div>
+            <div id="sidebar-active-potions" class="sidebar-active-potions hidden"></div>
+          </div>
+
+          <div class="panel tracker-card" id="sidebar-quest-tracker">
+            <h4>Side quest</h4>
+            <div id="tracker-side-box" class="tracker-item"></div>
+          </div>
+
+          <details class="panel log-card" open>
+            <summary><h4>Chronicle</h4></summary>
+            <ul id="adventure-log" class="adventure-log"></ul>
+          </details>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quest report -->
+  <div id="quest-report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-title">
+    <div class="report-card">
+      <div class="report-header">
+        <div>
+          <p id="report-kind" class="eyebrow">OWL POST PERFORMANCE REVIEW</p>
+          <h2 id="report-title">Mission Complete</h2>
+          <p id="report-rank-label" class="report-rank-label"></p>
+        </div>
+        <div id="report-rank-stamp" class="rank-stamp rank-S">S</div>
+      </div>
+
+      <div class="report-metrics-grid">
+        <div class="report-metric-box">
+          <span class="metric-label">Speed</span>
+          <strong id="report-speed-score" class="metric-value">100%</strong>
+          <div class="bar bar-xp"><div id="report-speed-bar" class="bar-fill"></div></div>
+          <span id="report-speed-detail" class="metric-sub">0:42 / 1:00 par</span>
+        </div>
+        <div class="report-metric-box">
+          <span class="metric-label">Efficiency</span>
+          <strong id="report-eff-score" class="metric-value">96%</strong>
+          <div class="bar bar-xp"><div id="report-eff-bar" class="bar-fill"></div></div>
+          <span id="report-eff-detail" class="metric-sub">2/2 actions &bull; 0 miscasts</span>
+        </div>
+      </div>
+
+      <div id="report-breakdown" class="report-breakdown"></div>
+      <div id="report-rewards" class="report-rewards"></div>
+
+      <button id="btn-close-report" type="button" class="btn btn-gold btn-large">Collect &amp; continue</button>
+    </div>
+  </div>
+
+  <!-- New game confirmation -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-card">
+      <h2 id="confirm-title">Start a new wizard?</h2>
+      <p>This erases your current wizard — wand, House, level, quests and potions — and starts again from Level 0, Year 1.</p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">Keep playing</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-danger">Erase &amp; start over</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="levelup" class="levelup" aria-hidden="true">
+    <div class="levelup-rays"></div>
+    <div class="levelup-card">
+      <span class="levelup-eyebrow">Level up</span>
+      <strong id="levelup-level">Level 1</strong>
+      <span id="levelup-note"></span>
+    </div>
+  </div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

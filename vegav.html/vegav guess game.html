@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lunch Bag Nugget Guessing Game</title>
+  <style>
+    :root {
+      --bg: #fff8ef;
+      --card: #ffffff;
+      --text: #2b2118;
+      --muted: #6f5e4d;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --border: #eadbc8;
+      --low: #2563eb;
+      --high: #dc2626;
+      --exact: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px rgba(43, 33, 24, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 0.65rem 0.85rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+    }
+
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 0.65rem 1.15rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      transition: background 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #play-again-btn {
+      background: var(--exact);
+      display: none;
+    }
+
+    #play-again-btn:hover {
+      background: #15803d;
+    }
+
+    .feedback {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: #fdf3e7;
+      border: 1px solid var(--border);
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+    }
+
+    .best-guess-banner {
+      display: none;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      background: #ecfdf3;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      margin: 1.25rem 0 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .count-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: #fffaf3;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 0.9rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #fff4e5;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .badge-low { background: var(--low); }
+    .badge-high { background: var(--high); }
+    .badge-exact { background: var(--exact); }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Lunch Bag Nugget Guessing Game</h1>
+    <p class="subtitle">Guess how many nuggets are in my lunch bag (1–20).</p>
+
+    <form id="guess-form" class="input-row">
+      <input
+        id="guess-input"
+        type="number"
+        min="1"
+        max="20"
+        placeholder="Enter a number (1-20)"
+        required
+      />
+      <button id="guess-btn" type="submit">Guess</button>
+      <button id="play-again-btn" type="button">Play Again</button>
+    </form>
+
+    <div id="feedback" class="feedback">
+      Make your first guess between 1 and 20!
+    </div>
+
+    <div id="best-guess-banner" class="best-guess-banner"></div>
+
+    <h2>Session Count Board</h2>
+    <section class="count-board">
+      <div class="stat-card">
+        <div class="stat-label">Games Played</div>
+        <div id="stat-games" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Guesses This Round</div>
+        <div id="stat-round-guesses" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Guesses (All)</div>
+        <div id="stat-total-guesses" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best Score (Fewest)</div>
+        <div id="stat-best-score" class="stat-value">N/A</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best Guess (Closest)</div>
+        <div id="stat-best-guess" class="stat-value">N/A</div>
+      </div>
+    </section>
+
+    <h2>Round Guess Count Board</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Try #</th>
+          <th>Guess</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="guess-board-body">
+        <tr>
+          <td colspan="3" class="empty-row">No guesses yet this round.</td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <script>
+    const MIN_NUGGETS = 1;
+    const MAX_NUGGETS = 20;
+
+    const stats = {
+      gamesPlayed: 0,
+      totalGuesses: 0,
+      bestAttempts: null,
+      bestGame: null,
+      lastBestGuess: "N/A",
+    };
+
+    let secretNuggets = randomNuggetCount();
+    let guessHistory = [];
+    let roundOver = false;
+
+    const guessForm = document.getElementById("guess-form");
+    const guessInput = document.getElementById("guess-input");
+    const guessBtn = document.getElementById("guess-btn");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const feedbackEl = document.getElementById("feedback");
+    const bestGuessBannerEl = document.getElementById("best-guess-banner");
+    const guessBoardBody = document.getElementById("guess-board-body");
+
+    const statGamesEl = document.getElementById("stat-games");
+    const statRoundGuessesEl = document.getElementById("stat-round-guesses");
+    const statTotalGuessesEl = document.getElementById("stat-total-guesses");
+    const statBestScoreEl = document.getElementById("stat-best-score");
+    const statBestGuessEl = document.getElementById("stat-best-guess");
+
+    function randomNuggetCount() {
+      return Math.floor(Math.random() * (MAX_NUGGETS - MIN_NUGGETS + 1)) + MIN_NUGGETS;
+    }
+
+    function getBestGuessInfo(history, secret) {
+      const priorGuesses = history
+        .filter((entry) => entry.status !== "Exact!")
+        .map((entry) => entry.guess);
+
+      if (priorGuesses.length === 0) {
+        return `${secret} (Exact match on 1st try!)`;
+      }
+
+      let closest = priorGuesses[0];
+      let minDiff = Math.abs(closest - secret);
+
+      for (const g of priorGuesses) {
+        const diff = Math.abs(g - secret);
+        if (diff < minDiff) {
+          closest = g;
+          minDiff = diff;
+        }
+      }
+
+      const unit = minDiff === 1 ? "nugget" : "nuggets";
+      return `${closest} (only ${minDiff} ${unit} away)`;
+    }
+
+    function renderGuessBoard() {
+      if (guessHistory.length === 0) {
+        guessBoardBody.innerHTML =
+          '<tr><td colspan="3" class="empty-row">No guesses yet this round.</td></tr>';
+        return;
+      }
+
+      guessBoardBody.innerHTML = guessHistory
+        .map((entry, idx) => {
+          let badgeClass = "badge-exact";
+          if (entry.status === "Too Low") badgeClass = "badge-low";
+          if (entry.status === "Too High") badgeClass = "badge-high";
+
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${entry.guess}</td>
+              <td><span class="badge ${badgeClass}">${entry.status}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCountBoard() {
+      statGamesEl.textContent = stats.gamesPlayed;
+      statRoundGuessesEl.textContent = guessHistory.length;
+      statTotalGuessesEl.textContent = stats.totalGuesses;
+      statBestScoreEl.textContent =
+        stats.bestAttempts !== null
+          ? `${stats.bestAttempts} ${stats.bestAttempts === 1 ? "try" : "tries"} (Game #${stats.bestGame})`
+          : "N/A";
+      statBestGuessEl.textContent = stats.lastBestGuess;
+    }
+
+    guessForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (roundOver) return;
+
+      const raw = guessInput.value.trim();
+      const guess = Number(raw);
+
+      if (raw === "" || !Number.isInteger(guess)) {
+        feedbackEl.textContent = "Please enter a valid whole number.";
+        return;
+      }
+
+      if (guess < MIN_NUGGETS || guess > MAX_NUGGETS) {
+        feedbackEl.textContent = `Please guess a number between ${MIN_NUGGETS} and ${MAX_NUGGETS}.`;
+        return;
+      }
+
+      if (guessHistory.some((entry) => entry.guess === guess)) {
+        feedbackEl.textContent = `You already guessed ${guess}! Try a different number.`;
+        guessInput.select();
+        return;
+      }
+
+      let status = "Exact!";
+      if (guess < secretNuggets) {
+        status = "Too Low";
+        feedbackEl.textContent = "Too low! There are more nuggets in the bag.";
+      } else if (guess > secretNuggets) {
+        status = "Too High";
+        feedbackEl.textContent = "Too high! There aren't that many nuggets in the bag.";
+      }
+
+      guessHistory.push({ guess, status });
+      stats.totalGuesses += 1;
+
+      if (status === "Exact!") {
+        roundOver = true;
+        const attempts = guessHistory.length;
+        stats.gamesPlayed += 1;
+
+        const isNewBest =
+          stats.bestAttempts === null || attempts < stats.bestAttempts;
+        if (isNewBest) {
+          stats.bestAttempts = attempts;
+          stats.bestGame = stats.gamesPlayed;
+        }
+
+        const bestGuessInfo = getBestGuessInfo(guessHistory, secretNuggets);
+        stats.lastBestGuess = bestGuessInfo;
+
+        const unit = attempts === 1 ? "try" : "tries";
+        feedbackEl.textContent = `Correct! There are ${secretNuggets} nuggets in my lunch bag. You guessed it in ${attempts} ${unit}!`;
+
+        bestGuessBannerEl.style.display = "block";
+        bestGuessBannerEl.textContent =
+          (isNewBest ? "New Best Score! • " : "") +
+          `Best Guess This Round: ${bestGuessInfo}`;
+
+        guessInput.disabled = true;
+        guessBtn.disabled = true;
+        playAgainBtn.style.display = "inline-block";
+      }
+
+      renderGuessBoard();
+      renderCountBoard();
+
+      if (!roundOver) {
+        guessInput.value = "";
+        guessInput.focus();
+      }
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      secretNuggets = randomNuggetCount();
+      guessHistory = [];
+      roundOver = false;
+
+      guessInput.disabled = false;
+      guessBtn.disabled = false;
+      guessInput.value = "";
+      playAgainBtn.style.display = "none";
+      bestGuessBannerEl.style.display = "none";
+      feedbackEl.textContent = "New round started! Guess a number between 1 and 20.";
+
+      renderGuessBoard();
+      renderCountBoard();
+      guessInput.focus();
+    });
+
+    renderGuessBoard();
+    renderCountBoard();
+  </script>
+</body>
+</html>

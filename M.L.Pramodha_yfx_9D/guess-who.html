@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blackwood Manor Mystery — Guess Who Killed the Mayor</title>
+  <link rel="stylesheet" href="guess-who.css" />
+</head>
+<body>
+  <!-- Atmospheric Mansion Backdrop -->
+  <div class="manor-backdrop" aria-hidden="true"></div>
+  <div class="fog-layer" aria-hidden="true"></div>
+  <div class="lightning-flash" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       WELCOME OVERLAY: WELCOME BOX WITH SHERLOCK & ENOLA BESIDE IT
+       ========================================================= -->
+  <section id="welcome-overlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-stage">
+      <!-- Sherlock Holmes on the Left -->
+      <aside class="detective-companion sherlock" aria-label="Sherlock Holmes">
+        <div class="detective-portrait">
+          <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sherlock Holmes Portrait">
+            <!-- Coat & Cape -->
+            <path d="M18 124 C20 92, 100 92, 102 124 Z" fill="#2c3347" stroke="#d4af37" stroke-width="1.5" />
+            <path d="M36 95 L60 118 L84 95" fill="#1b2030" />
+            <path d="M52 96 L60 112 L68 96 Z" fill="#8f1d2c" />
+            <!-- Neck & Face -->
+            <rect x="52" y="76" width="16" height="20" rx="6" fill="#f0c7a4" />
+            <ellipse cx="60" cy="56" rx="22" ry="26" fill="#f5d1b2" stroke="#b98d68" stroke-width="1.2" />
+            <!-- Eyes & Sharp Brows -->
+            <path d="M46 50 L54 52" stroke="#241b15" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M74 50 L66 52" stroke="#241b15" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="51" cy="56" r="2.5" fill="#1d2433" />
+            <circle cx="69" cy="56" r="2.5" fill="#1d2433" />
+            <!-- Aquiline Nose & Expression -->
+            <path d="M60 54 L58 65 L63 66" fill="none" stroke="#b98d68" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M52 72 Q60 75 68 71" fill="none" stroke="#6e4735" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Deerstalker Cap -->
+            <path d="M34 42 Q60 14 86 42 Z" fill="#594a3c" stroke="#d4af37" stroke-width="1.4" />
+            <path d="M26 42 Q60 34 94 42 Q60 47 26 42 Z" fill="#46382c" />
+            <path d="M37 36 Q60 28 83 36" fill="none" stroke="#31261e" stroke-width="2" />
+            <!-- Magnifying Glass -->
+            <circle cx="95" cy="84" r="13" fill="rgba(165, 224, 255, 0.25)" stroke="#f5d77f" stroke-width="3" />
+            <line x1="86" y1="93" x2="75" y2="112" stroke="#8b5a2b" stroke-width="4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h2 class="detective-name">Sherlock Holmes</h2>
+        <div class="detective-role">Consulting Detective</div>
+        <p class="detective-quote">
+          “Observe every alibi carefully. Truth leaves neat footprints; deceit trips over its own contradictions.”
+        </p>
+      </aside>
+
+      <!-- Central Welcome Box -->
+      <div class="welcome-box">
+        <div class="welcome-sign">Welcome to Blackwood Manor</div>
+        <h1 id="welcome-title">Who Killed the Mayor?</h1>
+        <p class="welcome-subtitle">A Five-Level Mansion Murder Mystery</p>
+
+        <div class="case-brief">
+          <strong>The Case:</strong> At midnight during a violent storm,
+          <strong>Mayor Arthur Blackwood</strong> was found dead inside his locked mansion study.
+          Five people remain inside the house: <em>the Maid, the Brother, the Wife, the Cook, and the Mom</em>.
+          <ul>
+            <li>Type your own questions to interrogate one suspect per level across <strong>5 levels</strong>.</li>
+            <li>Watch closely: <strong>four suspects</strong> prove their innocence, while <strong>one suspect</strong> gives blunder answers!</li>
+            <li>The killer is revealed <strong>only after all 5 levels end</strong> and you make your final guess.</li>
+          </ul>
+        </div>
+
+        <button id="start-game-btn" class="btn btn-gold">
+          Begin Level 1 Investigation →
+        </button>
+      </div>
+
+      <!-- Enola Holmes on the Right -->
+      <aside class="detective-companion enola" aria-label="Enola Holmes">
+        <div class="detective-portrait">
+          <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Enola Holmes Portrait">
+            <!-- Victorian Jacket & Scarf -->
+            <path d="M22 124 C24 94, 96 94, 98 124 Z" fill="#6d1d2f" stroke="#d4af37" stroke-width="1.5" />
+            <path d="M44 96 L60 116 L76 96 Z" fill="#f5ebd6" />
+            <path d="M51 98 L60 108 L69 98" fill="none" stroke="#d4af37" stroke-width="2" />
+            <!-- Hair Back -->
+            <path d="M35 50 C30 78, 34 94, 43 96 L77 96 C86 94, 90 78, 85 50 Z" fill="#462b1c" />
+            <!-- Neck & Face -->
+            <rect x="53" y="75" width="14" height="20" rx="6" fill="#f4cfb2" />
+            <ellipse cx="60" cy="56" rx="20" ry="24" fill="#f7d6bc" stroke="#c39574" stroke-width="1.2" />
+            <!-- Hair Front -->
+            <path d="M39 50 Q48 33 60 39 Q72 33 81 50 Q70 42 60 44 Q50 42 39 50 Z" fill="#523322" />
+            <!-- Eyes & Smile -->
+            <circle cx="52" cy="56" r="2.5" fill="#231c18" />
+            <circle cx="68" cy="56" r="2.5" fill="#231c18" />
+            <path d="M53 70 Q60 75 67 70" fill="none" stroke="#8c4a46" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Detective Boater / Cloche Hat -->
+            <ellipse cx="60" cy="36" rx="28" ry="6" fill="#2f2536" stroke="#d4af37" stroke-width="1.2" />
+            <path d="M42 35 L46 21 Q60 18 74 21 L78 35 Z" fill="#3d3047" stroke="#d4af37" stroke-width="1.2" />
+            <rect x="44" y="30" width="32" height="4" fill="#c93448" />
+            <!-- Cipher Notebook -->
+            <rect x="78" y="88" width="22" height="26" rx="3" fill="#f5ebd6" stroke="#8b5a2b" stroke-width="1.6" />
+            <line x1="83" y1="96" x2="95" y2="96" stroke="#5b1b22" stroke-width="1.5" />
+            <line x1="83" y1="102" x2="95" y2="102" stroke="#5b1b22" stroke-width="1.5" />
+            <line x1="83" y1="108" x2="91" y2="108" stroke="#5b1b22" stroke-width="1.5" />
+          </svg>
+        </div>
+        <h2 class="detective-name">Enola Holmes</h2>
+        <div class="detective-role">Cipher &amp; Clue Specialist</div>
+        <p class="detective-quote">
+          “Listen for slip-ups! Anyone hiding guilt always tells one detail too many when pressed.”
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN GAME INTERFACE
+       ========================================================= -->
+  <main class="game-shell">
+    <!-- Top Header & 5-Level Tracker -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="wax-seal" aria-hidden="true">🔍</div>
+        <div>
+          <h1 class="brand-title">Blackwood Manor Mystery</h1>
+          <p class="brand-sub">Interrogate all 5 suspects to solve the Mayor’s murder</p>
+        </div>
+      </div>
+
+      <nav class="level-stepper" aria-label="Investigation Levels">
+        <div class="level-pill" data-level="1">Lvl 1: Maid</div>
+        <div class="level-pill" data-level="2">Lvl 2: Brother</div>
+        <div class="level-pill" data-level="3">Lvl 3: Wife</div>
+        <div class="level-pill" data-level="4">Lvl 4: Cook</div>
+        <div class="level-pill" data-level="5">Lvl 5: Mom</div>
+      </nav>
+    </header>
+
+    <!-- All 5 Suspects Displayed -->
+    <section class="suspects-strip-section" aria-label="Mansion Suspects">
+      <div class="section-heading">
+        <h2>Suspects Inside the Mansion</h2>
+        <span id="gallery-hint" class="section-hint">All 5 suspects must be questioned before you can accuse the killer.</span>
+      </div>
+      <div id="suspects-grid" class="suspects-grid"></div>
+    </section>
+
+    <!-- Two-Column Workspace: Active Stage + Case Notebook -->
+    <section class="workspace-grid">
+      <!-- Left: Interrogation Stage / Final Accusation / Reveal -->
+      <div id="stage-panel" class="panel">
+        <!-- Interrogation View -->
+        <div id="interrogation-view">
+          <div class="stage-header">
+            <div class="stage-suspect-info">
+              <div id="stage-portrait" class="stage-portrait"></div>
+              <div>
+                <span id="level-badge" class="level-badge">Level 1 of 5</span>
+                <h2 id="stage-suspect-name" class="stage-suspect-name">The Maid</h2>
+                <p id="stage-suspect-bio" class="stage-suspect-bio"></p>
+              </div>
+            </div>
+            <div id="question-progress" class="question-progress">0 / 3 Questions Asked</div>
+          </div>
+
+          <p class="prompt-label">Type Your Own Question for This Suspect:</p>
+          <form id="question-form" class="ask-form" autocomplete="off">
+            <input
+              id="question-input"
+              class="ask-input"
+              type="text"
+              maxlength="180"
+              placeholder="e.g., Where were you at midnight? Did you have a motive?"
+              aria-label="Type your interrogation question"
+              required
+            />
+            <button id="ask-btn" type="submit" class="btn btn-gold">Ask Suspect</button>
+          </form>
+
+          <div id="hint-row" class="hint-row" aria-label="Topic ideas">
+            <span class="hint-label">Ideas to ask about:</span>
+          </div>
+
+          <div class="dialogue-box" aria-live="polite">
+            <div id="dialogue-speaker" class="dialogue-speaker">Sherlock &amp; Enola are ready</div>
+            <div id="transcript-log" class="transcript-log">
+              <p class="dialogue-text">
+                Type any question above about their alibi, time, motive, witnesses, or clues in the study.
+              </p>
+            </div>
+            <div id="detective-aside" class="detective-aside">
+              Tip: Ask at least 3 questions in this level to unlock the next suspect (you can ask more anytime!).
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <span id="stage-tip" class="stage-tip">Ask at least 3 questions to proceed to the next level.</span>
+            <button id="next-level-btn" class="btn btn-gold" disabled>
+              Proceed to Next Level →
+            </button>
+          </div>
+        </div>
+
+        <!-- Final Guess View (Unlocks Only After Level 5) -->
+        <div id="accusation-view" class="accusation-panel hidden">
+          <h2>All 5 Levels Complete — Time to Accuse!</h2>
+          <p>
+            You have questioned the Maid, the Brother, the Wife, the Cook, and the Mom.
+            Review your Case Notebook on the right, click a suspect card above to choose the killer,
+            and make your final accusation!
+          </p>
+          <div id="selected-suspect-banner" class="selected-suspect-banner">
+            No suspect selected yet — click one of the 5 suspect cards above.
+          </div>
+          <div>
+            <button id="submit-guess-btn" class="btn btn-crimson" disabled>
+              Reveal the True Killer!
+            </button>
+          </div>
+        </div>
+
+        <!-- Grand Reveal View (Shown Only After Player Makes a Guess) -->
+        <div id="reveal-view" class="reveal-card hidden">
+          <div id="reveal-verdict" class="reveal-verdict">
+            <h2 id="verdict-title"></h2>
+            <p id="verdict-subtitle"></p>
+          </div>
+
+          <div class="reveal-breakdown">
+            <div class="reveal-box">
+              <h3>Why the Wife (Evelyn) Was Guilty</h3>
+              <ul>
+                <li><strong>Blunder 1 (Contradictory Alibi):</strong> Claimed to be asleep upstairs, reading by the fire, and watching the study from the garden all at once.</li>
+                <li><strong>Blunder 2 (Guilty Knowledge):</strong> Blurted out “Earl Grey tea,” “bitter almonds,” and “the blue vial in the vanity drawer” before poison was ever mentioned!</li>
+                <li><strong>Blunder 3 (Motive &amp; Slip):</strong> Accidentally revealed she knew the Mayor changed his will at 10 PM and had study-carpet lint on her muddy slippers.</li>
+              </ul>
+            </div>
+
+            <div class="reveal-box">
+              <h3>Why the Other Four Were Innocent</h3>
+              <ul>
+                <li><strong>The Maid:</strong> Polishing silver with Mr. Higgins (signed log at 11:50 PM) and deeply grateful to the Mayor.</li>
+                <li><strong>The Brother:</strong> Settled his dispute over chess and was on a logged 15-minute London telegraph call at midnight.</li>
+                <li><strong>The Cook:</strong> Tea tasted by two apprentices; baking sourdough with two bakers until past midnight.</li>
+                <li><strong>The Mom:</strong> Playing cards with Nurse Clara until 12:15 AM and physically unable to turn stiff study locks.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <button id="play-again-btn" class="btn btn-gold">Play Mystery Again ↻</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Detective Case Notebook -->
+      <aside class="panel notebook-panel" aria-label="Detective Case Notebook">
+        <div class="notebook-header">
+          <h3>Case Notebook</h3>
+          <span class="notebook-badge">Evidence Log</span>
+        </div>
+        <div id="notebook-entries" class="notebook-entries">
+          <div class="notebook-empty">
+            No testimonies recorded yet. Start questioning Level 1’s suspect to gather reasons and clues!
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="guess-who.js"></script>
+</body>
+</html>

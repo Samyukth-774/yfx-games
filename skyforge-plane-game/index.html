@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyForge — Plane Builder &amp; Flight Sandbox</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Main 3D Viewport Canvas (used in both Hangar & Flight) -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== HANGAR / WORKSHOP UI ==================== -->
+  <div id="hangarUI" class="ui-layer">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">SF</div>
+        <div>
+          <h1>SKYFORGE</h1>
+          <span class="subtitle">AIRCRAFT WORKSHOP &amp; FLIGHT SANDBOX</span>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span class="label-chip">PRESETS</span>
+        <button class="btn-chip" data-preset="sport">Sport Mono</button>
+        <button class="btn-chip" data-preset="jet">Mach Raptor</button>
+        <button class="btn-chip" data-preset="biplane">Barnstormer</button>
+        <button class="btn-chip" data-preset="seaplane">Sea Explorer</button>
+        <button class="btn-chip" data-preset="dart">Rocket Dart</button>
+        <button id="btnRandomize" class="btn-chip accent-chip" title="Generate a random flyable plane">Randomize</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnMuteHangar" class="btn-icon" title="Toggle Sound">🔊</button>
+        <button id="btnSavePlane" class="btn-secondary">Save Design</button>
+        <button id="btnLoadPlane" class="btn-secondary">Saved (<span id="savedCount">0</span>)</button>
+        <button id="btnLaunch" class="btn-primary">✈ LAUNCH FLIGHT</button>
+      </div>
+    </header>
+
+    <div class="hangar-layout">
+      <!-- Left Panel: Parts & Geometry -->
+      <aside class="panel panel-left">
+        <div class="tabs" id="builderTabs">
+          <button class="tab active" data-tab="airframe">Airframe</button>
+          <button class="tab" data-tab="wings">Wings &amp; Tail</button>
+          <button class="tab" data-tab="engine">Propulsion</button>
+          <button class="tab" data-tab="paint">Paint &amp; Gear</button>
+        </div>
+
+        <div class="tab-content active" id="tab-airframe">
+          <div class="control-group">
+            <label>Plane Name</label>
+            <input type="text" id="planeNameInput" maxlength="24" value="SkyForge Mk.I" />
+          </div>
+
+          <div class="control-group">
+            <label>Fuselage Style</label>
+            <div class="option-grid" data-field="fuselage">
+              <button class="opt-btn" data-val="sport">Sport</button>
+              <button class="opt-btn" data-val="jet">Sleek Jet</button>
+              <button class="opt-btn" data-val="bush">Bush Hauler</button>
+              <button class="opt-btn" data-val="delta">Delta Dart</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Cockpit Canopy</label>
+            <div class="option-grid" data-field="canopy">
+              <button class="opt-btn" data-val="bubble">Bubble</button>
+              <button class="opt-btn" data-val="cabin">Cabin</button>
+              <button class="opt-btn" data-val="open">Open Cockpit</button>
+              <button class="opt-btn" data-val="stealth">Stealth</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Fuselage Length <span class="val-readout" id="val-fuselageLength"></span></label>
+            <input type="range" id="slider-fuselageLength" min="0.75" max="1.45" step="0.05" />
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-wings">
+          <div class="control-group">
+            <label>Wing Planform</label>
+            <div class="option-grid" data-field="wingType">
+              <button class="opt-btn" data-val="straight">Straight</button>
+              <button class="opt-btn" data-val="swept">Swept Jet</button>
+              <button class="opt-btn" data-val="delta">Delta</button>
+              <button class="opt-btn" data-val="biplane">Biplane</button>
+              <button class="opt-btn" data-val="forward">Fwd-Swept</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Wingspan <span class="val-readout" id="val-wingspan"></span></label>
+            <input type="range" id="slider-wingspan" min="4.5" max="13.5" step="0.25" />
+          </div>
+
+          <div class="control-group">
+            <label>Wing Chord (Width) <span class="val-readout" id="val-wingChord"></span></label>
+            <input type="range" id="slider-wingChord" min="0.9" max="2.6" step="0.05" />
+          </div>
+
+          <div class="control-group">
+            <label>Wing Position (Fore/Aft) <span class="val-readout" id="val-wingOffset"></span></label>
+            <input type="range" id="slider-wingOffset" min="-1.2" max="1.2" step="0.05" />
+          </div>
+
+          <div class="control-group">
+            <label>Dihedral Angle <span class="val-readout" id="val-dihedral"></span></label>
+            <input type="range" id="slider-dihedral" min="-6" max="12" step="1" />
+          </div>
+
+          <div class="control-group">
+            <label>Tail Configuration</label>
+            <div class="option-grid" data-field="tailType">
+              <button class="opt-btn" data-val="standard">Standard</button>
+              <button class="opt-btn" data-val="ttail">T-Tail</button>
+              <button class="opt-btn" data-val="vtail">V-Tail</button>
+              <button class="opt-btn" data-val="twin">Twin Fin</button>
+              <button class="opt-btn" data-val="canard">Canard</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Tail Size <span class="val-readout" id="val-tailSize"></span></label>
+            <input type="range" id="slider-tailSize" min="0.7" max="1.5" step="0.05" />
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-engine">
+          <div class="control-group">
+            <label>Engine Type</label>
+            <div class="option-grid" data-field="engineType">
+              <button class="opt-btn" data-val="singleProp">Nose Prop</button>
+              <button class="opt-btn" data-val="twinProp">Twin Props</button>
+              <button class="opt-btn" data-val="turbojet">Turbojet</button>
+              <button class="opt-btn" data-val="dualJet">Dual Afterburner</button>
+              <button class="opt-btn" data-val="rocket">Rocket Booster</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Engine Power Tune <span class="val-readout" id="val-enginePower"></span></label>
+            <input type="range" id="slider-enginePower" min="0.7" max="1.5" step="0.05" />
+          </div>
+
+          <div class="control-group">
+            <label>Launch Mode</label>
+            <div class="option-grid" id="launchModeGrid">
+              <button class="opt-btn active" data-launch="runway">Runway Takeoff</button>
+              <button class="opt-btn" data-launch="air">Airborne Drop</button>
+              <button class="opt-btn" data-launch="rings">Ring Challenge</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-paint">
+          <div class="control-group">
+            <label>Landing Gear</label>
+            <div class="option-grid" data-field="gearType">
+              <button class="opt-btn" data-val="tricycle">Tricycle</button>
+              <button class="opt-btn" data-val="taildragger">Taildragger</button>
+              <button class="opt-btn" data-val="floats">Water Floats</button>
+              <button class="opt-btn" data-val="retractable">Retractable</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Wing Livery</label>
+            <div class="option-grid" data-field="livery">
+              <button class="opt-btn" data-val="stripes">Racing Stripes</button>
+              <button class="opt-btn" data-val="tips">Wingtips</button>
+              <button class="opt-btn" data-val="twoTone">Two-Tone</button>
+              <button class="opt-btn" data-val="clean">Clean</button>
+            </div>
+          </div>
+
+          <div class="color-row">
+            <div class="control-group">
+              <label>Primary Paint</label>
+              <input type="color" id="color-primary" />
+            </div>
+            <div class="control-group">
+              <label>Accent Paint</label>
+              <input type="color" id="color-accent" />
+            </div>
+            <div class="control-group">
+              <label>Smoke Trail</label>
+              <input type="color" id="color-smoke" />
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bottom Center Hint -->
+      <div class="hangar-hint">
+        Drag to orbit aircraft • Scroll to zoom • Tweak wings &amp; engines to tune aerodynamics
+      </div>
+
+      <!-- Right Panel: Live Aerodynamic Telemetry -->
+      <aside class="panel panel-right">
+        <h3>FLIGHT CHARACTERISTICS</h3>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">MASS</span>
+            <span class="stat-val" id="stat-mass">—</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">THRUST / WT</span>
+            <span class="stat-val" id="stat-twr">—</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOP SPEED</span>
+            <span class="stat-val" id="stat-speed">—</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">STALL SPEED</span>
+            <span class="stat-val" id="stat-stall">—</span>
+          </div>
+        </div>
+
+        <div class="bars-section">
+          <div class="bar-item">
+            <div class="bar-head"><span>Lift Capacity</span><span id="lbl-lift">0%</span></div>
+            <div class="bar-track"><div class="bar-fill cyan" id="bar-lift"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span>Agility &amp; Roll</span><span id="lbl-agility">0%</span></div>
+            <div class="bar-track"><div class="bar-fill amber" id="bar-agility"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span>Pitch Stability</span><span id="lbl-stability">0%</span></div>
+            <div class="bar-track"><div class="bar-fill green" id="bar-stability"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-head"><span>Climb Rate</span><span id="lbl-climb">0%</span></div>
+            <div class="bar-track"><div class="bar-fill purple" id="bar-climb"></div></div>
+          </div>
+        </div>
+
+        <div class="balance-card">
+          <div class="bar-head">
+            <span>CG / Center of Lift Balance</span>
+            <span id="balanceLabel">Balanced</span>
+          </div>
+          <div class="balance-track">
+            <div class="balance-zone"></div>
+            <div class="balance-marker" id="balanceMarker"></div>
+          </div>
+          <p class="balance-note" id="aeroAdvisory"></p>
+        </div>
+
+        <div class="controls-mini">
+          <h4>FLIGHT CONTROLS</h4>
+          <div class="key-list">
+            <span><b>W/S</b> or <b>↑/↓</b> Pitch</span>
+            <span><b>A/D</b> or <b>←/→</b> Roll</span>
+            <span><b>Q/E</b> Rudder Yaw</span>
+            <span><b>Shift/Ctrl</b> Throttle</span>
+            <span><b>Space</b> Boost/AB</span>
+            <span><b>F</b> Flaps • <b>G</b> Gear</span>
+            <span><b>C</b> Smoke • <b>V</b> Camera</span>
+            <span><b>R</b> Reset • <b>M</b> Mouse Yoke</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Saved Planes Modal -->
+  <div id="savedModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Saved Aircraft Hangar</h3>
+        <button id="btnCloseModal" class="btn-icon">✕</button>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== FLIGHT HUD UI ==================== -->
+  <div id="flightUI" class="ui-layer hidden">
+    <div class="flight-topbar">
+      <div class="flight-left-controls">
+        <button id="btnBackHangar" class="btn-hud">🔧 Hangar (H)</button>
+        <button id="btnResetFlight" class="btn-hud">↺ Reset (R)</button>
+        <button id="btnCycleCam" class="btn-hud">🎥 <span id="camLabel">Chase</span> (V)</button>
+        <button id="btnMouseYoke" class="btn-hud">🕹 Mouse Yoke: <span id="yokeLabel">OFF</span> (M)</button>
+        <button id="btnMuteFlight" class="btn-hud">🔊</button>
+      </div>
+
+      <div id="challengeBanner" class="challenge-banner hidden">
+        <span>RINGS: <strong id="hudRings">0 / 12</strong></span>
+        <span>TIME: <strong id="hudTimer">00:00.0</strong></span>
+        <span>SCORE: <strong id="hudScore">0</strong></span>
+      </div>
+
+      <div class="flight-status-pills">
+        <span class="pill" id="pill-gear">GEAR: DOWN</span>
+        <span class="pill" id="pill-flaps">FLAPS: 0°</span>
+        <span class="pill" id="pill-smoke">SMOKE: OFF</span>
+      </div>
+    </div>
+
+    <!-- Center Toast / Landing / Stall Alert -->
+    <div id="flightToast" class="flight-toast hidden"></div>
+    <div id="stallWarning" class="stall-warning hidden">⚠ STALL — NOSE DOWN / ADD POWER ⚠</div>
+
+    <!-- Bottom Flight Telemetry Strip (complements canvas artificial horizon & minimap) -->
+    <div class="flight-bottom">
+      <div class="throttle-widget">
+        <div class="throttle-bar-wrap">
+          <div class="throttle-bar-fill" id="hudThrottleFill"></div>
+        </div>
+        <div class="throttle-meta">
+          <span class="hud-label">THROTTLE</span>
+          <span class="hud-big" id="hudThrottleVal">0%</span>
+          <span class="hud-sub" id="hudBoostState">CRUISE</span>
+        </div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="telem-cell">
+          <span class="hud-label">AIRSPEED</span>
+          <span class="hud-big" id="hudSpeed">0</span>
+          <span class="hud-unit">KTS</span>
+        </div>
+        <div class="telem-cell">
+          <span class="hud-label">ALTITUDE</span>
+          <span class="hud-big" id="hudAlt">0</span>
+          <span class="hud-unit">FT</span>
+        </div>
+        <div class="telem-cell">
+          <span class="hud-label">VERT SPD</span>
+          <span class="hud-big" id="hudVsi">0</span>
+          <span class="hud-unit">FPM</span>
+        </div>
+        <div class="telem-cell">
+          <span class="hud-label">HEADING</span>
+          <span class="hud-big" id="hudHdg">360°</span>
+          <span class="hud-unit">MAG</span>
+        </div>
+        <div class="telem-cell">
+          <span class="hud-label">G-LOAD</span>
+          <span class="hud-big" id="hudG">1.0</span>
+          <span class="hud-unit">G</span>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button id="btnToggleGear" class="btn-hud-sm">Gear (G)</button>
+        <button id="btnToggleFlaps" class="btn-hud-sm">Flaps (F)</button>
+        <button id="btnToggleSmoke" class="btn-hud-sm">Smoke (C)</button>
+        <button id="btnBoostHold" class="btn-hud-sm boost-btn">Boost (Space)</button>
+      </div>
+    </div>
+
+    <!-- Crash / Repair Overlay -->
+    <div id="crashOverlay" class="crash-overlay hidden">
+      <div class="crash-card">
+        <h2 id="crashTitle">AIRCRAFT DAMAGED</h2>
+        <p id="crashReason">Hard impact detected.</p>
+        <div class="crash-actions">
+          <button id="btnRepairRelaunch" class="btn-primary">↺ Relaunch Aircraft (R)</button>
+          <button id="btnCrashHangar" class="btn-secondary">🔧 Modify in Hangar (H)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded in dependency order (works cleanly over file:// without CORS errors) -->
+  <script defer src="js/math3d.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/plane-model.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/hangar.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

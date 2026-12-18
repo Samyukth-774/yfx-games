@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rocket Rush — Fly Through Planets &amp; Asteroids</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="cosmos-bg" aria-hidden="true"></div>
+
+  <main class="game-shell">
+    <!-- Top HUD Bar -->
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-rocket" aria-hidden="true">🚀</span>
+        <span class="brand-title">Rocket Rush</span>
+        <span id="sector-badge" class="sector-pill">Sector 1</span>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-pill score-pill">
+          <span class="metric-label">Score</span>
+          <strong id="score-val">0</strong>
+        </div>
+        <div class="metric-pill speed-pill">
+          <span class="metric-label">Speed</span>
+          <strong id="speed-val">0 km/s</strong>
+        </div>
+        <div class="metric-pill shields-pill">
+          <span class="metric-label">Shields</span>
+          <strong id="shields-val">🛡️🛡️🛡️</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="sound-btn" class="action-pill" type="button" aria-pressed="true">🔊 Sound On</button>
+      </div>
+    </header>
+
+    <!-- Game Viewport -->
+    <section class="stage-card rainbow-frame">
+      <canvas id="space-canvas" width="960" height="560" aria-label="Rocket flight canvas"></canvas>
+
+      <!-- Live Horn / Status Toast -->
+      <div id="status-toast" class="status-toast hidden">📣 HONK!</div>
+
+      <!-- Start Overlay -->
+      <div id="start-overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="overlay-badge">🌌 Cosmic Obstacle Flight</div>
+          <h1>Pilot Your Rocket!</h1>
+          <p class="overlay-desc">
+            Dodge colourful <strong>planets</strong> and tumbling <strong>asteroids</strong> across deep space.
+          </p>
+
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>↑</kbd> <span>Move Front (Thrust)</span></div>
+            <div class="ctrl-item"><kbd>↓</kbd> <span>Back Arrow (Stop)</span></div>
+            <div class="ctrl-item"><kbd>←</kbd> <span>Move Left</span></div>
+            <div class="ctrl-item"><kbd>→</kbd> <span>Move Right</span></div>
+            <div class="ctrl-item ctrl-wide"><kbd>Space</kbd> <span>Rocket Space Horn 📣</span></div>
+          </div>
+
+          <button id="launch-btn" class="launch-btn" type="button">🚀 Launch Rocket</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="overlay hidden">
+        <div class="overlay-card">
+          <div class="overlay-badge danger">💥 Shields Depleted</div>
+          <h2>Mission Ended!</h2>
+          <p id="gameover-summary" class="overlay-desc">You dodged obstacles across space!</p>
+
+          <div class="final-stats">
+            <div class="stat-box">
+              <span>Final Score</span>
+              <strong id="final-score">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Best Score</span>
+              <strong id="best-score">0</strong>
+            </div>
+            <div class="stat-box">
+              <span>Horn Honks</span>
+              <strong id="final-honks">0</strong>
+            </div>
+          </div>
+
+          <button id="retry-btn" class="launch-btn" type="button">🔄 Fly Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Legend & Touch/Mouse Pad -->
+    <footer class="controls-bar">
+      <div class="legend-pills">
+        <span class="leg-pill"><kbd>←</kbd> Left</span>
+        <span class="leg-pill"><kbd>→</kbd> Right</span>
+        <span class="leg-pill"><kbd>↑</kbd> Front</span>
+        <span class="leg-pill"><kbd>↓</kbd> Stop</span>
+        <span class="leg-pill leg-horn"><kbd>Space</kbd> Horn 📣</span>
+      </div>
+
+      <div class="touch-pad" aria-label="On-screen rocket controls">
+        <button id="btn-left" class="pad-btn" type="button" title="Move Left (Left Arrow)">◀</button>
+        <button id="btn-front" class="pad-btn pad-thrust" type="button" title="Move Front (Up Arrow)">▲ Front</button>
+        <button id="btn-stop" class="pad-btn pad-stop" type="button" title="Stop (Back/Down Arrow)">■ Stop</button>
+        <button id="btn-right" class="pad-btn" type="button" title="Move Right (Right Arrow)">▶</button>
+        <button id="btn-horn" class="pad-btn pad-horn" type="button" title="Horn (Space)">📣 Horn</button>
+      </div>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belly Blast — 16-Coin Party Game</title>
+  <style>
+    :root {
+      --bg-top: #1e1b3a;
+      --bg-bottom: #110f24;
+      --card: #272347;
+      --card-border: #3e386b;
+      --text: #f7f5ff;
+      --muted: #b8b3d8;
+      --accent: #ffbe3b;
+      --danger: #ff4d5a;
+      --success: #3dd68c;
+      --coin-red: #e84855;
+      --coin-blue: #3b82f6;
+      --coin-green: #22c55e;
+      --coin-yellow: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom) 75%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(12, 10, 26, 0.75);
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffbe3b, #ff8c24);
+      color: #1f1400;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+      filter: brightness(1.15);
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(39, 35, 71, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Turn & Players Bar */
+    .players-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .player-pill {
+      flex: 1 1 110px;
+      background: #1b1834;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .player-pill.active {
+      border-color: var(--accent);
+      background: #2f2957;
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px rgba(255, 190, 59, 0.25);
+    }
+
+    .player-pill.loser {
+      border-color: var(--danger);
+      background: rgba(255, 77, 90, 0.2);
+    }
+
+    .player-pill .p-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .player-pill .p-tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      letter-spacing: 0.02em;
+    }
+
+    .win-badge.rookie { background: #2d294e; color: #c7c3e6; }
+    .win-badge.bronze { background: linear-gradient(135deg, #cd7f32, #8c4a16); color: #fff3e6; }
+    .win-badge.silver { background: linear-gradient(135deg, #e5e7eb, #94a3b8); color: #161b26; }
+    .win-badge.gold { background: linear-gradient(135deg, #fde047, #d97706); color: #2b1800; }
+    .win-badge.platinum { background: linear-gradient(135deg, #67e8f9, #0891b2); color: #062129; }
+    .win-badge.diamond { background: linear-gradient(135deg, #c4b5fd, #60a5fa, #f472b6); color: #160c2e; box-shadow: 0 0 10px rgba(147, 197, 253, 0.55); }
+
+    .streak-badge {
+      background: linear-gradient(135deg, #ff6b35, #d92638);
+      color: #fff6ed;
+    }
+
+    .streak-badge.none {
+      background: #231f42;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .promotion-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 190, 59, 0.16);
+      border: 1px solid var(--accent);
+      color: #ffe39b;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .trophy-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .trophy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .tier-legend {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      background: #18152e;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Status Banner */
+    .status-banner {
+      background: #191631;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .status-banner.press-phase {
+      border-color: var(--accent);
+      color: #ffe39b;
+    }
+
+    .status-banner.blast-phase {
+      border-color: var(--danger);
+      background: rgba(255, 77, 90, 0.18);
+      color: #ffadb4;
+    }
+
+    /* Person Stage */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 60%, #322c5e, #1a1733 75%);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 390px;
+      overflow: hidden;
+    }
+
+    .person-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      outline: none;
+      position: relative;
+      transition: transform 0.08s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .person-btn:disabled {
+      cursor: default;
+    }
+
+    .person-btn.clickable:hover {
+      transform: scale(1.03);
+    }
+
+    .person-btn.clickable:active {
+      transform: scale(0.96);
+    }
+
+    .person-btn.wobble {
+      animation: wobble 0.35s infinite ease-in-out;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-1.5deg) scale(1); }
+      50% { transform: rotate(1.5deg) scale(1.02); }
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 190, 59, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      animation: spinPulse 5s linear infinite;
+    }
+
+    .stage.awaiting-press .pulse-ring {
+      opacity: 1;
+    }
+
+    @keyframes spinPulse {
+      from { transform: rotate(0deg) scale(0.95); }
+      to { transform: rotate(360deg) scale(1.03); }
+    }
+
+    .press-hud {
+      margin-top: 10px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .hud-chip {
+      background: rgba(17, 15, 36, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px 14px;
+    }
+
+    .hud-chip strong {
+      color: var(--accent);
+    }
+
+    /* Coin Grid */
+    .coin-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .coin-section-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .coin-section-header span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .colour-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .colour-row {
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .colour-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      min-width: 78px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .coins-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .coin {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4), inset 0 3px 6px rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, opacity 0.2s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    .coin:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.05);
+    }
+
+    .coin:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .coin:disabled {
+      cursor: default;
+    }
+
+    .coin.red { background: radial-gradient(circle at 30% 30%, #ff707c, var(--coin-red) 70%); }
+    .coin.blue { background: radial-gradient(circle at 30% 30%, #74a9ff, var(--coin-blue) 70%); }
+    .coin.green { background: radial-gradient(circle at 30% 30%, #62e894, var(--coin-green) 70%); }
+    .coin.yellow { background: radial-gradient(circle at 30% 30%, #ffd066, var(--coin-yellow) 70%); color: #2b1a00; }
+
+    .coin.revealed {
+      animation: flipPop 0.35s ease;
+      border-color: #fff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+    }
+
+    .coin.used {
+      opacity: 0.28;
+      filter: grayscale(0.45);
+      box-shadow: none;
+      transform: scale(0.92);
+    }
+
+    @keyframes flipPop {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(90deg) scale(1.15); }
+      100% { transform: rotateY(0deg) scale(1); }
+    }
+
+    /* Active Coin Display */
+    .picked-card {
+      margin-top: 14px;
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .picked-card strong {
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+
+    /* Particles on Blast */
+    .particle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: burst 0.9s ease-out forwards;
+    }
+
+    @keyframes burst {
+      from {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      to {
+        transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(320deg);
+        opacity: 0;
+      }
+    }
+
+    /* Setup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 7, 18, 0.82);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: #1b1834;
+      color: var(--text);
+      border: 2px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.selected {
+      border-color: var(--accent);
+      background: #2f2957;
+      color: var(--accent);
+    }
+
+    .name-inputs {
+      display: grid;
+      gap: 8px;
+    }
+
+    .name-inputs input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #151229;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .instructions-box {
+      margin-top: 14px;
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .instructions-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .help-list li {
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>BELLY BLAST</h1>
+      <p>16 hidden coins (1–4 in 4 colours) &middot; Press him 30 times and his stomach blasts!</p>
+    </div>
+    <div class="top-controls">
+      <label class="toggle-label" title="Hide the total press count for extra suspense">
+        <input type="checkbox" id="chk-mystery" />
+        Mystery Count
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="chk-sound" checked />
+        Sound
+      </label>
+      <button id="btn-trophies" class="btn btn-secondary" type="button">Badges &amp; Ranks</button>
+      <button id="btn-help" class="btn btn-secondary" type="button">How to Play</button>
+      <button id="btn-setup" class="btn btn-secondary" type="button">Players / Mode</button>
+      <button id="btn-restart" class="btn btn-primary" type="button">New Game</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: Players + Person Stage -->
+    <section class="panel">
+      <div id="players-bar" class="players-bar"></div>
+      <div id="status-banner" class="status-banner">Pick any coin on the right!</div>
+
+      <div id="stage" class="stage">
+        <div class="pulse-ring" aria-hidden="true"></div>
+        <button id="person-btn" class="person-btn" type="button" aria-label="Press the person's stomach" disabled>
+          <svg id="character-svg" width="290" height="290" viewBox="0 0 290 290" xmlns="http://www.w3.org/2000/svg">
+            <!-- Shadow -->
+            <ellipse cx="145" cy="272" rx="76" ry="12" fill="rgba(0,0,0,0.35)" />
+
+            <!-- Legs -->
+            <rect x="112" y="216" width="22" height="48" rx="10" fill="#2c3e73" />
+            <rect x="156" y="216" width="22" height="48" rx="10" fill="#2c3e73" />
+            <!-- Shoes -->
+            <ellipse cx="120" cy="264" rx="16" ry="8" fill="#181826" />
+            <ellipse cx="170" cy="264" rx="16" ry="8" fill="#181826" />
+
+            <!-- Arms (move outward as belly grows) -->
+            <path id="arm-left" d="M 92 142 Q 62 175 76 205" stroke="#f7c59f" stroke-width="16" stroke-linecap="round" fill="none" />
+            <path id="arm-right" d="M 198 142 Q 228 175 214 205" stroke="#f7c59f" stroke-width="16" stroke-linecap="round" fill="none" />
+
+            <!-- Shirt / Torso base -->
+            <ellipse id="belly-outer" cx="145" cy="176" rx="46" ry="44" fill="#ff7a59" stroke="#d95338" stroke-width="4" />
+            <!-- Belly skin peek / stretch highlight -->
+            <ellipse id="belly-inner" cx="145" cy="182" rx="28" ry="26" fill="#ff9f80" opacity="0.55" />
+            <!-- Belly button -->
+            <circle id="belly-button" cx="145" cy="186" r="3" fill="#b3442a" />
+
+            <!-- Head -->
+            <circle id="head" cx="145" cy="84" r="36" fill="#f7c59f" stroke="#dba278" stroke-width="3" />
+            <!-- Hair -->
+            <path d="M 111 76 Q 120 42 148 45 Q 175 43 179 76 Q 162 60 145 62 Q 126 60 111 76 Z" fill="#3a271c" />
+
+            <!-- Cheeks -->
+            <circle id="cheek-l" cx="124" cy="92" r="6" fill="#ff6b7a" opacity="0.25" />
+            <circle id="cheek-r" cx="166" cy="92" r="6" fill="#ff6b7a" opacity="0.25" />
+
+            <!-- Eyes (Normal / Worried / Blasted) -->
+            <g id="eyes-normal">
+              <circle cx="132" cy="80" r="4.5" fill="#1e1b2e" />
+              <circle cx="158" cy="80" r="4.5" fill="#1e1b2e" />
+            </g>
+            <g id="eyes-blasted" style="display: none;">
+              <path d="M 126 75 L 137 85 M 137 75 L 126 85" stroke="#1e1b2e" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M 153 75 L 164 85 M 164 75 L 153 85" stroke="#1e1b2e" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Mouth -->
+            <path id="mouth" d="M 134 98 Q 145 108 156 98" stroke="#42221a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+            <!-- Sweat Drops (visible at high count) -->
+            <g id="sweat-drops" style="display: none;">
+              <path d="M 183 68 Q 191 78 183 83 Q 175 78 183 68 Z" fill="#67d4ff" />
+              <path d="M 105 74 Q 98 84 105 89 Q 112 84 105 74 Z" fill="#67d4ff" />
+            </g>
+
+            <!-- Comic Blast Starburst (visible only at 30) -->
+            <g id="blast-fx" style="display: none;">
+              <polygon
+                points="145,105 162,135 196,120 183,154 218,168 187,188 205,222 169,210 155,246 135,212 100,232 108,195 72,184 104,162 84,128 122,138"
+                fill="#ffbe3b"
+                stroke="#ff4d5a"
+                stroke-width="6"
+              />
+              <text x="145" y="184" text-anchor="middle" font-size="26" font-weight="900" fill="#8b0014">BLAST!</text>
+            </g>
+          </svg>
+        </button>
+
+        <div class="press-hud">
+          <div class="hud-chip">Total Presses: <strong id="hud-total">0 / 30</strong></div>
+          <div class="hud-chip">Presses Left This Turn: <strong id="hud-left">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 16 Coins in 4 Colours -->
+    <section class="panel">
+      <div class="coin-section-header">
+        <h2>Pick a Mystery Coin</h2>
+        <span id="coins-remaining">16 coins left</span>
+      </div>
+
+      <div id="colour-groups" class="colour-groups"></div>
+
+      <div class="picked-card">
+        <span>Last Revealed Coin:</span>
+        <strong id="last-coin-info">None yet — pick any coin!</strong>
+      </div>
+
+      <div class="instructions-box">
+        <h3>How to Play</h3>
+        <ol class="help-list">
+          <li>There are <strong>16 coins</strong> across <strong>4 colours</strong>. Each colour hides <strong>1, 2, 3, and 4</strong>.</li>
+          <li>Pick a coin to reveal its hidden number (1–4).</li>
+          <li>Click the person on the left that exact number of times—his stomach gets bigger with every press!</li>
+          <li>On the <strong>30th press</strong>, his stomach <strong>BLASTS</strong> and that player <strong>loses</strong>!</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETUP / PLAYERS MODAL -->
+  <div id="setup-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Belly Blast — Setup</h2>
+      <p>
+        16 coins (4 colours, numbers 1–4 hidden inside each colour). Pick a coin to reveal its number,
+        then press the person that many times. Whoever triggers the <strong>30th press</strong> blasts his stomach and <strong>loses</strong>!
+      </p>
+
+      <div class="field-group">
+        <label>Game Mode</label>
+        <div class="mode-grid" id="mode-grid">
+          <button class="mode-btn selected" type="button" data-mode="bot">1 Player vs Bot</button>
+          <button class="mode-btn" type="button" data-mode="2p">2 Players</button>
+          <button class="mode-btn" type="button" data-mode="3p">3 Players</button>
+          <button class="mode-btn" type="button" data-mode="4p">4 Players</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Player Names</label>
+        <div id="name-inputs" class="name-inputs"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-start-match" class="btn btn-primary" type="button">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>How to Play — Belly Blast</h2>
+      <ol class="help-list">
+        <li>There are <strong>16 coins</strong> in <strong>4 colours</strong> (Red, Blue, Green, Yellow). Each colour hides one <strong>1</strong>, one <strong>2</strong>, one <strong>3</strong>, and one <strong>4</strong>.</li>
+        <li>On your turn, pick any unpicked coin (<code>?</code>) to flip and reveal its number.</li>
+        <li>Press the person on screen that exact number of times. Each press makes his stomach bigger!</li>
+        <li>Whoever presses him for the <strong>30th time</strong> makes his stomach <strong>blast</strong> and <strong>loses</strong> the game.</li>
+      </ol>
+      <div class="modal-actions">
+        <button id="btn-close-help" class="btn btn-primary" type="button">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BADGES & RANKS MODAL -->
+  <div id="trophies-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>Win Badges &amp; Streak Badges</h2>
+      <div class="tier-legend">
+        <strong>Win Badges (Total Wins — not in a row):</strong><br />
+        🥉 Bronze: 1+ &middot; 🥈 Silver: 5+ &middot; 🥇 Gold: 10+ &middot; 💠 Platinum: 15+ &middot; 💎 Diamond: 20+<br />
+        <strong>Streak Badges (Wins in a row):</strong><br />
+        🔥 Hot Hand: 2+ &middot; ⚡ Unstoppable: 3+ &middot; 👑 Belly Legend: 5+
+      </div>
+      <div id="trophy-list" class="trophy-list"></div>
+      <div class="modal-actions">
+        <button id="btn-reset-stats" class="btn btn-secondary" type="button">Reset Badges</button>
+        <button id="btn-close-trophies" class="btn btn-primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="gameover-title">STOMACH BLASTED!</h2>
+      <p id="gameover-desc"></p>
+      <div class="modal-actions">
+        <button id="btn-change-players" class="btn btn-secondary" type="button">Change Players</button>
+        <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BLAST_LIMIT = 30;
+    const STATS_KEY = "belly_blast_player_stats_v1";
+    const WIN_TIERS = [
+      { min: 20, key: "diamond", label: "💎 Diamond" },
+      { min: 15, key: "platinum", label: "💠 Platinum" },
+      { min: 10, key: "gold", label: "🥇 Gold" },
+      { min: 5, key: "silver", label: "🥈 Silver" },
+      { min: 1, key: "bronze", label: "🥉 Bronze" },
+      { min: 0, key: "rookie", label: "Rookie" },
+    ];
+    const COLOURS = [
+      { key: "red", label: "Red", hex: "#e84855" },
+      { key: "blue", label: "Blue", hex: "#3b82f6" },
+      { key: "green", label: "Green", hex: "#22c55e" },
+      { key: "yellow", label: "Yellow", hex: "#f59e0b" },
+    ];
+
+    const state = {
+      mode: "bot", // "bot" | "2p" | "3p" | "4p"
+      players: [
+        { name: "Player 1", isBot: false },
+        { name: "Robo-Pal", isBot: true },
+      ],
+      currentPlayerIndex: 0,
+      phase: "PICK_COIN", // "PICK_COIN" | "PRESS_PERSON" | "GAME_OVER"
+      coins: [],
+      totalPresses: 0,
+      pressesLeft: 0,
+      activeCoinId: null,
+      loserIndex: null,
+      mysteryCount: false,
+      soundEnabled: true,
+      botTimer: null,
+    };
+
+    // --- Simple Web Audio Sound Effects (zero external assets) ---
+    let audioCtx = null;
+    function playTone(freq, duration, type = "sine", gainVal = 0.14) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {
+        // Ignore audio blocks if browser hasn't unlocked audio yet
+      }
+    }
+
+    function playBlastSound() {
+      if (!state.soundEnabled) return;
+      playTone(140, 0.35, "sawtooth", 0.25);
+      setTimeout(() => playTone(75, 0.45, "square", 0.22), 60);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck() {
+      const deck = [];
+      for (const col of COLOURS) {
+        const nums = shuffle([1, 2, 3, 4]);
+        nums.forEach((value, idx) => {
+          deck.push({
+            id: `${col.key}-${idx}`,
+            colour: col.key,
+            colourLabel: col.label,
+            value,
+            revealed: false,
+            used: false,
+          });
+        });
+      }
+      return deck;
+    }
+
+    function startNewGame() {
+      clearTimeout(state.botTimer);
+      state.coins = buildDeck();
+      state.currentPlayerIndex = 0;
+      state.phase = "PICK_COIN";
+      state.totalPresses = 0;
+      state.pressesLeft = 0;
+      state.activeCoinId = null;
+      state.loserIndex = null;
+
+      document.getElementById("gameover-modal").classList.add("hidden");
+      document.getElementById("last-coin-info").textContent = "None yet — pick any coin!";
+      renderAll();
+      maybeRunBotTurn();
+    }
+
+    function pickCoin(coinId) {
+      if (state.phase !== "PICK_COIN") return;
+      const coin = state.coins.find((c) => c.id === coinId);
+      if (!coin || coin.used) return;
+
+      coin.revealed = true;
+      state.activeCoinId = coin.id;
+      state.pressesLeft = coin.value;
+      state.phase = "PRESS_PERSON";
+
+      playTone(520 + coin.value * 70, 0.14, "triangle", 0.14);
+      document.getElementById("last-coin-info").textContent =
+        `${coin.colourLabel} Coin → Number ${coin.value}!`;
+
+      renderAll();
+    }
+
+    function pressPerson() {
+      if (state.phase !== "PRESS_PERSON" || state.pressesLeft <= 0) return;
+
+      state.totalPresses += 1;
+      state.pressesLeft -= 1;
+
+      const pitch = 220 + state.totalPresses * 14;
+      playTone(pitch, 0.1, "sine", 0.16);
+
+      if (state.totalPresses >= BLAST_LIMIT) {
+        triggerBlast();
+        return;
+      }
+
+      if (state.pressesLeft === 0) {
+        const usedCoin = state.coins.find((c) => c.id === state.activeCoinId);
+        if (usedCoin) usedCoin.used = true;
+        state.activeCoinId = null;
+        state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+        state.phase = "PICK_COIN";
+        renderAll();
+        maybeRunBotTurn();
+      } else {
+        renderAll();
+      }
+    }
+
+    function triggerBlast() {
+      const usedCoin = state.coins.find((c) => c.id === state.activeCoinId);
+      if (usedCoin) usedCoin.used = true;
+      state.phase = "GAME_OVER";
+      state.loserIndex = state.currentPlayerIndex;
+      playBlastSound();
+      spawnBlastParticles();
+
+      const promotions = updateMatchStats(state.loserIndex);
+      renderAll();
+
+      const loser = state.players[state.loserIndex];
+      const winners = state.players
+        .filter((_, idx) => idx !== state.loserIndex)
+        .map((p) => p.name);
+
+      const promoHtml = promotions.length
+        ? `<div class="promotion-note">${promotions.map(escapeHtml).join("<br>")}</div>`
+        : "";
+
+      document.getElementById("gameover-title").textContent = "BOOM! STOMACH BLASTED!";
+      document.getElementById("gameover-desc").innerHTML =
+        `<strong>${escapeHtml(loser.name)}</strong> pressed him for the <strong>30th time</strong> and blasted his stomach — <strong>${escapeHtml(loser.name)} LOSES!</strong><br><br>` +
+        `Winner${winners.length > 1 ? "s" : ""}: <strong>${winners.map(escapeHtml).join(", ")}</strong>${promoHtml}`;
+
+      setTimeout(() => {
+        if (state.phase === "GAME_OVER") {
+          document.getElementById("gameover-modal").classList.remove("hidden");
+        }
+      }, 650);
+    }
+
+    function maybeRunBotTurn() {
+      clearTimeout(state.botTimer);
+      const current = state.players[state.currentPlayerIndex];
+      if (!current || !current.isBot || state.phase !== "PICK_COIN") return;
+
+      state.botTimer = setTimeout(() => {
+        if (state.phase !== "PICK_COIN") return;
+        const available = state.coins.filter((c) => !c.used);
+        if (available.length === 0) return;
+        const chosen = available[Math.floor(Math.random() * available.length)];
+        pickCoin(chosen.id);
+
+        const stepPress = () => {
+          if (state.phase !== "PRESS_PERSON") return;
+          pressPerson();
+          if (state.phase === "PRESS_PERSON") {
+            state.botTimer = setTimeout(stepPress, 430);
+          }
+        };
+        state.botTimer = setTimeout(stepPress, 520);
+      }, 650);
+    }
+
+    function spawnBlastParticles() {
+      const stage = document.getElementById("stage");
+      const colours = ["#ffbe3b", "#ff4d5a", "#3dd68c", "#67d4ff", "#ffffff"];
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const angle = (Math.PI * 2 * i) / 26;
+        const dist = 80 + Math.random() * 140;
+        p.style.left = "50%";
+        p.style.top = "56%";
+        p.style.background = colours[i % colours.length];
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        stage.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    // --- Rendering ---
+    function renderPlayers() {
+      const bar = document.getElementById("players-bar");
+      bar.innerHTML = "";
+      state.players.forEach((player, idx) => {
+        const pill = document.createElement("div");
+        pill.className = "player-pill";
+        if (idx === state.currentPlayerIndex && state.phase !== "GAME_OVER") {
+          pill.classList.add("active");
+        }
+        if (idx === state.loserIndex) {
+          pill.classList.add("loser");
+        }
+        const tag =
+          idx === state.loserIndex
+            ? "BLASTED (LOST)"
+            : idx === state.currentPlayerIndex && state.phase !== "GAME_OVER"
+            ? player.isBot
+              ? "Bot Thinking..."
+              : "Your Turn"
+            : player.isBot
+            ? "Bot"
+            : "Waiting";
+
+        const stats = getPlayerStats(player.name);
+        const winBadge = getWinBadge(stats.wins);
+        const streakBadge = getStreakBadge(stats.streak);
+        const nextTier = getNextWinTarget(stats.wins);
+        const winTitle = nextTier
+          ? `${stats.wins} total wins (${nextTier - stats.wins} more for next rank)`
+          : `${stats.wins} total wins (Max Rank!)`;
+
+        pill.innerHTML =
+          `<div class="p-name">${escapeHtml(player.name)}</div>` +
+          `<div class="p-tag">${tag}</div>` +
+          `<div class="badge-row">` +
+          `<span class="badge win-badge ${winBadge.key}" title="${winTitle}">${winBadge.label} (${stats.wins}W)</span>` +
+          `<span class="badge streak-badge ${streakBadge.none ? "none" : ""}" title="Best streak: ${stats.bestStreak}">${streakBadge.label}</span>` +
+          `</div>`;
+        bar.appendChild(pill);
+      });
+    }
+
+    function renderStatus() {
+      const banner = document.getElementById("status-banner");
+      const current = state.players[state.currentPlayerIndex];
+      banner.classList.remove("press-phase", "blast-phase");
+
+      if (state.phase === "GAME_OVER") {
+        const loser = state.players[state.loserIndex];
+        banner.classList.add("blast-phase");
+        banner.textContent = `KABOOM! ${loser.name} hit 30 presses and lost!`;
+      } else if (state.phase === "PICK_COIN") {
+        banner.textContent = current.isBot
+          ? `${current.name} is picking a mystery coin...`
+          : `${current.name}: Pick any hidden coin!`;
+      } else {
+        banner.classList.add("press-phase");
+        banner.textContent = current.isBot
+          ? `${current.name} is pressing him (${state.pressesLeft} left)...`
+          : `${current.name}: Press the person ${state.pressesLeft} more time${state.pressesLeft === 1 ? "" : "s"}!`;
+      }
+    }
+
+    function renderCharacter() {
+      const p = Math.min(state.totalPresses, BLAST_LIMIT);
+      const ratio = p / BLAST_LIMIT; // 0.0 -> 1.0
+
+      // Belly grows dramatically from rx=46,ry=44 up to rx=118,ry=88
+      const rx = 46 + ratio * 72;
+      const ry = 44 + ratio * 44;
+      const cy = 176 - ratio * 6;
+
+      const bellyOuter = document.getElementById("belly-outer");
+      const bellyInner = document.getElementById("belly-inner");
+      const bellyBtn = document.getElementById("belly-button");
+      const armLeft = document.getElementById("arm-left");
+      const armRight = document.getElementById("arm-right");
+      const head = document.getElementById("head");
+      const mouth = document.getElementById("mouth");
+      const cheekL = document.getElementById("cheek-l");
+      const cheekR = document.getElementById("cheek-r");
+      const sweat = document.getElementById("sweat-drops");
+      const eyesNormal = document.getElementById("eyes-normal");
+      const eyesBlasted = document.getElementById("eyes-blasted");
+      const blastFx = document.getElementById("blast-fx");
+
+      const blasted = state.phase === "GAME_OVER";
+
+      bellyOuter.style.display = blasted ? "none" : "block";
+      bellyInner.style.display = blasted ? "none" : "block";
+      bellyBtn.style.display = blasted ? "none" : "block";
+      blastFx.style.display = blasted ? "block" : "none";
+      eyesNormal.style.display = blasted ? "none" : "block";
+      eyesBlasted.style.display = blasted ? "block" : "none";
+
+      bellyOuter.setAttribute("rx", rx.toFixed(1));
+      bellyOuter.setAttribute("ry", ry.toFixed(1));
+      bellyOuter.setAttribute("cy", cy.toFixed(1));
+
+      // Shirt shifts toward danger red as it fills
+      const hue = Math.round(14 - ratio * 16); // orange -> deep crimson
+      bellyOuter.setAttribute("fill", `hsl(${(hue + 360) % 360}, 92%, ${66 - ratio * 14}%)`);
+
+      bellyInner.setAttribute("rx", (rx * 0.62).toFixed(1));
+      bellyInner.setAttribute("ry", (ry * 0.6).toFixed(1));
+      bellyInner.setAttribute("cy", (cy + 4).toFixed(1));
+      bellyBtn.setAttribute("cy", (cy + 10).toFixed(1));
+
+      // Push arms out around growing belly
+      const armSpread = ratio * 46;
+      armLeft.setAttribute("d", `M ${96 - armSpread * 0.4} 142 Q ${60 - armSpread} 175 ${76 - armSpread * 0.5} 205`);
+      armRight.setAttribute("d", `M ${194 + armSpread * 0.4} 142 Q ${230 + armSpread} 175 ${214 + armSpread * 0.5} 205`);
+
+      // Face expressions
+      const cheekOpacity = 0.2 + ratio * 0.65;
+      cheekL.setAttribute("opacity", cheekOpacity.toFixed(2));
+      cheekR.setAttribute("opacity", cheekOpacity.toFixed(2));
+      sweat.style.display = p >= 18 && !blasted ? "block" : "none";
+
+      if (blasted) {
+        mouth.setAttribute("d", "M 134 102 Q 145 94 156 102");
+      } else if (p < 12) {
+        mouth.setAttribute("d", "M 134 98 Q 145 108 156 98");
+      } else if (p < 22) {
+        mouth.setAttribute("d", "M 134 101 L 156 101");
+      } else {
+        mouth.setAttribute("d", "M 136 104 Q 145 92 154 104 Q 145 110 136 104");
+      }
+      head.setAttribute("fill", p >= 24 ? "#f5ae98" : "#f7c59f");
+
+      const current = state.players[state.currentPlayerIndex];
+      const canHumanPress = state.phase === "PRESS_PERSON" && current && !current.isBot;
+      const personBtn = document.getElementById("person-btn");
+      const stage = document.getElementById("stage");
+
+      personBtn.disabled = !canHumanPress;
+      personBtn.classList.toggle("clickable", canHumanPress);
+      personBtn.classList.toggle("wobble", p >= 23 && !blasted);
+      stage.classList.toggle("awaiting-press", state.phase === "PRESS_PERSON");
+
+      document.getElementById("hud-total").textContent = state.mysteryCount
+        ? "?? / 30"
+        : `${state.totalPresses} / ${BLAST_LIMIT}`;
+      document.getElementById("hud-left").textContent = String(state.pressesLeft);
+    }
+
+    function renderCoins() {
+      const container = document.getElementById("colour-groups");
+      container.innerHTML = "";
+
+      const current = state.players[state.currentPlayerIndex];
+      const canHumanPick = state.phase === "PICK_COIN" && current && !current.isBot;
+
+      const remaining = state.coins.filter((c) => !c.used).length;
+      document.getElementById("coins-remaining").textContent = `${remaining} coin${remaining === 1 ? "" : "s"} left`;
+
+      for (const col of COLOURS) {
+        const row = document.createElement("div");
+        row.className = "colour-row";
+
+        const label = document.createElement("div");
+        label.className = "colour-label";
+        label.innerHTML = `<span class="dot" style="background:${col.hex}"></span><span>${col.label}</span>`;
+        row.appendChild(label);
+
+        const coinsRow = document.createElement("div");
+        coinsRow.className = "coins-row";
+
+        for (const coin of state.coins.filter((c) => c.colour === col.key)) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `coin ${coin.colour}`;
+          if (coin.revealed) btn.classList.add("revealed");
+          if (coin.used) btn.classList.add("used");
+
+          btn.textContent = coin.revealed ? String(coin.value) : "?";
+          btn.disabled = !canHumanPick || coin.used;
+          btn.title = coin.used
+            ? `Used (${coin.colourLabel} ${coin.value})`
+            : coin.revealed
+            ? `${coin.colourLabel} ${coin.value}`
+            : `Pick hidden ${col.label} coin`;
+
+          btn.addEventListener("click", () => pickCoin(coin.id));
+          coinsRow.appendChild(btn);
+        }
+
+        row.appendChild(coinsRow);
+        container.appendChild(row);
+      }
+    }
+
+    function renderAll() {
+      renderPlayers();
+      renderStatus();
+      renderCharacter();
+      renderCoins();
+    }
+
+    // --- Setup Modal & Controls ---
+    function renderNameInputs(mode) {
+      const wrap = document.getElementById("name-inputs");
+      wrap.innerHTML = "";
+      const count = mode === "bot" ? 1 : Number(mode[0]);
+      for (let i = 0; i < count; i++) {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 18;
+        input.value = `Player ${i + 1}`;
+        input.placeholder = `Player ${i + 1} name`;
+        wrap.appendChild(input);
+      }
+      if (mode === "bot") {
+        const botNote = document.createElement("input");
+        botNote.type = "text";
+        botNote.value = "Robo-Pal (Computer)";
+        botNote.disabled = true;
+        wrap.appendChild(botNote);
+      }
+    }
+
+    document.getElementById("mode-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.mode = btn.dataset.mode;
+      renderNameInputs(state.mode);
+    });
+
+    document.getElementById("btn-start-match").addEventListener("click", () => {
+      const inputs = [...document.querySelectorAll("#name-inputs input:not(:disabled)")];
+      const players = inputs.map((inp, i) => ({
+        name: inp.value.trim() || `Player ${i + 1}`,
+        isBot: false,
+      }));
+      if (state.mode === "bot") {
+        players.push({ name: "Robo-Pal", isBot: true });
+      }
+      state.players = players;
+      document.getElementById("setup-modal").classList.add("hidden");
+      startNewGame();
+    });
+
+    document.getElementById("person-btn").addEventListener("click", pressPerson);
+    document.getElementById("btn-restart").addEventListener("click", startNewGame);
+    document.getElementById("btn-play-again").addEventListener("click", startNewGame);
+    document.getElementById("btn-setup").addEventListener("click", () => {
+      document.getElementById("setup-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-help").addEventListener("click", () => {
+      document.getElementById("help-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-help").addEventListener("click", () => {
+      document.getElementById("help-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-trophies").addEventListener("click", () => {
+      renderTrophiesModal();
+      document.getElementById("trophies-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-trophies").addEventListener("click", () => {
+      document.getElementById("trophies-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-reset-stats").addEventListener("click", () => {
+      localStorage.removeItem(STATS_KEY);
+      renderTrophiesModal();
+      renderPlayers();
+    });
+    document.getElementById("btn-change-players").addEventListener("click", () => {
+      document.getElementById("gameover-modal").classList.add("hidden");
+      document.getElementById("setup-modal").classList.remove("hidden");
+    });
+
+    document.getElementById("chk-mystery").addEventListener("change", (e) => {
+      state.mysteryCount = e.target.checked;
+      renderCharacter();
+    });
+    document.getElementById("chk-sound").addEventListener("change", (e) => {
+      state.soundEnabled = e.target.checked;
+    });
+
+    function loadAllStats() {
+      try {
+        return JSON.parse(localStorage.getItem(STATS_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveAllStats(allStats) {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(allStats));
+      } catch (_) {
+        // Ignore storage errors in restricted modes
+      }
+    }
+
+    function getPlayerStats(name) {
+      const all = loadAllStats();
+      return all[name] || { wins: 0, streak: 0, bestStreak: 0 };
+    }
+
+    function getWinBadge(wins) {
+      return WIN_TIERS.find((t) => wins >= t.min) || WIN_TIERS[WIN_TIERS.length - 1];
+    }
+
+    function getNextWinTarget(wins) {
+      const ascending = [...WIN_TIERS].reverse();
+      const next = ascending.find((t) => t.min > wins);
+      return next ? next.min : null;
+    }
+
+    function getStreakBadge(streak) {
+      if (streak >= 5) return { label: `👑 ${streak} Streak`, none: false };
+      if (streak >= 3) return { label: `⚡ ${streak} Streak`, none: false };
+      if (streak >= 2) return { label: `🔥 ${streak} Streak`, none: false };
+      return { label: `Streak: ${streak}`, none: true };
+    }
+
+    function updateMatchStats(loserIndex) {
+      const all = loadAllStats();
+      const promotions = [];
+
+      state.players.forEach((player, idx) => {
+        const prev = all[player.name] || { wins: 0, streak: 0, bestStreak: 0 };
+        if (idx === loserIndex) {
+          all[player.name] = {
+            wins: prev.wins,
+            streak: 0,
+            bestStreak: prev.bestStreak,
+          };
+        } else {
+          const newWins = prev.wins + 1;
+          const newStreak = prev.streak + 1;
+          const oldBadge = getWinBadge(prev.wins);
+          const newBadge = getWinBadge(newWins);
+          if (newBadge.key !== oldBadge.key) {
+            promotions.push(`🎉 ${player.name} unlocked ${newBadge.label} Badge (${newWins} total wins)!`);
+          }
+          if (newStreak === 2 || newStreak === 3 || newStreak === 5) {
+            promotions.push(`🔥 ${player.name} earned ${getStreakBadge(newStreak).label}!`);
+          }
+          all[player.name] = {
+            wins: newWins,
+            streak: newStreak,
+            bestStreak: Math.max(prev.bestStreak, newStreak),
+          };
+        }
+      });
+
+      saveAllStats(all);
+      return promotions;
+    }
+
+    function renderTrophiesModal() {
+      const list = document.getElementById("trophy-list");
+      const all = loadAllStats();
+      const names = new Set([
+        ...state.players.map((p) => p.name),
+        ...Object.keys(all),
+      ]);
+
+      list.innerHTML = "";
+      for (const name of names) {
+        const s = all[name] || { wins: 0, streak: 0, bestStreak: 0 };
+        const wb = getWinBadge(s.wins);
+        const sb = getStreakBadge(s.streak);
+        const next = getNextWinTarget(s.wins);
+        const progress = next ? `${s.wins}/${next} wins to next rank` : `${s.wins} wins (Max Rank!)`;
+
+        const row = document.createElement("div");
+        row.className = "trophy-row";
+        row.innerHTML =
+          `<div><strong>${escapeHtml(name)}</strong><div style="font-size:0.75rem;color:var(--muted)">${progress} &middot; Best Streak: ${s.bestStreak}</div></div>` +
+          `<div class="badge-row" style="margin-top:0">` +
+          `<span class="badge win-badge ${wb.key}">${wb.label}</span>` +
+          `<span class="badge streak-badge ${sb.none ? "none" : ""}">${sb.label}</span>` +
+          `</div>`;
+        list.appendChild(row);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[ch]));
+    }
+
+    renderNameInputs(state.mode);
+    startNewGame();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belly Blast — 16-Coin Party Game (Online)</title>
+  <style>
+    :root {
+      --bg-top: #1e1b3a;
+      --bg-bottom: #110f24;
+      --card: #272347;
+      --card-border: #3e386b;
+      --text: #f7f5ff;
+      --muted: #b8b3d8;
+      --accent: #ffbe3b;
+      --danger: #ff4d5a;
+      --success: #3dd68c;
+      --coin-red: #e84855;
+      --coin-blue: #3b82f6;
+      --coin-green: #22c55e;
+      --coin-yellow: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom) 75%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: rgba(12, 10, 26, 0.75);
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .topbar p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1b1834;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #ffe39b;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffbe3b, #ff8c24);
+      color: #1f1400;
+    }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn-hint {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #fff;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(39, 35, 71, 0.92);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Turn & Players Bar */
+    .players-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .player-pill {
+      flex: 1 1 110px;
+      background: #1b1834;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .player-pill.active {
+      border-color: var(--accent);
+      background: #2f2957;
+      transform: translateY(-2px);
+      box-shadow: 0 0 16px rgba(255, 190, 59, 0.25);
+    }
+
+    .player-pill.loser {
+      border-color: var(--danger);
+      background: rgba(255, 77, 90, 0.2);
+    }
+
+    .player-pill .p-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .player-pill .p-tag {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      letter-spacing: 0.02em;
+    }
+
+    .win-badge.rookie { background: #2d294e; color: #c7c3e6; }
+    .win-badge.bronze { background: linear-gradient(135deg, #cd7f32, #8c4a16); color: #fff3e6; }
+    .win-badge.silver { background: linear-gradient(135deg, #e5e7eb, #94a3b8); color: #161b26; }
+    .win-badge.gold { background: linear-gradient(135deg, #fde047, #d97706); color: #2b1800; }
+    .win-badge.platinum { background: linear-gradient(135deg, #67e8f9, #0891b2); color: #062129; }
+    .win-badge.diamond { background: linear-gradient(135deg, #c4b5fd, #60a5fa, #f472b6); color: #160c2e; box-shadow: 0 0 10px rgba(147, 197, 253, 0.55); }
+
+    .streak-badge {
+      background: linear-gradient(135deg, #ff6b35, #d92638);
+      color: #fff6ed;
+    }
+
+    .streak-badge.none {
+      background: #231f42;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .promotion-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 190, 59, 0.16);
+      border: 1px solid var(--accent);
+      color: #ffe39b;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .trophy-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .trophy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .tier-legend {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      background: #18152e;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .points-pill {
+      margin-top: 5px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .modal-card.wide {
+      max-width: 660px;
+    }
+
+    .lb-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .lb-tab {
+      background: #1b1834;
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lb-tab.active {
+      background: #2f2957;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .lb-wrap {
+      max-height: 330px;
+      overflow-y: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      background: #18152e;
+      margin-bottom: 10px;
+    }
+
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    .lb-table th,
+    .lb-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(62, 56, 107, 0.55);
+    }
+
+    .lb-table th {
+      position: sticky;
+      top: 0;
+      background: #201c3d;
+      color: var(--accent);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .lb-table tr.lb-you {
+      background: rgba(255, 190, 59, 0.14);
+    }
+
+    .lb-you-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #1f1400;
+      margin-left: 4px;
+    }
+
+    .lb-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .name-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .country-select,
+    .lb-add-row input,
+    .lb-add-row select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #151229;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .lb-add-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .lb-add-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Status Banner */
+    .status-banner {
+      background: #191631;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .status-banner.press-phase {
+      border-color: var(--accent);
+      color: #ffe39b;
+    }
+
+    .status-banner.blast-phase {
+      border-color: var(--danger);
+      background: rgba(255, 77, 90, 0.18);
+      color: #ffadb4;
+    }
+
+    /* Person Stage */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 60%, #322c5e, #1a1733 75%);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 390px;
+      overflow: hidden;
+    }
+
+    .person-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      outline: none;
+      position: relative;
+      transition: transform 0.08s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .person-btn:disabled {
+      cursor: default;
+    }
+
+    .person-btn.clickable:hover {
+      transform: scale(1.03);
+    }
+
+    .person-btn.clickable:active {
+      transform: scale(0.96);
+    }
+
+    .person-btn.wobble {
+      animation: wobble 0.35s infinite ease-in-out;
+    }
+
+    @keyframes wobble {
+      0%, 100% { transform: rotate(-1.5deg) scale(1); }
+      50% { transform: rotate(1.5deg) scale(1.02); }
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 190, 59, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      animation: spinPulse 5s linear infinite;
+    }
+
+    .stage.awaiting-press .pulse-ring {
+      opacity: 1;
+    }
+
+    @keyframes spinPulse {
+      from { transform: rotate(0deg) scale(0.95); }
+      to { transform: rotate(360deg) scale(1.03); }
+    }
+
+    .press-hud {
+      margin-top: 10px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .hud-chip {
+      background: rgba(17, 15, 36, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px 14px;
+    }
+
+    .hud-chip strong {
+      color: var(--accent);
+    }
+
+    /* Coin Grid */
+    .coin-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .coin-section-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .coin-section-header span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .colour-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .colour-row {
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .colour-label {
+      font-weight: 700;
+      font-size: 0.92rem;
+      min-width: 78px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .coins-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .coin {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4), inset 0 3px 6px rgba(255, 255, 255, 0.35);
+      transition: transform 0.16s ease, opacity 0.2s ease, box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    .coin:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.05);
+    }
+
+    .coin:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .coin:disabled {
+      cursor: default;
+    }
+
+    .coin.red { background: radial-gradient(circle at 30% 30%, #ff707c, var(--coin-red) 70%); }
+    .coin.blue { background: radial-gradient(circle at 30% 30%, #74a9ff, var(--coin-blue) 70%); }
+    .coin.green { background: radial-gradient(circle at 30% 30%, #62e894, var(--coin-green) 70%); }
+    .coin.yellow { background: radial-gradient(circle at 30% 30%, #ffd066, var(--coin-yellow) 70%); color: #2b1a00; }
+
+    .coin.revealed {
+      animation: flipPop 0.35s ease;
+      border-color: #fff;
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
+    }
+
+    .coin.used {
+      opacity: 0.28;
+      filter: grayscale(0.45);
+      box-shadow: none;
+      transform: scale(0.92);
+    }
+
+    .coin.safe-hint {
+      border-color: #38bdf8;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.95), 0 0 8px #ffffff;
+      animation: hintPulse 0.9s infinite alternate;
+    }
+
+    @keyframes hintPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    @keyframes flipPop {
+      0% { transform: rotateY(0deg) scale(1); }
+      50% { transform: rotateY(90deg) scale(1.15); }
+      100% { transform: rotateY(0deg) scale(1); }
+    }
+
+    /* Active Coin Display */
+    .picked-card {
+      margin-top: 14px;
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+    }
+
+    .picked-card strong {
+      color: var(--accent);
+      font-size: 1.05rem;
+    }
+
+    /* Particles on Blast */
+    .particle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      pointer-events: none;
+      animation: burst 0.9s ease-out forwards;
+    }
+
+    @keyframes burst {
+      from {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+        opacity: 1;
+      }
+      to {
+        transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(320deg);
+        opacity: 0;
+      }
+    }
+
+    /* Setup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 7, 18, 0.82);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      color: var(--accent);
+    }
+
+    .modal-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mode-btn {
+      background: #1b1834;
+      color: var(--text);
+      border: 2px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.selected {
+      border-color: var(--accent);
+      background: #2f2957;
+      color: var(--accent);
+    }
+
+    .name-inputs {
+      display: grid;
+      gap: 8px;
+    }
+
+    .name-inputs input {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #151229;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .instructions-box {
+      margin-top: 14px;
+      background: #1b1834;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .instructions-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .help-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Online Hub & Auth Modal Overrides */
+    .bb-hidden { display: none !important; }
+    .bb-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9995;
+      background: rgba(8, 7, 18, 0.86);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--text);
+    }
+    .bb-auth-card {
+      width: min(420px, 100%);
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .bb-modal {
+      width: min(940px, 100%);
+      max-height: 88vh;
+      background: #18152e;
+      border: 2px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .bb-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #231f42;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .bb-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 18px;
+      background: #1b1834;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .bb-tab {
+      background: #272347;
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bb-tab.active {
+      background: var(--accent);
+      color: #1f1400;
+      border-color: var(--accent);
+    }
+    .bb-modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .bb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .bb-card {
+      background: #231f42;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bb-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #151229;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .bb-muted { color: var(--muted); font-size: 12px; }
+    .bb-pill {
+      background: #151229;
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bb-error {
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.45);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .bb-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #151229;
+      overflow: hidden;
+    }
+    .bb-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #3dd68c);
+    }
+    .bb-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 9999;
+      background: #231f42;
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>BELLY BLAST</h1>
+      <p>16 hidden coins (1–4 in 4 colours) &middot; Press him 30 times and his stomach blasts!</p>
+    </div>
+    <div class="top-controls">
+      <div id="account-chip" class="account-chip bb-hidden"></div>
+      <label class="toggle-label" title="Hide the total press count for extra suspense">
+        <input type="checkbox" id="chk-mystery" />
+        Mystery Count
+      </label>
+      <label class="toggle-label">
+        <input type="checkbox" id="chk-sound" checked />
+        Sound
+      </label>
+      <button id="btn-online-hub" class="btn btn-primary" type="button">🌐 Online / Tournaments</button>
+      <button id="btn-leaderboard" class="btn btn-secondary" type="button">🌍 Leaderboard</button>
+      <button id="btn-trophies" class="btn btn-secondary" type="button">Badges &amp; Ranks</button>
+      <button id="btn-help" class="btn btn-secondary" type="button">How to Play</button>
+      <button id="btn-setup" class="btn btn-secondary" type="button">Players / Mode</button>
+      <button id="btn-restart" class="btn btn-secondary" type="button">New Game</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- LEFT: Players + Person Stage -->
+    <section class="panel">
+      <div id="players-bar" class="players-bar"></div>
+      <div id="status-banner" class="status-banner">Pick any coin on the right!</div>
+
+      <div id="stage" class="stage">
+        <div class="pulse-ring" aria-hidden="true"></div>
+        <button id="person-btn" class="person-btn" type="button" aria-label="Press the person's stomach" disabled>
+          <svg id="character-svg" width="290" height="290" viewBox="0 0 290 290" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="145" cy="272" rx="76" ry="12" fill="rgba(0,0,0,0.35)" />
+            <rect x="112" y="216" width="22" height="48" rx="10" fill="#2c3e73" />
+            <rect x="156" y="216" width="22" height="48" rx="10" fill="#2c3e73" />
+            <ellipse cx="120" cy="264" rx="16" ry="8" fill="#181826" />
+            <ellipse cx="170" cy="264" rx="16" ry="8" fill="#181826" />
+            <path id="arm-left" d="M 92 142 Q 62 175 76 205" stroke="#f7c59f" stroke-width="16" stroke-linecap="round" fill="none" />
+            <path id="arm-right" d="M 198 142 Q 228 175 214 205" stroke="#f7c59f" stroke-width="16" stroke-linecap="round" fill="none" />
+            <ellipse id="belly-outer" cx="145" cy="176" rx="46" ry="44" fill="#ff7a59" stroke="#d95338" stroke-width="4" />
+            <ellipse id="belly-inner" cx="145" cy="182" rx="28" ry="26" fill="#ff9f80" opacity="0.55" />
+            <circle id="belly-button" cx="145" cy="186" r="3" fill="#b3442a" />
+            <circle id="head" cx="145" cy="84" r="36" fill="#f7c59f" stroke="#dba278" stroke-width="3" />
+            <path d="M 111 76 Q 120 42 148 45 Q 175 43 179 76 Q 162 60 145 62 Q 126 60 111 76 Z" fill="#3a271c" />
+            <circle id="cheek-l" cx="124" cy="92" r="6" fill="#ff6b7a" opacity="0.25" />
+            <circle id="cheek-r" cx="166" cy="92" r="6" fill="#ff6b7a" opacity="0.25" />
+            <g id="eyes-normal">
+              <circle cx="132" cy="80" r="4.5" fill="#1e1b2e" />
+              <circle cx="158" cy="80" r="4.5" fill="#1e1b2e" />
+            </g>
+            <g id="eyes-blasted" style="display: none;">
+              <path d="M 126 75 L 137 85 M 137 75 L 126 85" stroke="#1e1b2e" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M 153 75 L 164 85 M 164 75 L 153 85" stroke="#1e1b2e" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+            <path id="mouth" d="M 134 98 Q 145 108 156 98" stroke="#42221a" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <g id="sweat-drops" style="display: none;">
+              <path d="M 183 68 Q 191 78 183 83 Q 175 78 183 68 Z" fill="#67d4ff" />
+              <path d="M 105 74 Q 98 84 105 89 Q 112 84 105 74 Z" fill="#67d4ff" />
+            </g>
+            <g id="blast-fx" style="display: none;">
+              <polygon
+                points="145,105 162,135 196,120 183,154 218,168 187,188 205,222 169,210 155,246 135,212 100,232 108,195 72,184 104,162 84,128 122,138"
+                fill="#ffbe3b"
+                stroke="#ff4d5a"
+                stroke-width="6"
+              />
+              <text x="145" y="184" text-anchor="middle" font-size="26" font-weight="900" fill="#8b0014">BLAST!</text>
+            </g>
+          </svg>
+        </button>
+
+        <div class="press-hud">
+          <div class="hud-chip">Total Presses: <strong id="hud-total">0 / 30</strong></div>
+          <div class="hud-chip">Presses Left This Turn: <strong id="hud-left">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: 16 Coins in 4 Colours -->
+    <section class="panel">
+      <div class="coin-section-header">
+        <div>
+          <h2>Pick a Mystery Coin</h2>
+          <span id="coins-remaining">16 coins left</span>
+        </div>
+        <button id="btn-hint" class="btn btn-hint" type="button">💡 Hint (290 pts)</button>
+      </div>
+
+      <div id="colour-groups" class="colour-groups"></div>
+
+      <div class="picked-card">
+        <span>Last Revealed Coin:</span>
+        <strong id="last-coin-info">None yet — pick any coin!</strong>
+      </div>
+
+      <div class="instructions-box">
+        <h3>How to Play</h3>
+        <ol class="help-list">
+          <li>There are <strong>16 coins</strong> across <strong>4 colours</strong>. Each colour hides <strong>1, 2, 3, and 4</strong>.</li>
+          <li>Pick a coin to reveal its hidden number (1–4). Use <strong>1 Hint per game (290 pts)</strong> to highlight a safe coin!</li>
+          <li>Click the person on the left that exact number of times—his stomach gets bigger with every press!</li>
+          <li>On the <strong>30th press</strong>, his stomach <strong>BLASTS</strong> and that player <strong>loses</strong>!</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- ACCOUNT LOGIN / REGISTER MODAL (Shown on entering real screen) -->
+  <div id="auth-modal" class="bb-backdrop bb-hidden">
+    <div class="bb-auth-card">
+      <h2 style="margin:0 0 6px;color:var(--accent);">Belly Blast Account</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:0.9rem;">
+        Enter your username &amp; password so you can log in anytime, play real players, join tournaments, earn diamonds, and trade with friends.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="bb-auth-user" class="bb-input" placeholder="Username (3-20 letters/numbers)" autocomplete="username" />
+        <input id="bb-auth-pass" class="bb-input" type="password" placeholder="Password (min 4 characters)" autocomplete="current-password" />
+        <div id="bb-auth-err" class="bb-error bb-hidden"></div>
+        <div class="bb-row">
+          <button id="bb-login-btn" class="btn btn-primary" style="flex:1;" type="button">Login</button>
+          <button id="bb-reg-btn" class="btn btn-secondary" style="flex:1;background:#10b981;color:#fff;border:none;" type="button">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONLINE HUB MODAL -->
+  <div id="hub-modal" class="bb-backdrop bb-hidden">
+    <div class="bb-modal">
+      <div class="bb-modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="bb-hub-avatar" style="font-size:24px;">🙂</span>
+          <div>
+            <strong id="bb-hub-title">Online Hub</strong>
+            <div id="bb-hub-sub" class="bb-muted"></div>
+          </div>
+        </div>
+        <div class="bb-row">
+          <button id="bb-logout-btn" class="btn btn-secondary" type="button">Switch Account</button>
+          <button id="bb-close-hub" class="btn btn-secondary" style="background:var(--danger);border:none;" type="button">Close</button>
+        </div>
+      </div>
+      <div class="bb-tabs" id="bb-tabs">
+        <button class="bb-tab active" data-tab="play" type="button">Play Real Players</button>
+        <button class="bb-tab" data-tab="tournaments" type="button">Tournaments</button>
+        <button class="bb-tab" data-tab="avatars" type="button">Avatars (200+ 💎)</button>
+        <button class="bb-tab" data-tab="quests" type="button">Rank Quests</button>
+        <button class="bb-tab" data-tab="friends" type="button">Friends &amp; Trade</button>
+      </div>
+      <div class="bb-modal-body" id="bb-hub-body"></div>
+    </div>
+  </div>
+
+  <!-- SETUP / PLAYERS MODAL -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>Belly Blast — Setup</h2>
+      <p>
+        16 coins (4 colours, numbers 1–4 hidden inside each colour). Pick a coin to reveal its number,
+        then press the person that many times. Whoever triggers the <strong>30th press</strong> blasts his stomach and <strong>loses</strong>!
+      </p>
+
+      <div class="field-group">
+        <label>Game Mode</label>
+        <div class="mode-grid" id="mode-grid">
+          <button class="mode-btn selected" type="button" data-mode="bot">1 Player vs Bot</button>
+          <button class="mode-btn" type="button" data-mode="2p">2 Players (Local)</button>
+          <button class="mode-btn" type="button" data-mode="3p">3 Players (Local)</button>
+          <button class="mode-btn" type="button" data-mode="4p">4 Players (Local)</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Player Names &amp; Country (saved automatically to Leaderboard)</label>
+        <div id="name-inputs" class="name-inputs"></div>
+        <datalist id="saved-players-list"></datalist>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-open-online-from-setup" class="btn btn-secondary" type="button">🌐 Play Real Players</button>
+        <button id="btn-start-match" class="btn btn-primary" type="button">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>How to Play — Belly Blast</h2>
+      <ol class="help-list">
+        <li>There are <strong>16 coins</strong> in <strong>4 colours</strong> (Red, Blue, Green, Yellow). Each colour hides one <strong>1</strong>, one <strong>2</strong>, one <strong>3</strong>, and one <strong>4</strong>.</li>
+        <li>On your turn, pick any unpicked coin (<code>?</code>) to flip and reveal its number.</li>
+        <li>Use up to <strong>1 Hint per game for 290 points</strong> to highlight a safe coin before picking.</li>
+        <li>Press the person on screen that exact number of times. Whoever hits the <strong>30th press</strong> blasts his stomach and <strong>loses</strong>!</li>
+      </ol>
+      <div class="modal-actions">
+        <button id="btn-close-help" class="btn btn-primary" type="button">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BADGES & RANKS MODAL -->
+  <div id="trophies-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2>Win Badges &amp; Streak Badges</h2>
+      <div class="tier-legend">
+        <strong>Win Badges (Total Wins — not in a row):</strong><br />
+        🥉 Bronze: 1+ &middot; 🥈 Silver: 5+ &middot; 🥇 Gold: 10+ &middot; 💠 Platinum: 15+ &middot; 💎 Diamond: 20+<br />
+        <strong>Streak Badges (Wins in a row):</strong><br />
+        🔥 Hot Hand: 2+ &middot; ⚡ Unstoppable: 3+ &middot; 👑 Belly Legend: 5+
+      </div>
+      <div id="trophy-list" class="trophy-list"></div>
+      <div class="modal-actions">
+        <button id="btn-reset-stats" class="btn btn-secondary" type="button">Reset Badges</button>
+        <button id="btn-close-trophies" class="btn btn-primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORLD LEADERBOARD MODAL -->
+  <div id="leaderboard-modal" class="modal-backdrop hidden">
+    <div class="modal-card wide">
+      <h2>🌍 World Leaderboard</h2>
+      <p>
+        Earn <strong>+100 points</strong> for every win and <strong>-10 points</strong> when you blast the stomach!
+      </p>
+      <div class="lb-tabs">
+        <button id="lb-tab-world" class="lb-tab active" type="button">🌍 World Rankings</button>
+        <button id="lb-tab-local" class="lb-tab" type="button">🧑 Real Players (This PC)</button>
+      </div>
+      <form id="lb-add-form" class="lb-add-row">
+        <input id="lb-new-name" type="text" maxlength="18" placeholder="Add real player (e.g. Charvikh)..." required />
+        <select id="lb-new-country" aria-label="Country"></select>
+        <button class="btn btn-primary" type="submit">+ Add Player</button>
+      </form>
+      <div class="lb-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Points</th>
+              <th>W / L</th>
+              <th>Badges</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <div class="lb-note">
+        Note: Online player accounts, diamonds, friends, and tournaments sync live with the server!
+      </div>
+      <div class="modal-actions">
+        <button id="btn-close-leaderboard" class="btn btn-primary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="gameover-title">STOMACH BLASTED!</h2>
+      <p id="gameover-desc"></p>
+      <div class="modal-actions">
+        <button id="btn-change-players" class="btn btn-secondary" type="button">Change Players</button>
+        <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BLAST_LIMIT = 30;
+    const WIN_POINTS = 100;
+    const LOSS_POINTS = -10;
+    const HINT_COST = 290;
+    const STATS_KEY = "belly_blast_player_stats_v1";
+    const TOKEN_KEY = "bb5_online_token";
+    const LOCAL_DB_KEY = "bb5_local_db_v1";
+    const API_BASE = window.BB5_API_BASE || (location.protocol === "file:" ? "http://127.0.0.1:8080" : "");
+
+    const COUNTRIES = [
+      "🇮🇳 India", "🇺🇸 USA", "🇬🇧 UK", "🇨🇦 Canada", "🇦🇺 Australia",
+      "🇩🇪 Germany", "🇯🇵 Japan", "🇧🇷 Brazil", "🇫🇷 France", "🇰🇷 S. Korea", "🌍 Global",
+    ];
+    const GLOBAL_CHALLENGERS = [
+      { name: "Kenji_T", country: "🇯🇵 JP", points: 2180, wins: 22, losses: 2, streak: 5 },
+      { name: "SofiaM", country: "🇧🇷 BR", points: 1660, wins: 17, losses: 4, streak: 3 },
+      { name: "LukasV", country: "🇩🇪 DE", points: 1270, wins: 13, losses: 3, streak: 2 },
+      { name: "PriyaK", country: "🇮🇳 IN", points: 980, wins: 10, losses: 2, streak: 4 },
+      { name: "Noah_C", country: "🇨🇦 CA", points: 650, wins: 7, losses: 5, streak: 1 },
+      { name: "ChloeW", country: "🇬🇧 UK", points: 480, wins: 5, losses: 2, streak: 2 },
+      { name: "Minho_P", country: "🇰🇷 KR", points: 270, wins: 3, losses: 3, streak: 0 },
+      { name: "Liam_O", country: "🇦🇺 AU", points: 90, wins: 1, losses: 1, streak: 1 },
+    ];
+    const WIN_TIERS = [
+      { min: 20, key: "diamond", label: "💎 Diamond" },
+      { min: 15, key: "platinum", label: "💠 Platinum" },
+      { min: 10, key: "gold", label: "🥇 Gold" },
+      { min: 5, key: "silver", label: "🥈 Silver" },
+      { min: 1, key: "bronze", label: "🥉 Bronze" },
+      { min: 0, key: "rookie", label: "Rookie" },
+    ];
+    const COLOURS = [
+      { key: "red", label: "Red", hex: "#e84855" },
+      { key: "blue", label: "Blue", hex: "#3b82f6" },
+      { key: "green", label: "Green", hex: "#22c55e" },
+      { key: "yellow", label: "Yellow", hex: "#f59e0b" },
+    ];
+
+    const state = {
+      mode: "bot",
+      players: [
+        { name: "Player 1", isBot: false },
+        { name: "Robo-Pal", isBot: true },
+      ],
+      currentPlayerIndex: 0,
+      phase: "PICK_COIN",
+      coins: [],
+      totalPresses: 0,
+      pressesLeft: 0,
+      activeCoinId: null,
+      loserIndex: null,
+      mysteryCount: false,
+      soundEnabled: true,
+      botTimer: null,
+      soloGameId: null,
+      hintUsedThisGame: false,
+      highlightedCoinId: null,
+      onlineMatch: null,
+    };
+
+    const net = {
+      token: localStorage.getItem(TOKEN_KEY) || "",
+      profile: null,
+      lobby: null,
+      tournaments: [],
+      matches: [],
+      activeTab: "play",
+      eventSource: null,
+      offlineFallback: false,
+    };
+
+    // --- Local In-Browser Fallback Engine (runs automatically if server.py is not started) ---
+    const LOCAL_AVATARS = [
+      { id: "starter", name: "Recruit", emoji: "🙂", cost: 0 },
+      { id: "blaze", name: "Blaze Striker", emoji: "🔥", cost: 200 },
+      { id: "cyber", name: "Cyber Panda", emoji: "🐼", cost: 250 },
+      { id: "volt", name: "Volt Viper", emoji: "⚡", cost: 350 },
+      { id: "nova", name: "Nova Knight", emoji: "🛡️", cost: 500 },
+      { id: "eclipse", name: "Eclipse Dragon", emoji: "🐉", cost: 750 },
+      { id: "crown", name: "Grand Champion", emoji: "👑", cost: 1000 },
+    ];
+    const LOCAL_QUESTS = {
+      Bronze: [
+        { id: "bronze_wins", title: "Arena Contender", description: "Win 3 online matches against real players.", target: 3, reward: 1 },
+        { id: "bronze_points", title: "Point Grinder", description: "Accumulate 1,500 total match points.", target: 1500, reward: 1 },
+        { id: "bronze_no_hint", title: "Pure Instinct", description: "Win 2 online matches without using a hint.", target: 2, reward: 1 },
+      ],
+      Silver: [
+        { id: "silver_streak", title: "Hot Streak", description: "Win 2 online matches in a row.", target: 2, reward: 1 },
+        { id: "silver_high_score", title: "Heavy Hitter", description: "Win 4 matches while scoring at least 600 points in each.", target: 4, reward: 1 },
+        { id: "silver_semi", title: "Top Four", description: "Advance out of the Group Stage into Tournament Semi-Finals.", target: 1, reward: 1 },
+      ],
+      Gold: [
+        { id: "gold_wins", title: "Seasoned Rival", description: "Win 8 online matches against real players.", target: 8, reward: 1 },
+        { id: "gold_no_hint_streak", title: "Unassisted Mastery", description: "Win 3 matches in a row without using any hints.", target: 3, reward: 1 },
+        { id: "gold_tournament", title: "Bracket Conqueror", description: "Win a full 2-Group Tournament (Groups → Semi-Finals → Finals).", target: 1, reward: 1 },
+      ],
+      Platinum: [
+        { id: "plat_tournaments", title: "Dynasty", description: "Win 2 full Tournaments.", target: 2, reward: 1 },
+        { id: "plat_beat_high", title: "Giant Slayer", description: "Defeat 5 Gold or Platinum ranked opponents.", target: 5, reward: 1 },
+        { id: "plat_points_no_hint", title: "Mastermind", description: "Score 8,000 match points across games without using hints.", target: 8000, reward: 1 },
+      ],
+    };
+
+    function loadLocalDb() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || "null");
+        if (parsed && parsed.users) return parsed;
+      } catch (_) {}
+      return { users: {}, sessions: {}, trades: {}, matchInvites: {}, matches: {}, tournaments: {}, soloGames: {}, matchmakingQueue: [] };
+    }
+
+    function saveLocalDb(db) {
+      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify(db));
+    }
+
+    function localRank(xp) {
+      if (xp >= 3000) return "Platinum";
+      if (xp >= 1500) return "Gold";
+      if (xp >= 500) return "Silver";
+      return "Bronze";
+    }
+
+    function ensureLocalQuests(u) {
+      u.rank = localRank(u.rankXp);
+      u.quests = u.quests || {};
+      for (const q of LOCAL_QUESTS[u.rank]) {
+        if (!u.quests[q.id]) u.quests[q.id] = { ...q, rank: u.rank, progress: 0, completed: false, claimed: false };
+      }
+    }
+
+    function addLocalQuest(u, qid, val, mode = "add") {
+      ensureLocalQuests(u);
+      const q = u.quests[qid];
+      if (!q || q.completed) return;
+      q.progress = mode === "set" ? Math.max(q.progress, val) : q.progress + val;
+      if (q.progress >= q.target) { q.progress = q.target; q.completed = true; }
+    }
+
+    function publicLocalUser(u) {
+      const av = LOCAL_AVATARS.find((a) => a.id === u.avatar) || LOCAL_AVATARS[0];
+      return { username: u.username, rank: localRank(u.rankXp), rankXp: u.rankXp, diamonds: u.diamonds, points: u.points, avatar: u.avatar, avatarEmoji: av.emoji, online: true };
+    }
+
+    function selfLocalProfile(db, u) {
+      ensureLocalQuests(u);
+      const uk = u.username.toLowerCase();
+      return {
+        ...publicLocalUser(u),
+        ownedAvatars: [...u.ownedAvatars],
+        friends: u.friends.filter((fk) => db.users[fk]).map((fk) => publicLocalUser(db.users[fk])),
+        friendRequestsIn: [...u.friendRequestsIn],
+        friendRequestsOut: [...u.friendRequestsOut],
+        quests: Object.values(u.quests),
+        stats: { ...u.stats },
+        incomingTrades: Object.values(db.trades).filter((t) => t.to.toLowerCase() === uk && t.status === "pending"),
+        outgoingTrades: Object.values(db.trades).filter((t) => t.from.toLowerCase() === uk && t.status === "pending"),
+        incomingInvites: Object.values(db.matchInvites).filter((i) => i.to.toLowerCase() === uk && i.status === "pending"),
+      };
+    }
+
+    function computeLocalStandings(db, t) {
+      const res = { A: [], B: [] };
+      for (const g of ["A", "B"]) {
+        const tbl = {};
+        for (const p of t.groups[g]) tbl[p] = { username: p, wins: 0, played: 0, points: 0 };
+        for (const mid of t.groupMatches) {
+          const m = db.matches[mid];
+          if (!m || m.group !== g || m.status !== "finished") continue;
+          for (const p of m.players) { tbl[p].played += 1; tbl[p].points += m.scores[p.toLowerCase()] || 0; }
+          if (m.winner && tbl[m.winner]) tbl[m.winner].wins += 1;
+        }
+        res[g] = Object.values(tbl).sort((a, b) => b.wins - a.wins || b.points - a.points);
+      }
+      return res;
+    }
+
+    function createLocalMatch(db, p1, p2, mode = "duel", tournamentId = null, stage = null, group = null) {
+      const id = "m_" + Math.random().toString(36).slice(2, 10);
+      const coins = buildDeck().map((c) => ({ ...c, revealed: false, used: false }));
+      const m = {
+        id, mode, tournamentId, stage, group, players: [p1, p2],
+        scores: { [p1.toLowerCase()]: null, [p2.toLowerCase()]: null },
+        liveScores: { [p1.toLowerCase()]: 0, [p2.toLowerCase()]: 0 },
+        hintUsed: { [p1.toLowerCase()]: false, [p2.toLowerCase()]: false },
+        board: { coins, currentTurnIndex: 0, phase: "PICK_COIN", totalPresses: 0, pressesLeft: 0, activeCoinId: null, loser: null, lastCoinInfo: "None yet — pick any coin!" },
+        status: "active", winner: null, createdAt: Math.floor(Date.now() / 1000),
+      };
+      db.matches[id] = m;
+      return m;
+    }
+
+    function advanceLocalTournament(db, tid) {
+      const t = db.tournaments[tid];
+      if (!t) return;
+      if (t.status === "groups" && t.groupMatches.every((id) => db.matches[id].status === "finished")) {
+        const st = computeLocalStandings(db, t);
+        const [a1, a2] = [st.A[0].username, st.A[1].username];
+        const [b1, b2] = [st.B[0].username, st.B[1].username];
+        for (const q of [a1, a2, b1, b2]) addLocalQuest(db.users[q.toLowerCase()], "silver_semi", 1);
+        t.semiFinals = [
+          createLocalMatch(db, a1, b2, "tournament", tid, "semifinals").id,
+          createLocalMatch(db, b1, a2, "tournament", tid, "semifinals").id,
+        ];
+        t.status = "semifinals";
+      } else if (t.status === "semifinals" && t.semiFinals.every((id) => db.matches[id].status === "finished")) {
+        const [m1, m2] = t.semiFinals.map((id) => db.matches[id]);
+        t.final = createLocalMatch(db, m1.winner, m2.winner, "tournament", tid, "finals").id;
+        t.status = "finals";
+      } else if (t.status === "finals" && t.final && db.matches[t.final].status === "finished") {
+        t.winner = db.matches[t.final].winner;
+        t.status = "finished";
+        const champ = db.users[t.winner.toLowerCase()];
+        champ.diamonds += 1;
+        champ.rankXp += 300;
+        champ.stats.tournamentWins += 1;
+        addLocalQuest(champ, "gold_tournament", 1);
+        addLocalQuest(champ, "plat_tournaments", 1);
+      }
+    }
+
+    function serializeLocalTournament(db, t) {
+      return {
+        ...t,
+        standings: t.status === "open" ? { A: [], B: [] } : computeLocalStandings(db, t),
+        groupMatchDetails: t.groupMatches.map((id) => db.matches[id]),
+        semiFinalDetails: t.semiFinals.map((id) => db.matches[id]),
+        finalDetail: t.final ? db.matches[t.final] : null,
+      };
+    }
+
+    function localApi(path, method = "GET", body = null) {
+      const db = loadLocalDb();
+      const requireUser = () => {
+        const uk = db.sessions[net.token];
+        if (!uk || !db.users[uk]) throw new Error("Please log in again.");
+        return db.users[uk];
+      };
+      const done = (res) => { saveLocalDb(db); return res; };
+
+      if (path === "/api/auth/register") {
+        const name = String(body?.username || "").trim();
+        const pw = String(body?.password || "");
+        if (name.length < 3 || name.length > 20 || !/^[a-zA-Z0-9_]+$/.test(name)) throw new Error("Username must be 3-20 letters, numbers, or _.");
+        if (pw.length < 4) throw new Error("Password must be at least 4 characters.");
+        const uk = name.toLowerCase();
+        if (db.users[uk]) throw new Error("Username is already taken.");
+        const u = {
+          username: name, password: pw, diamonds: 0, points: 0, rankXp: 0, rank: "Bronze",
+          avatar: "starter", ownedAvatars: ["starter"], friends: [], friendRequestsIn: [], friendRequestsOut: [], quests: {},
+          stats: { wins: 0, matchesPlayed: 0, winStreak: 0, noHintStreak: 0, bestScore: 0, totalPointsEarned: 0, hintsUsed: 0, tournamentWins: 0, semiFinalsReached: 0, noHintWins: 0, highScoreWins: 0, goldPlusWins: 0, noHintPoints: 0 },
+        };
+        ensureLocalQuests(u);
+        db.users[uk] = u;
+        const tok = "loc_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        db.sessions[tok] = uk;
+        return done({ token: tok, profile: selfLocalProfile(db, u) });
+      }
+      if (path === "/api/auth/login") {
+        const uk = String(body?.username || "").trim().toLowerCase();
+        const u = db.users[uk];
+        if (!u || u.password !== String(body?.password || "")) throw new Error("Invalid username or password.");
+        const tok = "loc_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        db.sessions[tok] = uk;
+        return done({ token: tok, profile: selfLocalProfile(db, u) });
+      }
+      if (path === "/api/me") return selfLocalProfile(db, requireUser());
+      if (path === "/api/lobby") {
+        requireUser();
+        const all = Object.values(db.users).map(publicLocalUser);
+        return { onlinePlayers: all, leaderboard: all, avatars: LOCAL_AVATARS, hintCostPoints: HINT_COST };
+      }
+      if (path === "/api/tournaments") {
+        requireUser();
+        return { tournaments: Object.values(db.tournaments).map((t) => serializeLocalTournament(db, t)) };
+      }
+      if (path === "/api/matches/me") {
+        const uk = requireUser().username.toLowerCase();
+        return { matches: Object.values(db.matches).filter((m) => m.players.some((p) => p.toLowerCase() === uk)) };
+      }
+      if (path === "/api/avatars/buy") {
+        const u = requireUser();
+        const av = LOCAL_AVATARS.find((a) => a.id === body.avatarId);
+        if (!av) throw new Error("Avatar not found.");
+        if (u.ownedAvatars.includes(av.id)) throw new Error("Already owned.");
+        if (u.diamonds < av.cost) throw new Error(`Need ${av.cost} diamonds.`);
+        u.diamonds -= av.cost; u.ownedAvatars.push(av.id); u.avatar = av.id;
+        return done(selfLocalProfile(db, u));
+      }
+      if (path === "/api/avatars/equip") {
+        const u = requireUser();
+        if (!u.ownedAvatars.includes(body.avatarId)) throw new Error("Avatar not owned.");
+        u.avatar = body.avatarId;
+        return done(selfLocalProfile(db, u));
+      }
+      if (path === "/api/friends/request") {
+        const u = requireUser();
+        const tk = String(body.username || "").trim().toLowerCase();
+        if (tk === u.username.toLowerCase()) throw new Error("Cannot add yourself.");
+        const t = db.users[tk];
+        if (!t) throw new Error("No account found with that username.");
+        if (u.friends.includes(tk)) throw new Error("Already friends.");
+        if (t.friendRequestsIn.some((r) => r.from.toLowerCase() === u.username.toLowerCase())) throw new Error("Request already sent.");
+        t.friendRequestsIn.push({ from: u.username, createdAt: Date.now() });
+        u.friendRequestsOut.push(t.username);
+        return done(selfLocalProfile(db, u));
+      }
+      if (path === "/api/friends/respond") {
+        const u = requireUser();
+        const fk = String(body.from || "").trim().toLowerCase();
+        u.friendRequestsIn = u.friendRequestsIn.filter((r) => r.from.toLowerCase() !== fk);
+        const sender = db.users[fk];
+        if (sender) sender.friendRequestsOut = sender.friendRequestsOut.filter((n) => n.toLowerCase() !== u.username.toLowerCase());
+        if (body.accept && sender) {
+          if (!u.friends.includes(fk)) u.friends.push(fk);
+          if (!sender.friends.includes(u.username.toLowerCase())) sender.friends.push(u.username.toLowerCase());
+        }
+        return done(selfLocalProfile(db, u));
+      }
+      if (path === "/api/trades/create") {
+        const u = requireUser();
+        const amt = Math.floor(Number(body.amount || 0));
+        if (amt <= 0) throw new Error("Enter a positive number of diamonds.");
+        const tk = String(body.to || "").trim().toLowerCase();
+        if (tk === u.username.toLowerCase()) throw new Error("Cannot trade with yourself.");
+        const rec = db.users[tk];
+        if (!rec) throw new Error("Recipient account not found.");
+        if (u.diamonds < amt) throw new Error("Not enough diamonds.");
+        u.diamonds -= amt;
+        const id = "tr_" + Math.random().toString(36).slice(2, 9);
+        const tr = { id, from: u.username, to: rec.username, amount: amt, note: String(body.note || ""), status: "pending" };
+        db.trades[id] = tr;
+        return done({ trade: tr, profile: selfLocalProfile(db, u) });
+      }
+      if (path === "/api/trades/respond") {
+        const u = requireUser();
+        const tr = db.trades[body.tradeId];
+        if (!tr || tr.status !== "pending") throw new Error("Pending trade not found.");
+        const sender = db.users[tr.from.toLowerCase()];
+        const rec = db.users[tr.to.toLowerCase()];
+        if (body.action === "cancel" && sender) { tr.status = "cancelled"; sender.diamonds += tr.amount; }
+        else if (body.action === "decline" && sender) { tr.status = "declined"; sender.diamonds += tr.amount; }
+        else if (body.action === "accept" && rec) { tr.status = "accepted"; rec.diamonds += tr.amount; }
+        return done({ trade: tr, profile: selfLocalProfile(db, u) });
+      }
+      if (path === "/api/quests/claim") {
+        const u = requireUser();
+        const q = u.quests[body.questId];
+        if (!q || !q.completed || q.claimed) throw new Error("Quest not ready to claim.");
+        q.claimed = true; u.diamonds += q.reward;
+        return done(selfLocalProfile(db, u));
+      }
+      if (path === "/api/game/solo/start") {
+        const u = requireUser();
+        const gid = "solo_" + Math.random().toString(36).slice(2, 9);
+        db.soloGames[gid] = { id: gid, player: u.username, hintUsed: false, finished: false };
+        return done({ gameId: gid, hintUsed: false, hintCostPoints: HINT_COST });
+      }
+      if (path === "/api/game/hint" || path === "/api/bb/hint") {
+        const u = requireUser();
+        const gid = body.gameId || body.matchId;
+        const solo = db.soloGames[gid];
+        const m = db.matches[gid];
+        if (solo) {
+          if (solo.hintUsed) throw new Error("You already used your 1 hint for this game.");
+          if (u.points < HINT_COST) throw new Error(`Need ${HINT_COST} points to use a hint.`);
+          u.points -= HINT_COST; solo.hintUsed = true;
+          return done({ ok: true, hintUsed: true, points: u.points });
+        }
+        if (m) {
+          const uk = u.username.toLowerCase();
+          if (m.hintUsed[uk]) throw new Error("You already used your 1 hint for this game.");
+          if (u.points < HINT_COST) throw new Error(`Need ${HINT_COST} points to use a hint.`);
+          u.points -= HINT_COST; m.hintUsed[uk] = true;
+          const avail = m.board.coins.filter((c) => !c.used);
+          const safe = avail.filter((c) => m.board.totalPresses + c.value < BLAST_LIMIT);
+          const pick = (safe.length ? safe : avail).sort((a, b) => a.value - b.value)[0];
+          return done({ ok: true, hintUsed: true, points: u.points, safeCoinId: pick?.id || null, hintMessage: pick ? `Hint: Try ${pick.colourLabel} (${pick.value})` : "Hint active!" });
+        }
+        throw new Error("Game session not found.");
+      }
+      if (path === "/api/game/solo/finish") {
+        const u = requireUser();
+        const solo = db.soloGames[body.gameId];
+        if (!solo || solo.finished) return selfLocalProfile(db, u);
+        solo.finished = true;
+        const won = Boolean(body.won);
+        const delta = won ? WIN_POINTS : LOSS_POINTS;
+        u.points = Math.max(0, u.points + delta);
+        u.stats.matchesPlayed += 1;
+        if (won) { u.stats.wins += 1; u.stats.winStreak += 1; u.rankXp += 80; addLocalQuest(u, "bronze_points", WIN_POINTS); }
+        else u.stats.winStreak = 0;
+        return done(selfLocalProfile(db, u));
+      }
+      if (path === "/api/matchmaking/join") {
+        const u = requireUser();
+        const uk = u.username.toLowerCase();
+        const oppKey = db.matchmakingQueue.find((k) => k !== uk && db.users[k]);
+        if (oppKey) {
+          db.matchmakingQueue = db.matchmakingQueue.filter((k) => k !== oppKey);
+          const m = createLocalMatch(db, db.users[oppKey].username, u.username, "quick");
+          return done({ status: "matched", match: m });
+        }
+        if (!db.matchmakingQueue.includes(uk)) db.matchmakingQueue.push(uk);
+        return done({ status: "waiting" });
+      }
+      if (path === "/api/matchmaking/leave") {
+        const uk = requireUser().username.toLowerCase();
+        db.matchmakingQueue = db.matchmakingQueue.filter((k) => k !== uk);
+        return done({ status: "left" });
+      }
+      if (path === "/api/matches/invite") {
+        const u = requireUser();
+        const fk = String(body.username || "").trim().toLowerCase();
+        if (!u.friends.includes(fk)) throw new Error("Add them as a friend first.");
+        const inv = { id: "inv_" + Math.random().toString(36).slice(2, 9), from: u.username, to: db.users[fk].username, status: "pending", matchId: null };
+        db.matchInvites[inv.id] = inv;
+        return done(inv);
+      }
+      if (path === "/api/matches/invite/respond") {
+        const u = requireUser();
+        const inv = db.matchInvites[body.inviteId];
+        if (!inv || inv.status !== "pending") throw new Error("Invite not found.");
+        if (!body.accept) { inv.status = "declined"; return done({ invite: inv }); }
+        inv.status = "accepted";
+        const m = createLocalMatch(db, inv.from, inv.to, "friend");
+        inv.matchId = m.id;
+        return done({ invite: inv, match: m });
+      }
+      if (path === "/api/tournaments/create") {
+        const u = requireUser();
+        const id = "t_" + Math.random().toString(36).slice(2, 8);
+        const t = { id, name: String(body.name || "Belly Cup").slice(0, 40) || "Belly Cup", creator: u.username, status: "open", maxPlayers: 8, players: [u.username], groups: { A: [], B: [] }, groupMatches: [], semiFinals: [], final: null, winner: null, rewardDiamonds: 1 };
+        db.tournaments[id] = t;
+        return done(serializeLocalTournament(db, t));
+      }
+      if (path === "/api/tournaments/join") {
+        const u = requireUser();
+        const t = db.tournaments[body.tournamentId];
+        if (!t || t.status !== "open") throw new Error("Tournament unavailable.");
+        if (!t.players.some((p) => p.toLowerCase() === u.username.toLowerCase())) t.players.push(u.username);
+        if (t.players.length === t.maxPlayers) {
+          const sh = shuffle(t.players);
+          t.groups = { A: sh.slice(0, 4), B: sh.slice(4, 8) };
+          t.status = "groups";
+          for (const g of ["A", "B"]) {
+            for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) {
+              t.groupMatches.push(createLocalMatch(db, t.groups[g][i], t.groups[g][j], "tournament", t.id, "groups", g).id);
+            }
+          }
+        }
+        return done(serializeLocalTournament(db, t));
+      }
+      if (path === "/api/bb/pick") {
+        const u = requireUser();
+        const m = db.matches[body.matchId];
+        const b = m.board;
+        if (m.players[b.currentTurnIndex].toLowerCase() !== u.username.toLowerCase()) throw new Error("Wait for your turn.");
+        const c = b.coins.find((x) => x.id === body.coinId && !x.used);
+        c.revealed = true; b.activeCoinId = c.id; b.pressesLeft = c.value; b.phase = "PRESS_PERSON";
+        b.lastCoinInfo = `${c.colourLabel} Coin → Number ${c.value}!`;
+        return done({ match: m });
+      }
+      if (path === "/api/bb/press") {
+        const u = requireUser();
+        const m = db.matches[body.matchId];
+        const b = m.board;
+        if (m.players[b.currentTurnIndex].toLowerCase() !== u.username.toLowerCase()) throw new Error("Wait for your turn.");
+        b.totalPresses += 1; b.pressesLeft -= 1;
+        if (b.totalPresses >= BLAST_LIMIT) {
+          const uc = b.coins.find((x) => x.id === b.activeCoinId);
+          if (uc) uc.used = true;
+          b.phase = "GAME_OVER"; b.loser = u.username;
+          const wk = m.players[1 - b.currentTurnIndex].toLowerCase();
+          const lk = u.username.toLowerCase();
+          m.status = "finished"; m.winner = db.users[wk].username;
+          m.scores[wk] = WIN_POINTS; m.scores[lk] = 0;
+          const winU = db.users[wk]; const loseU = db.users[lk];
+          winU.points += WIN_POINTS; loseU.points = Math.max(0, loseU.points + LOSS_POINTS);
+          winU.rankXp += 120; loseU.rankXp += 30;
+          winU.stats.wins += 1; winU.stats.winStreak += 1; loseU.stats.winStreak = 0;
+          addLocalQuest(winU, "bronze_points", WIN_POINTS); addLocalQuest(winU, "bronze_wins", 1);
+          addLocalQuest(winU, "gold_wins", 1); addLocalQuest(winU, "silver_streak", winU.stats.winStreak, "set");
+          if (!m.hintUsed[wk]) { addLocalQuest(winU, "bronze_no_hint", 1); winU.stats.noHintStreak += 1; addLocalQuest(winU, "gold_no_hint_streak", winU.stats.noHintStreak, "set"); }
+          if (m.tournamentId) advanceLocalTournament(db, m.tournamentId);
+          return done({ match: m, profile: selfLocalProfile(db, u) });
+        }
+        if (b.pressesLeft === 0) {
+          const uc = b.coins.find((x) => x.id === b.activeCoinId);
+          if (uc) uc.used = true;
+          b.activeCoinId = null; b.currentTurnIndex = 1 - b.currentTurnIndex; b.phase = "PICK_COIN";
+        }
+        return done({ match: m });
+      }
+      throw new Error("Unsupported offline action.");
+    }
+
+    // --- API & Real-Time SSE ---
+    async function api(path, method = "GET", body = null) {
+      if (net.offlineFallback) {
+        return localApi(path, method, body);
+      }
+      const headers = {};
+      if (net.token) headers["Authorization"] = `Bearer ${net.token}`;
+      if (body !== null) headers["Content-Type"] = "application/json";
+      let res;
+      try {
+        res = await fetch(`${API_BASE}${path}`, {
+          method,
+          headers,
+          body: body !== null ? JSON.stringify(body) : undefined,
+        });
+      } catch (_) {
+        if (!net.offlineFallback) {
+          net.offlineFallback = true;
+          showToast("Server offline — using Local Mode (run start-server.bat for cross-device online play).");
+        }
+        return localApi(path, method, body);
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+      return data;
+    }
+
+    function showToast(message) {
+      const el = document.createElement("div");
+      el.className = "bb-toast";
+      el.textContent = message;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function connectEvents() {
+      if (net.eventSource) {
+        net.eventSource.close();
+        net.eventSource = null;
+      }
+      if (!net.token || net.offlineFallback) return;
+      const es = new EventSource(`${API_BASE}/api/events?token=${encodeURIComponent(net.token)}`);
+      net.eventSource = es;
+
+      es.addEventListener("lobby", (e) => {
+        const data = JSON.parse(e.data);
+        if (net.lobby) {
+          net.lobby.onlinePlayers = data.onlinePlayers;
+          if (isHubOpen() && net.activeTab === "play") renderHubBody();
+        }
+      });
+
+      es.addEventListener("friend_request", (e) => {
+        const data = JSON.parse(e.data);
+        showToast(`Friend request from ${data.from}!`);
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("friend_accepted", (e) => {
+        const data = JSON.parse(e.data);
+        showToast(`${data.by} accepted your friend request!`);
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("trade_offer", (e) => {
+        const data = JSON.parse(e.data);
+        showToast(`Diamond trade from ${data.from}: ${data.amount} 💎`);
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("trade_updated", (e) => {
+        const data = JSON.parse(e.data);
+        showToast(`Trade with ${data.to} was ${data.status}.`);
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("match_invite", (e) => {
+        const data = JSON.parse(e.data);
+        showToast(`${data.from} challenged you to Belly Blast!`);
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("match_started", (e) => {
+        const match = JSON.parse(e.data);
+        enterOnlineMatch(match);
+        showToast(`Online match started: ${match.players.join(" vs ")}`);
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("match_update", (e) => {
+        const match = JSON.parse(e.data);
+        if (state.onlineMatch && state.onlineMatch.id === match.id) {
+          syncStateFromOnlineMatch(match);
+        }
+        refreshOnlineMatches();
+      });
+
+      es.addEventListener("match_finished", (e) => {
+        const match = JSON.parse(e.data);
+        if (state.onlineMatch && state.onlineMatch.id === match.id) {
+          syncStateFromOnlineMatch(match, true);
+        }
+        refreshOnlineAll();
+      });
+
+      es.addEventListener("tournament_update", () => {
+        refreshOnlineTournaments();
+      });
+    }
+
+    async function refreshOnlineProfile() {
+      net.profile = await api("/api/me");
+      renderAccountChip();
+      renderPlayers();
+      renderHintButton();
+    }
+
+    async function refreshOnlineLobby() {
+      net.lobby = await api("/api/lobby");
+      if (isHubOpen()) renderHubBody();
+    }
+
+    async function refreshOnlineTournaments() {
+      const res = await api("/api/tournaments");
+      net.tournaments = res.tournaments || [];
+      if (isHubOpen() && net.activeTab === "tournaments") renderHubBody();
+    }
+
+    async function refreshOnlineMatches() {
+      const res = await api("/api/matches/me");
+      net.matches = res.matches || [];
+      if (isHubOpen() && (net.activeTab === "play" || net.activeTab === "tournaments")) renderHubBody();
+    }
+
+    async function refreshOnlineAll() {
+      if (!net.token) return;
+      await Promise.all([
+        refreshOnlineProfile(),
+        refreshOnlineLobby(),
+        refreshOnlineTournaments(),
+        refreshOnlineMatches(),
+      ]);
+    }
+
+    function renderAccountChip() {
+      const chip = document.getElementById("account-chip");
+      const hubBtn = document.getElementById("btn-online-hub");
+      if (!net.profile) {
+        chip.classList.add("bb-hidden");
+        return;
+      }
+      const p = net.profile;
+      const pendingCount = p.friendRequestsIn.length + p.incomingTrades.length + p.incomingInvites.length;
+      chip.classList.remove("bb-hidden");
+      const modeIcon = net.offlineFallback ? "🟡 Local" : "🟢 Online";
+      chip.textContent = `${modeIcon} • ${p.avatarEmoji} ${p.username} (${p.rank}) • 💎 ${p.diamonds} • ⭐ ${p.points} pts`;
+      hubBtn.textContent = pendingCount ? `🌐 Online / Tournaments (${pendingCount})` : "🌐 Online / Tournaments";
+    }
+
+    function renderHintButton() {
+      const btn = document.getElementById("btn-hint");
+      if (!btn) return;
+      if (state.hintUsedThisGame) {
+        btn.disabled = true;
+        btn.textContent = "💡 Hint Used (1/1)";
+        return;
+      }
+      const canUse =
+        state.phase === "PICK_COIN" &&
+        (!state.onlineMatch || isMyOnlineTurn()) &&
+        (!state.players[state.currentPlayerIndex]?.isBot);
+      btn.disabled = !canUse;
+      btn.textContent = "💡 Hint (290 pts)";
+    }
+
+    function isMyOnlineTurn() {
+      if (!state.onlineMatch || !net.profile) return false;
+      const current = state.players[state.currentPlayerIndex];
+      return current && current.name.toLowerCase() === net.profile.username.toLowerCase();
+    }
+
+    // --- Sound Effects ---
+    let audioCtx = null;
+    function playTone(freq, duration, type = "sine", gainVal = 0.14) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function playBlastSound() {
+      if (!state.soundEnabled) return;
+      playTone(140, 0.35, "sawtooth", 0.25);
+      setTimeout(() => playTone(75, 0.45, "square", 0.22), 60);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDeck() {
+      const deck = [];
+      for (const col of COLOURS) {
+        const nums = shuffle([1, 2, 3, 4]);
+        nums.forEach((value, idx) => {
+          deck.push({
+            id: `${col.key}-${idx}`,
+            colour: col.key,
+            colourLabel: col.label,
+            value,
+            revealed: false,
+            used: false,
+          });
+        });
+      }
+      return deck;
+    }
+
+    // --- Online Match Sync ---
+    function enterOnlineMatch(match) {
+      clearTimeout(state.botTimer);
+      closeHub();
+      document.getElementById("setup-modal").classList.add("hidden");
+      document.getElementById("gameover-modal").classList.add("hidden");
+      state.soloGameId = null;
+      syncStateFromOnlineMatch(match);
+    }
+
+    function syncStateFromOnlineMatch(match, isFinishedEvent = false) {
+      const prevPresses = state.totalPresses;
+      state.onlineMatch = match;
+      const b = match.board;
+      state.players = match.players.map((name) => ({ name, isBot: false, isOnline: true }));
+      state.coins = b.coins;
+      state.currentPlayerIndex = b.currentTurnIndex;
+      state.phase = b.phase;
+      state.totalPresses = b.totalPresses;
+      state.pressesLeft = b.pressesLeft;
+      state.activeCoinId = b.activeCoinId;
+      state.highlightedCoinId = null;
+
+      const meKey = net.profile ? net.profile.username.toLowerCase() : "";
+      state.hintUsedThisGame = Boolean(match.hintUsed && match.hintUsed[meKey]);
+
+      if (b.totalPresses > prevPresses && b.phase !== "GAME_OVER") {
+        playTone(220 + b.totalPresses * 14, 0.1, "sine", 0.16);
+      }
+
+      document.getElementById("last-coin-info").textContent = b.lastCoinInfo || "None yet — pick any coin!";
+
+      if (b.phase === "GAME_OVER") {
+        state.loserIndex = state.players.findIndex((p) => p.name.toLowerCase() === (b.loser || "").toLowerCase());
+        renderAll();
+        if (isFinishedEvent || prevPresses < BLAST_LIMIT) {
+          playBlastSound();
+          spawnBlastParticles();
+          const loser = state.players[state.loserIndex] || { name: b.loser || "Loser" };
+          const winnerName = match.winner || "Winner";
+          document.getElementById("gameover-title").textContent = "BOOM! STOMACH BLASTED!";
+          document.getElementById("gameover-desc").innerHTML =
+            `<strong>${escapeHtml(loser.name)}</strong> pressed him for the <strong>30th time</strong> and blasted his stomach — <strong>${escapeHtml(loser.name)} LOSES (${LOSS_POINTS} pts)!</strong><br><br>` +
+            `Winner: <strong>${escapeHtml(winnerName)} (+${WIN_POINTS} pts)</strong>` +
+            (match.tournamentId ? `<div class="promotion-note">🏆 Tournament Bracket Updated! Check the Tournaments tab.</div>` : "");
+          setTimeout(() => {
+            document.getElementById("gameover-modal").classList.remove("hidden");
+          }, 600);
+        }
+        return;
+      }
+
+      state.loserIndex = null;
+      renderAll();
+    }
+
+    async function startNewGame() {
+      clearTimeout(state.botTimer);
+      state.onlineMatch = null;
+      state.coins = buildDeck();
+      state.currentPlayerIndex = 0;
+      state.phase = "PICK_COIN";
+      state.totalPresses = 0;
+      state.pressesLeft = 0;
+      state.activeCoinId = null;
+      state.loserIndex = null;
+      state.hintUsedThisGame = false;
+      state.highlightedCoinId = null;
+      state.soloGameId = null;
+
+      if (net.token) {
+        try {
+          const solo = await api("/api/game/solo/start", "POST", {});
+          state.soloGameId = solo.gameId;
+        } catch (_) {}
+      }
+
+      document.getElementById("gameover-modal").classList.add("hidden");
+      document.getElementById("last-coin-info").textContent = "None yet — pick any coin!";
+      renderAll();
+      maybeRunBotTurn();
+    }
+
+    async function pickCoin(coinId) {
+      if (state.phase !== "PICK_COIN") return;
+
+      if (state.onlineMatch) {
+        if (!isMyOnlineTurn()) {
+          showToast("Wait for your opponent's turn!");
+          return;
+        }
+        try {
+          const res = await api("/api/bb/pick", "POST", { matchId: state.onlineMatch.id, coinId });
+          syncStateFromOnlineMatch(res.match);
+        } catch (err) {
+          showToast(err.message);
+        }
+        return;
+      }
+
+      const coin = state.coins.find((c) => c.id === coinId);
+      if (!coin || coin.used) return;
+
+      coin.revealed = true;
+      state.activeCoinId = coin.id;
+      state.pressesLeft = coin.value;
+      state.phase = "PRESS_PERSON";
+      state.highlightedCoinId = null;
+
+      playTone(520 + coin.value * 70, 0.14, "triangle", 0.14);
+      document.getElementById("last-coin-info").textContent = `${coin.colourLabel} Coin → Number ${coin.value}!`;
+      renderAll();
+    }
+
+    async function pressPerson() {
+      if (state.phase !== "PRESS_PERSON" || state.pressesLeft <= 0) return;
+
+      if (state.onlineMatch) {
+        if (!isMyOnlineTurn()) {
+          showToast("Wait for your opponent's turn!");
+          return;
+        }
+        try {
+          const res = await api("/api/bb/press", "POST", { matchId: state.onlineMatch.id });
+          syncStateFromOnlineMatch(res.match);
+          if (res.profile) {
+            net.profile = res.profile;
+            renderAccountChip();
+          }
+        } catch (err) {
+          showToast(err.message);
+        }
+        return;
+      }
+
+      state.totalPresses += 1;
+      state.pressesLeft -= 1;
+
+      const pitch = 220 + state.totalPresses * 14;
+      playTone(pitch, 0.1, "sine", 0.16);
+
+      if (state.totalPresses >= BLAST_LIMIT) {
+        triggerBlast();
+        return;
+      }
+
+      if (state.pressesLeft === 0) {
+        const usedCoin = state.coins.find((c) => c.id === state.activeCoinId);
+        if (usedCoin) usedCoin.used = true;
+        state.activeCoinId = null;
+        state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+        state.phase = "PICK_COIN";
+        renderAll();
+        maybeRunBotTurn();
+      } else {
+        renderAll();
+      }
+    }
+
+    async function triggerHint() {
+      if (state.hintUsedThisGame || state.phase !== "PICK_COIN") return;
+      if (!net.token) {
+        showToast("Please log in to use hints.");
+        return;
+      }
+
+      try {
+        if (state.onlineMatch) {
+          const res = await api("/api/bb/hint", "POST", { matchId: state.onlineMatch.id });
+          state.hintUsedThisGame = true;
+          state.highlightedCoinId = res.safeCoinId;
+          net.profile.points = res.points;
+          renderAccountChip();
+          renderAll();
+          document.getElementById("last-coin-info").textContent = res.hintMessage;
+          showToast(res.hintMessage);
+          return;
+        }
+
+        if (!state.soloGameId) {
+          const solo = await api("/api/game/solo/start", "POST", {});
+          state.soloGameId = solo.gameId;
+        }
+        const res = await api("/api/game/hint", "POST", { gameId: state.soloGameId });
+        state.hintUsedThisGame = true;
+        net.profile.points = res.points;
+        renderAccountChip();
+
+        const avail = state.coins.filter((c) => !c.used);
+        const safe = avail.filter((c) => state.totalPresses + c.value < BLAST_LIMIT);
+        const pick = safe.length
+          ? safe.reduce((a, b) => (a.value <= b.value ? a : b))
+          : avail.reduce((a, b) => (a.value <= b.value ? a : b));
+
+        state.highlightedCoinId = pick.id;
+        const msg = state.totalPresses + pick.value < BLAST_LIMIT
+          ? `Safe Hint: Highlighted ${pick.colourLabel} coin (${pick.value}) keeps total under 30!`
+          : `Danger! Lowest remaining coin is ${pick.colourLabel} (${pick.value}).`;
+        document.getElementById("last-coin-info").textContent = msg;
+        renderAll();
+        showToast(msg);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function triggerBlast() {
+      const usedCoin = state.coins.find((c) => c.id === state.activeCoinId);
+      if (usedCoin) usedCoin.used = true;
+      state.phase = "GAME_OVER";
+      state.loserIndex = state.currentPlayerIndex;
+      playBlastSound();
+      spawnBlastParticles();
+
+      const promotions = updateMatchStats(state.loserIndex);
+      if (net.token && state.soloGameId && net.profile) {
+        const meWon = state.players[state.loserIndex].name.toLowerCase() !== net.profile.username.toLowerCase();
+        try {
+          net.profile = await api("/api/game/solo/finish", "POST", {
+            gameId: state.soloGameId,
+            score: meWon ? WIN_POINTS : 0,
+            won: meWon,
+          });
+          renderAccountChip();
+        } catch (_) {}
+      }
+
+      renderAll();
+
+      const loser = state.players[state.loserIndex];
+      const winners = state.players.filter((_, idx) => idx !== state.loserIndex).map((p) => p.name);
+      const promoHtml = promotions.length ? `<div class="promotion-note">${promotions.map(escapeHtml).join("<br>")}</div>` : "";
+
+      document.getElementById("gameover-title").textContent = "BOOM! STOMACH BLASTED!";
+      document.getElementById("gameover-desc").innerHTML =
+        `<strong>${escapeHtml(loser.name)}</strong> pressed him for the <strong>30th time</strong> and blasted his stomach — <strong>${escapeHtml(loser.name)} LOSES (${LOSS_POINTS} pts)!</strong><br><br>` +
+        `Winner${winners.length > 1 ? "s" : ""}: <strong>${winners.map(escapeHtml).join(", ")} (+${WIN_POINTS} pts)</strong>${promoHtml}`;
+
+      setTimeout(() => {
+        if (state.phase === "GAME_OVER") {
+          document.getElementById("gameover-modal").classList.remove("hidden");
+        }
+      }, 650);
+    }
+
+    function maybeRunBotTurn() {
+      if (state.onlineMatch) return;
+      clearTimeout(state.botTimer);
+      const current = state.players[state.currentPlayerIndex];
+      if (!current || !current.isBot || state.phase !== "PICK_COIN") return;
+
+      state.botTimer = setTimeout(() => {
+        if (state.phase !== "PICK_COIN") return;
+        const available = state.coins.filter((c) => !c.used);
+        if (available.length === 0) return;
+        const chosen = available[Math.floor(Math.random() * available.length)];
+        pickCoin(chosen.id);
+
+        const stepPress = () => {
+          if (state.phase !== "PRESS_PERSON") return;
+          pressPerson();
+          if (state.phase === "PRESS_PERSON") {
+            state.botTimer = setTimeout(stepPress, 430);
+          }
+        };
+        state.botTimer = setTimeout(stepPress, 520);
+      }, 650);
+    }
+
+    function spawnBlastParticles() {
+      const stage = document.getElementById("stage");
+      const colours = ["#ffbe3b", "#ff4d5a", "#3dd68c", "#67d4ff", "#ffffff"];
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const angle = (Math.PI * 2 * i) / 26;
+        const dist = 80 + Math.random() * 140;
+        p.style.left = "50%";
+        p.style.top = "56%";
+        p.style.background = colours[i % colours.length];
+        p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        stage.appendChild(p);
+        setTimeout(() => p.remove(), 950);
+      }
+    }
+
+    // --- Rendering ---
+    function renderPlayers() {
+      const bar = document.getElementById("players-bar");
+      bar.innerHTML = "";
+      state.players.forEach((player, idx) => {
+        const pill = document.createElement("div");
+        pill.className = "player-pill";
+        if (idx === state.currentPlayerIndex && state.phase !== "GAME_OVER") pill.classList.add("active");
+        if (idx === state.loserIndex) pill.classList.add("loser");
+
+        const isMe = net.profile && player.name.toLowerCase() === net.profile.username.toLowerCase();
+        const tag =
+          idx === state.loserIndex
+            ? "BLASTED (LOST)"
+            : idx === state.currentPlayerIndex && state.phase !== "GAME_OVER"
+            ? player.isBot
+              ? "Bot Thinking..."
+              : state.onlineMatch && !isMe
+              ? "Opponent's Turn"
+              : "Your Turn"
+            : player.isBot
+            ? "Bot"
+            : "Waiting";
+
+        const stats = isMe && net.profile
+          ? {
+              wins: net.profile.stats.wins,
+              losses: Math.max(0, net.profile.stats.matchesPlayed - net.profile.stats.wins),
+              points: net.profile.points,
+              streak: net.profile.stats.winStreak,
+              bestStreak: net.profile.stats.winStreak,
+            }
+          : getPlayerStats(player.name);
+
+        const winBadge = getWinBadge(stats.wins);
+        const streakBadge = getStreakBadge(stats.streak);
+        const avatarPrefix = isMe && net.profile ? `${net.profile.avatarEmoji} ` : "";
+
+        pill.innerHTML =
+          `<div class="p-name">${avatarPrefix}${escapeHtml(player.name)}</div>` +
+          `<div class="p-tag">${tag}</div>` +
+          `<div class="points-pill">${stats.points} pts &middot; ${stats.wins}W / ${stats.losses}L</div>` +
+          `<div class="badge-row">` +
+          `<span class="badge win-badge ${winBadge.key}">${winBadge.label} (${stats.wins}W)</span>` +
+          `<span class="badge streak-badge ${streakBadge.none ? "none" : ""}">${streakBadge.label}</span>` +
+          `</div>`;
+        bar.appendChild(pill);
+      });
+    }
+
+    function renderStatus() {
+      const banner = document.getElementById("status-banner");
+      const current = state.players[state.currentPlayerIndex];
+      banner.classList.remove("press-phase", "blast-phase");
+
+      if (state.phase === "GAME_OVER") {
+        const loser = state.players[state.loserIndex] || { name: "Player" };
+        banner.classList.add("blast-phase");
+        banner.textContent = `KABOOM! ${loser.name} hit 30 presses and lost!`;
+      } else if (state.phase === "PICK_COIN") {
+        if (state.onlineMatch && !isMyOnlineTurn()) {
+          banner.textContent = `Waiting for ${current.name} to pick a mystery coin...`;
+        } else {
+          banner.textContent = current.isBot ? `${current.name} is picking a mystery coin...` : `${current.name}: Pick any hidden coin!`;
+        }
+      } else {
+        banner.classList.add("press-phase");
+        if (state.onlineMatch && !isMyOnlineTurn()) {
+          banner.textContent = `${current.name} is pressing him (${state.pressesLeft} left)...`;
+        } else {
+          banner.textContent = current.isBot
+            ? `${current.name} is pressing him (${state.pressesLeft} left)...`
+            : `${current.name}: Press the person ${state.pressesLeft} more time${state.pressesLeft === 1 ? "" : "s"}!`;
+        }
+      }
+    }
+
+    function renderCharacter() {
+      const p = Math.min(state.totalPresses, BLAST_LIMIT);
+      const ratio = p / BLAST_LIMIT;
+      const rx = 46 + ratio * 72;
+      const ry = 44 + ratio * 44;
+      const cy = 176 - ratio * 6;
+
+      const bellyOuter = document.getElementById("belly-outer");
+      const bellyInner = document.getElementById("belly-inner");
+      const bellyBtn = document.getElementById("belly-button");
+      const armLeft = document.getElementById("arm-left");
+      const armRight = document.getElementById("arm-right");
+      const head = document.getElementById("head");
+      const mouth = document.getElementById("mouth");
+      const cheekL = document.getElementById("cheek-l");
+      const cheekR = document.getElementById("cheek-r");
+      const sweat = document.getElementById("sweat-drops");
+      const eyesNormal = document.getElementById("eyes-normal");
+      const eyesBlasted = document.getElementById("eyes-blasted");
+      const blastFx = document.getElementById("blast-fx");
+
+      const blasted = state.phase === "GAME_OVER";
+      bellyOuter.style.display = blasted ? "none" : "block";
+      bellyInner.style.display = blasted ? "none" : "block";
+      bellyBtn.style.display = blasted ? "none" : "block";
+      blastFx.style.display = blasted ? "block" : "none";
+      eyesNormal.style.display = blasted ? "none" : "block";
+      eyesBlasted.style.display = blasted ? "block" : "none";
+
+      bellyOuter.setAttribute("rx", rx.toFixed(1));
+      bellyOuter.setAttribute("ry", ry.toFixed(1));
+      bellyOuter.setAttribute("cy", cy.toFixed(1));
+      const hue = Math.round(14 - ratio * 16);
+      bellyOuter.setAttribute("fill", `hsl(${(hue + 360) % 360}, 92%, ${66 - ratio * 14}%)`);
+      bellyInner.setAttribute("rx", (rx * 0.62).toFixed(1));
+      bellyInner.setAttribute("ry", (ry * 0.6).toFixed(1));
+      bellyInner.setAttribute("cy", (cy + 4).toFixed(1));
+      bellyBtn.setAttribute("cy", (cy + 10).toFixed(1));
+
+      const armSpread = ratio * 46;
+      armLeft.setAttribute("d", `M ${96 - armSpread * 0.4} 142 Q ${60 - armSpread} 175 ${76 - armSpread * 0.5} 205`);
+      armRight.setAttribute("d", `M ${194 + armSpread * 0.4} 142 Q ${230 + armSpread} 175 ${214 + armSpread * 0.5} 205`);
+
+      const cheekOpacity = 0.2 + ratio * 0.65;
+      cheekL.setAttribute("opacity", cheekOpacity.toFixed(2));
+      cheekR.setAttribute("opacity", cheekOpacity.toFixed(2));
+      sweat.style.display = p >= 18 && !blasted ? "block" : "none";
+
+      if (blasted) mouth.setAttribute("d", "M 134 102 Q 145 94 156 102");
+      else if (p < 12) mouth.setAttribute("d", "M 134 98 Q 145 108 156 98");
+      else if (p < 22) mouth.setAttribute("d", "M 134 101 L 156 101");
+      else mouth.setAttribute("d", "M 136 104 Q 145 92 154 104 Q 145 110 136 104");
+      head.setAttribute("fill", p >= 24 ? "#f5ae98" : "#f7c59f");
+
+      const current = state.players[state.currentPlayerIndex];
+      const canHumanPress =
+        state.phase === "PRESS_PERSON" &&
+        current &&
+        !current.isBot &&
+        (!state.onlineMatch || isMyOnlineTurn());
+      const personBtn = document.getElementById("person-btn");
+      const stage = document.getElementById("stage");
+
+      personBtn.disabled = !canHumanPress;
+      personBtn.classList.toggle("clickable", canHumanPress);
+      personBtn.classList.toggle("wobble", p >= 23 && !blasted);
+      stage.classList.toggle("awaiting-press", state.phase === "PRESS_PERSON");
+
+      document.getElementById("hud-total").textContent = state.mysteryCount ? "?? / 30" : `${state.totalPresses} / ${BLAST_LIMIT}`;
+      document.getElementById("hud-left").textContent = String(state.pressesLeft);
+    }
+
+    function renderCoins() {
+      const container = document.getElementById("colour-groups");
+      container.innerHTML = "";
+      const current = state.players[state.currentPlayerIndex];
+      const canHumanPick =
+        state.phase === "PICK_COIN" &&
+        current &&
+        !current.isBot &&
+        (!state.onlineMatch || isMyOnlineTurn());
+
+      const remaining = state.coins.filter((c) => !c.used).length;
+      document.getElementById("coins-remaining").textContent = `${remaining} coin${remaining === 1 ? "" : "s"} left`;
+
+      for (const col of COLOURS) {
+        const row = document.createElement("div");
+        row.className = "colour-row";
+        const label = document.createElement("div");
+        label.className = "colour-label";
+        label.innerHTML = `<span class="dot" style="background:${col.hex}"></span><span>${col.label}</span>`;
+        row.appendChild(label);
+
+        const coinsRow = document.createElement("div");
+        coinsRow.className = "coins-row";
+        for (const coin of state.coins.filter((c) => c.colour === col.key)) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `coin ${coin.colour}`;
+          if (coin.revealed) btn.classList.add("revealed");
+          if (coin.used) btn.classList.add("used");
+          if (state.highlightedCoinId === coin.id && !coin.used) btn.classList.add("safe-hint");
+          btn.textContent = coin.revealed && coin.value !== null ? String(coin.value) : "?";
+          btn.disabled = !canHumanPick || coin.used;
+          btn.addEventListener("click", () => pickCoin(coin.id));
+          coinsRow.appendChild(btn);
+        }
+        row.appendChild(coinsRow);
+        container.appendChild(row);
+      }
+    }
+
+    function renderAll() {
+      renderPlayers();
+      renderStatus();
+      renderCharacter();
+      renderCoins();
+      renderHintButton();
+    }
+
+    // --- Online Hub UI (Play, Tournaments, Avatars, Quests, Friends & Trade) ---
+    function isHubOpen() {
+      return !document.getElementById("hub-modal").classList.contains("bb-hidden");
+    }
+
+    function openHub(tab = "play") {
+      if (!net.profile) {
+        document.getElementById("auth-modal").classList.remove("bb-hidden");
+        return;
+      }
+      net.activeTab = tab;
+      document.getElementById("hub-modal").classList.remove("bb-hidden");
+      renderHubBody();
+      refreshOnlineAll();
+    }
+
+    function closeHub() {
+      document.getElementById("hub-modal").classList.add("bb-hidden");
+    }
+
+    function renderHubTabs() {
+      const p = net.profile;
+      if (p) {
+        document.getElementById("bb-hub-avatar").textContent = p.avatarEmoji;
+        document.getElementById("bb-hub-title").textContent = `${p.username} — ${p.rank} Rank`;
+        document.getElementById("bb-hub-sub").textContent = `${p.diamonds} Diamonds • ${p.points} Points • ${p.rankXp} XP`;
+      }
+      document.querySelectorAll("#bb-tabs .bb-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === net.activeTab);
+      });
+    }
+
+    function renderHubBody() {
+      renderHubTabs();
+      if (!net.profile) return;
+      const body = document.getElementById("bb-hub-body");
+      if (net.activeTab === "play") renderPlayTab(body);
+      else if (net.activeTab === "tournaments") renderTournamentsTab(body);
+      else if (net.activeTab === "avatars") renderAvatarsTab(body);
+      else if (net.activeTab === "quests") renderQuestsTab(body);
+      else if (net.activeTab === "friends") renderFriendsTab(body);
+    }
+
+    function renderPlayTab(body) {
+      const online = (net.lobby && net.lobby.onlinePlayers) || [];
+      const activeMatches = net.matches.filter((m) => m.status === "active");
+      const invites = net.profile.incomingInvites || [];
+
+      body.innerHTML = `
+        <div class="bb-card">
+          <div class="bb-row">
+            <div>
+              <strong>Quick Match vs Real Player</strong>
+              <div class="bb-muted">Play turn-based 16-coin Belly Blast live against another real player!</div>
+            </div>
+            <div class="bb-row">
+              <button id="bb-qm-join" class="btn btn-primary" type="button">Find Match</button>
+              <button id="bb-qm-leave" class="btn btn-secondary" type="button">Cancel</button>
+            </div>
+          </div>
+        </div>
+        ${
+          invites.length
+            ? `<div class="bb-card"><strong>Incoming Match Invites</strong>${invites
+                .map(
+                  (inv) => `
+              <div class="bb-row">
+                <span>${escapeHtml(inv.from)} challenged you to Belly Blast</span>
+                <div class="bb-row">
+                  <button class="btn btn-primary bb-inv-acc" data-id="${escapeHtml(inv.id)}" type="button">Accept &amp; Play</button>
+                  <button class="btn btn-secondary bb-inv-dec" data-id="${escapeHtml(inv.id)}" type="button">Decline</button>
+                </div>
+              </div>`
+                )
+                .join("")}</div>`
+            : ""
+        }
+        <div class="bb-card">
+          <strong>Your Active Online Matches (${activeMatches.length})</strong>
+          ${
+            activeMatches.length
+              ? activeMatches
+                  .map(
+                    (m) => `
+              <div class="bb-row">
+                <span>${escapeHtml(m.players[0])} vs ${escapeHtml(m.players[1])} <span class="bb-muted">(${escapeHtml(m.stage || m.mode)})</span></span>
+                <button class="btn btn-primary bb-play-match" data-id="${escapeHtml(m.id)}" type="button">Play Match</button>
+              </div>`
+                  )
+                  .join("")
+              : `<div class="bb-muted">No active matches right now.</div>`
+          }
+        </div>
+        <div class="bb-card">
+          <strong>Online Players (${online.length})</strong>
+          <div class="bb-grid">
+            ${online
+              .map(
+                (u) => `
+              <div class="bb-card" style="background:#18152e;">
+                <div class="bb-row"><span>${escapeHtml(u.avatarEmoji)} <strong>${escapeHtml(u.username)}</strong></span><span class="bb-muted">${escapeHtml(u.rank)}</span></div>
+                <div class="bb-muted">💎 ${u.diamonds} • ⭐ ${u.points} pts</div>
+              </div>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      body.querySelector("#bb-qm-join").addEventListener("click", async () => {
+        try {
+          const res = await api("/api/matchmaking/join", "POST", {});
+          if (res.status === "matched") enterOnlineMatch(res.match);
+          else showToast("Waiting in queue for another real player...");
+        } catch (e) { showToast(e.message); }
+      });
+      body.querySelector("#bb-qm-leave").addEventListener("click", async () => {
+        await api("/api/matchmaking/leave", "POST", {});
+        showToast("Left matchmaking queue.");
+      });
+      body.querySelectorAll(".bb-inv-acc, .bb-inv-dec").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const accept = btn.classList.contains("bb-inv-acc");
+          try {
+            const res = await api("/api/matches/invite/respond", "POST", { inviteId: btn.dataset.id, accept });
+            if (res.match) enterOnlineMatch(res.match);
+            else refreshOnlineAll();
+          } catch (e) { showToast(e.message); }
+        });
+      });
+      body.querySelectorAll(".bb-play-match").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const m = net.matches.find((x) => x.id === btn.dataset.id);
+          if (m) enterOnlineMatch(m);
+        });
+      });
+    }
+
+    function renderTournamentsTab(body) {
+      const me = net.profile.username.toLowerCase();
+      body.innerHTML = `
+        <div class="bb-card">
+          <div class="bb-row">
+            <input id="bb-t-name" class="bb-input" style="max-width:340px;" placeholder="Tournament name (e.g. Belly Cup)" />
+            <button id="bb-t-create" class="btn btn-primary" type="button">Create 8-Player Tournament (+1 💎 Prize)</button>
+          </div>
+          <div class="bb-muted">2 Groups (Group A &amp; Group B of 4) → Top 2 each advance to Semi-Finals → Finals. Winner gets 1 Diamond!</div>
+        </div>
+        ${net.tournaments
+          .map((t) => {
+            const joined = t.players.some((p) => p.toLowerCase() === me);
+            const myActive = [...(t.groupMatchDetails || []), ...(t.semiFinalDetails || []), ...(t.finalDetail ? [t.finalDetail] : [])].filter(
+              (m) => m.status === "active" && m.players.some((p) => p.toLowerCase() === me)
+            );
+            return `
+            <div class="bb-card">
+              <div class="bb-row">
+                <div>
+                  <strong>${escapeHtml(t.name)}</strong>
+                  <span class="bb-pill">${escapeHtml(t.status.toUpperCase())}</span>
+                  ${t.winner ? `<span class="bb-pill">🏆 Champion: ${escapeHtml(t.winner)} (+1 💎)</span>` : ""}
+                </div>
+                ${
+                  t.status === "open" && !joined
+                    ? `<button class="btn btn-primary bb-t-join" data-id="${escapeHtml(t.id)}" type="button">Join (${t.players.length}/${t.maxPlayers})</button>`
+                    : `<span class="bb-muted">Players: ${t.players.length}/${t.maxPlayers}</span>`
+                }
+              </div>
+              ${
+                myActive.length
+                  ? myActive
+                      .map(
+                        (m) => `
+                  <div class="bb-row">
+                    <span class="bb-muted">Your ${escapeHtml(m.stage)} match: ${escapeHtml(m.players[0])} vs ${escapeHtml(m.players[1])}</span>
+                    <button class="btn btn-primary bb-t-play" data-id="${escapeHtml(m.id)}" type="button">Play Tournament Match</button>
+                  </div>`
+                      )
+                      .join("")
+                  : ""
+              }
+              ${
+                t.status === "open"
+                  ? `<div class="bb-muted">Roster: ${t.players.map(escapeHtml).join(", ")}</div>`
+                  : `
+                  <div class="bb-grid">
+                    <div class="bb-card" style="background:#18152e;">
+                      <strong>Group A Standings</strong>
+                      ${t.standings.A.map((r, i) => `<div class="bb-row"><span>${i + 1}. ${escapeHtml(r.username)}</span><span>${r.wins}W</span></div>`).join("")}
+                    </div>
+                    <div class="bb-card" style="background:#18152e;">
+                      <strong>Group B Standings</strong>
+                      ${t.standings.B.map((r, i) => `<div class="bb-row"><span>${i + 1}. ${escapeHtml(r.username)}</span><span>${r.wins}W</span></div>`).join("")}
+                    </div>
+                  </div>
+                  ${t.semiFinalDetails.length ? `<div class="bb-muted"><strong>Semi-Finals:</strong> ${t.semiFinalDetails.map((m) => `${escapeHtml(m.players[0])} vs ${escapeHtml(m.players[1])} (${m.winner ? "Winner: " + escapeHtml(m.winner) : "Active"})`).join(" | ")}</div>` : ""}
+                  ${t.finalDetail ? `<div class="bb-muted"><strong>Final:</strong> ${escapeHtml(t.finalDetail.players[0])} vs ${escapeHtml(t.finalDetail.players[1])} (${t.finalDetail.winner ? "Champion: " + escapeHtml(t.finalDetail.winner) : "Active"})</div>` : ""}
+                `
+              }
+            </div>`;
+          })
+          .join("")}
+      `;
+
+      body.querySelector("#bb-t-create").addEventListener("click", async () => {
+        try {
+          await api("/api/tournaments/create", "POST", { name: body.querySelector("#bb-t-name").value });
+          await refreshOnlineTournaments();
+        } catch (e) { showToast(e.message); }
+      });
+      body.querySelectorAll(".bb-t-join").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await api("/api/tournaments/join", "POST", { tournamentId: btn.dataset.id });
+            await refreshOnlineAll();
+          } catch (e) { showToast(e.message); }
+        });
+      });
+      body.querySelectorAll(".bb-t-play").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await refreshOnlineMatches();
+          const m = net.matches.find((x) => x.id === btn.dataset.id);
+          if (m) enterOnlineMatch(m);
+        });
+      });
+    }
+
+    function renderAvatarsTab(body) {
+      const avatars = (net.lobby && net.lobby.avatars) || [];
+      const owned = new Set(net.profile.ownedAvatars);
+      body.innerHTML = `
+        <div class="bb-muted">Unlock avatars using Diamonds (minimum 200 💎).</div>
+        <div class="bb-grid">
+          ${avatars
+            .map((av) => {
+              const isOwned = owned.has(av.id);
+              const isEquipped = net.profile.avatar === av.id;
+              return `
+              <div class="bb-card">
+                <div style="font-size:36px;text-align:center;">${escapeHtml(av.emoji)}</div>
+                <strong style="text-align:center;">${escapeHtml(av.name)}</strong>
+                <div class="bb-muted" style="text-align:center;">${av.cost === 0 ? "Starter (Free)" : `${av.cost} 💎`}</div>
+                ${
+                  isEquipped
+                    ? `<button class="btn btn-secondary" disabled type="button">Equipped</button>`
+                    : isOwned
+                    ? `<button class="btn btn-secondary bb-av-equip" data-id="${escapeHtml(av.id)}" type="button">Equip</button>`
+                    : `<button class="btn btn-primary bb-av-buy" data-id="${escapeHtml(av.id)}" type="button">Buy (${av.cost} 💎)</button>`
+                }
+              </div>`;
+            })
+            .join("")}
+        </div>
+      `;
+      body.querySelectorAll(".bb-av-buy").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            net.profile = await api("/api/avatars/buy", "POST", { avatarId: btn.dataset.id });
+            renderAccountChip();
+            renderHubBody();
+          } catch (e) { showToast(e.message); }
+        });
+      });
+      body.querySelectorAll(".bb-av-equip").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            net.profile = await api("/api/avatars/equip", "POST", { avatarId: btn.dataset.id });
+            renderAccountChip();
+            renderHubBody();
+          } catch (e) { showToast(e.message); }
+        });
+      });
+    }
+
+    function renderQuestsTab(body) {
+      const quests = net.profile.quests || [];
+      body.innerHTML = `
+        <div class="bb-muted">Quests match your rank (${escapeHtml(net.profile.rank)}): Bronze = Easy, Silver = Medium, Gold = Hard, Platinum = Very Hard. Each quest gives 1 💎!</div>
+        <div class="bb-grid">
+          ${quests
+            .map((q) => {
+              const pct = Math.min(100, Math.round((q.progress / q.target) * 100));
+              return `
+              <div class="bb-card">
+                <div class="bb-row"><strong>${escapeHtml(q.title)}</strong><span class="bb-pill">${escapeHtml(q.rank)}</span></div>
+                <div class="bb-muted">${escapeHtml(q.description)}</div>
+                <div class="bb-progress-track"><div class="bb-progress-fill" style="width:${pct}%"></div></div>
+                <div class="bb-row">
+                  <span class="bb-muted">${q.progress} / ${q.target}</span>
+                  ${
+                    q.claimed
+                      ? `<button class="btn btn-secondary" disabled type="button">Claimed</button>`
+                      : q.completed
+                      ? `<button class="btn btn-primary bb-q-claim" data-id="${escapeHtml(q.id)}" type="button">Claim +1 💎</button>`
+                      : `<span class="bb-muted">Reward: 1 💎</span>`
+                  }
+                </div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+      `;
+      body.querySelectorAll(".bb-q-claim").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            net.profile = await api("/api/quests/claim", "POST", { questId: btn.dataset.id });
+            renderAccountChip();
+            renderHubBody();
+            showToast("Claimed +1 Diamond!");
+          } catch (e) { showToast(e.message); }
+        });
+      });
+    }
+
+    function renderFriendsTab(body) {
+      const p = net.profile;
+      body.innerHTML = `
+        <div class="bb-card">
+          <strong>Add Friend by Username</strong>
+          <div class="bb-row">
+            <input id="bb-fr-name" class="bb-input" style="max-width:300px;" placeholder="Type player's username" />
+            <button id="bb-fr-send" class="btn btn-primary" type="button">Send Friend Request</button>
+          </div>
+        </div>
+        ${
+          p.friendRequestsIn.length
+            ? `<div class="bb-card"><strong>Friend Requests (${p.friendRequestsIn.length})</strong>${p.friendRequestsIn
+                .map(
+                  (r) => `
+              <div class="bb-row">
+                <span>${escapeHtml(r.from)} wants to be friends</span>
+                <div class="bb-row">
+                  <button class="btn btn-primary bb-fr-acc" data-from="${escapeHtml(r.from)}" type="button">Accept</button>
+                  <button class="btn btn-secondary bb-fr-dec" data-from="${escapeHtml(r.from)}" type="button">Decline</button>
+                </div>
+              </div>`
+                )
+                .join("")}</div>`
+            : ""
+        }
+        <div class="bb-card">
+          <strong>Friends (${p.friends.length})</strong>
+          ${
+            p.friends.length
+              ? p.friends
+                  .map(
+                    (f) => `
+              <div class="bb-row">
+                <span>${escapeHtml(f.avatarEmoji)} <strong>${escapeHtml(f.username)}</strong> (${escapeHtml(f.rank)}) ${f.online ? "🟢" : "⚪"}</span>
+                <button class="btn btn-primary bb-fr-play" data-user="${escapeHtml(f.username)}" type="button">Play Together</button>
+              </div>`
+                  )
+                  .join("")
+              : `<div class="bb-muted">No friends added yet.</div>`
+          }
+        </div>
+        <div class="bb-card">
+          <strong>Trade Diamonds with Another Player</strong>
+          <div class="bb-row">
+            <input id="bb-tr-to" class="bb-input" style="max-width:200px;" placeholder="Recipient username" />
+            <input id="bb-tr-amt" class="bb-input" type="number" min="1" style="max-width:130px;" placeholder="Diamonds" />
+            <input id="bb-tr-note" class="bb-input" style="max-width:220px;" placeholder="Note (optional)" />
+            <button id="bb-tr-send" class="btn btn-primary" type="button">Send Trade Offer</button>
+          </div>
+          ${
+            p.incomingTrades.length
+              ? `<div style="margin-top:8px;"><strong>Incoming Diamond Trades</strong>${p.incomingTrades
+                  .map(
+                    (tr) => `
+                <div class="bb-row" style="margin-top:6px;">
+                  <span>${escapeHtml(tr.from)} offered <strong>${tr.amount} 💎</strong> ${tr.note ? `(${escapeHtml(tr.note)})` : ""}</span>
+                  <div class="bb-row">
+                    <button class="btn btn-primary bb-tr-acc" data-id="${escapeHtml(tr.id)}" type="button">Accept</button>
+                    <button class="btn btn-secondary bb-tr-dec" data-id="${escapeHtml(tr.id)}" type="button">Decline</button>
+                  </div>
+                </div>`
+                  )
+                  .join("")}</div>`
+              : ""
+          }
+          ${
+            p.outgoingTrades.length
+              ? `<div style="margin-top:8px;"><strong>Pending Sent Trades</strong>${p.outgoingTrades
+                  .map(
+                    (tr) => `
+                <div class="bb-row" style="margin-top:6px;">
+                  <span>Sent ${tr.amount} 💎 to ${escapeHtml(tr.to)}</span>
+                  <button class="btn btn-secondary bb-tr-can" data-id="${escapeHtml(tr.id)}" type="button">Cancel &amp; Refund</button>
+                </div>`
+                  )
+                  .join("")}</div>`
+              : ""
+          }
+        </div>
+      `;
+
+      body.querySelector("#bb-fr-send").addEventListener("click", async () => {
+        try {
+          net.profile = await api("/api/friends/request", "POST", { username: body.querySelector("#bb-fr-name").value });
+          renderAccountChip();
+          renderHubBody();
+          showToast("Friend request sent!");
+        } catch (e) { showToast(e.message); }
+      });
+      body.querySelectorAll(".bb-fr-acc, .bb-fr-dec").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            net.profile = await api("/api/friends/respond", "POST", {
+              from: btn.dataset.from,
+              accept: btn.classList.contains("bb-fr-acc"),
+            });
+            renderAccountChip();
+            renderHubBody();
+          } catch (e) { showToast(e.message); }
+        });
+      });
+      body.querySelectorAll(".bb-fr-play").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try {
+            await api("/api/matches/invite", "POST", { username: btn.dataset.user });
+            showToast(`Belly Blast invite sent to ${btn.dataset.user}!`);
+          } catch (e) { showToast(e.message); }
+        });
+      });
+      body.querySelector("#bb-tr-send").addEventListener("click", async () => {
+        try {
+          const res = await api("/api/trades/create", "POST", {
+            to: body.querySelector("#bb-tr-to").value,
+            amount: Number(body.querySelector("#bb-tr-amt").value),
+            note: body.querySelector("#bb-tr-note").value,
+          });
+          net.profile = res.profile;
+          renderAccountChip();
+          renderHubBody();
+          showToast("Diamond trade sent!");
+        } catch (e) { showToast(e.message); }
+      });
+      body.querySelectorAll(".bb-tr-acc, .bb-tr-dec, .bb-tr-can").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const action = btn.classList.contains("bb-tr-acc") ? "accept" : btn.classList.contains("bb-tr-dec") ? "decline" : "cancel";
+          try {
+            const res = await api("/api/trades/respond", "POST", { tradeId: btn.dataset.id, action });
+            net.profile = res.profile;
+            renderAccountChip();
+            renderHubBody();
+          } catch (e) { showToast(e.message); }
+        });
+      });
+    }
+
+    // --- Auth Handlers ---
+    async function submitAuth(mode) {
+      const u = document.getElementById("bb-auth-user").value.trim();
+      const p = document.getElementById("bb-auth-pass").value;
+      const errEl = document.getElementById("bb-auth-err");
+      errEl.classList.add("bb-hidden");
+      try {
+        const res = await api(mode === "register" ? "/api/auth/register" : "/api/auth/login", "POST", { username: u, password: p });
+        net.token = res.token;
+        net.profile = res.profile;
+        localStorage.setItem(TOKEN_KEY, net.token);
+        document.getElementById("auth-modal").classList.add("bb-hidden");
+        renderAccountChip();
+        connectEvents();
+        await refreshOnlineAll();
+        state.players[0] = { name: net.profile.username, isBot: false };
+        renderNameInputs(state.mode);
+        startNewGame();
+        showToast(`Welcome, ${net.profile.username}!`);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("bb-hidden");
+      }
+    }
+
+    async function initOnlineAuth() {
+      if (net.token) {
+        try {
+          await refreshOnlineAll();
+          document.getElementById("auth-modal").classList.add("bb-hidden");
+          connectEvents();
+          state.players[0] = { name: net.profile.username, isBot: false };
+          renderNameInputs(state.mode);
+          startNewGame();
+          return;
+        } catch (_) {
+          localStorage.removeItem(TOKEN_KEY);
+          net.token = "";
+        }
+      }
+      document.getElementById("auth-modal").classList.remove("bb-hidden");
+    }
+
+    // --- Setup Modal, Leaderboard & Badges ---
+    function populateCountrySelect(selectEl, selectedVal = COUNTRIES[0]) {
+      selectEl.innerHTML = "";
+      for (const c of COUNTRIES) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        if (c === selectedVal) opt.selected = true;
+        selectEl.appendChild(opt);
+      }
+    }
+
+    function refreshSavedPlayersDatalist() {
+      const dl = document.getElementById("saved-players-list");
+      const all = loadAllStats();
+      dl.innerHTML = "";
+      for (const [name, s] of Object.entries(all)) {
+        if (s && s.isBot) continue;
+        const opt = document.createElement("option");
+        opt.value = name;
+        dl.appendChild(opt);
+      }
+    }
+
+    function renderNameInputs(mode) {
+      refreshSavedPlayersDatalist();
+      const wrap = document.getElementById("name-inputs");
+      wrap.innerHTML = "";
+      const count = mode === "bot" ? 1 : Number(mode[0]);
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement("div");
+        row.className = "name-row";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 18;
+        input.setAttribute("list", "saved-players-list");
+        input.value = i === 0 && net.profile ? net.profile.username : `Player ${i + 1}`;
+        input.placeholder = `Player ${i + 1} name`;
+        const countrySel = document.createElement("select");
+        countrySel.className = "country-select";
+        populateCountrySelect(countrySel, COUNTRIES[0]);
+        row.appendChild(input);
+        row.appendChild(countrySel);
+        wrap.appendChild(row);
+      }
+      if (mode === "bot") {
+        const botNote = document.createElement("input");
+        botNote.type = "text";
+        botNote.value = "Robo-Pal (Computer)";
+        botNote.disabled = true;
+        wrap.appendChild(botNote);
+      }
+    }
+
+    document.getElementById("bb-login-btn").addEventListener("click", () => submitAuth("login"));
+    document.getElementById("bb-reg-btn").addEventListener("click", () => submitAuth("register"));
+    document.getElementById("btn-online-hub").addEventListener("click", () => openHub("play"));
+    document.getElementById("btn-open-online-from-setup").addEventListener("click", () => {
+      document.getElementById("setup-modal").classList.add("hidden");
+      openHub("play");
+    });
+    document.getElementById("bb-close-hub").addEventListener("click", closeHub);
+    document.getElementById("bb-logout-btn").addEventListener("click", () => {
+      localStorage.removeItem(TOKEN_KEY);
+      net.token = "";
+      net.profile = null;
+      net.offlineFallback = false;
+      if (net.eventSource) {
+        net.eventSource.close();
+        net.eventSource = null;
+      }
+      closeHub();
+      renderAccountChip();
+      document.getElementById("auth-modal").classList.remove("bb-hidden");
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key === LOCAL_DB_KEY && net.offlineFallback && net.token) {
+        refreshOnlineAll().then(() => {
+          if (state.onlineMatch) {
+            const m = net.matches.find((x) => x.id === state.onlineMatch.id);
+            if (m) syncStateFromOnlineMatch(m);
+          }
+        }).catch(() => {});
+      }
+    });
+    document.querySelectorAll("#bb-tabs .bb-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        net.activeTab = btn.dataset.tab;
+        renderHubBody();
+      });
+    });
+
+    document.getElementById("mode-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      state.mode = btn.dataset.mode;
+      renderNameInputs(state.mode);
+    });
+
+    document.getElementById("btn-start-match").addEventListener("click", () => {
+      const rows = [...document.querySelectorAll("#name-inputs .name-row")];
+      const players = rows.map((row, i) => {
+        const inp = row.querySelector("input");
+        const sel = row.querySelector("select");
+        const name = inp.value.trim() || `Player ${i + 1}`;
+        const country = sel ? sel.value : COUNTRIES[0];
+        registerRealPlayer(name, country, false);
+        return { name, country, isBot: false };
+      });
+      if (state.mode === "bot") {
+        players.push({ name: "Robo-Pal", country: "🤖 Bot", isBot: true });
+      }
+      state.players = players;
+      document.getElementById("setup-modal").classList.add("hidden");
+      startNewGame();
+    });
+
+    document.getElementById("person-btn").addEventListener("click", pressPerson);
+    document.getElementById("btn-hint").addEventListener("click", triggerHint);
+    document.getElementById("btn-restart").addEventListener("click", startNewGame);
+    document.getElementById("btn-play-again").addEventListener("click", () => {
+      if (state.onlineMatch) {
+        document.getElementById("gameover-modal").classList.add("hidden");
+        openHub(state.onlineMatch.tournamentId ? "tournaments" : "play");
+      } else {
+        startNewGame();
+      }
+    });
+    document.getElementById("btn-setup").addEventListener("click", () => {
+      document.getElementById("setup-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-help").addEventListener("click", () => {
+      document.getElementById("help-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-help").addEventListener("click", () => {
+      document.getElementById("help-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-trophies").addEventListener("click", () => {
+      renderTrophiesModal();
+      document.getElementById("trophies-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-leaderboard").addEventListener("click", () => {
+      renderLeaderboardModal();
+      document.getElementById("leaderboard-modal").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-leaderboard").addEventListener("click", () => {
+      document.getElementById("leaderboard-modal").classList.add("hidden");
+    });
+    document.getElementById("lb-tab-world").addEventListener("click", () => { lbFilter = "world"; renderLeaderboardModal(); });
+    document.getElementById("lb-tab-local").addEventListener("click", () => { lbFilter = "local"; renderLeaderboardModal(); });
+    document.getElementById("lb-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInp = document.getElementById("lb-new-name");
+      const countrySel = document.getElementById("lb-new-country");
+      const cleanName = nameInp.value.trim();
+      if (!cleanName) return;
+      registerRealPlayer(cleanName, countrySel.value, false);
+      nameInp.value = "";
+      refreshSavedPlayersDatalist();
+      renderLeaderboardModal();
+    });
+    document.getElementById("btn-close-trophies").addEventListener("click", () => {
+      document.getElementById("trophies-modal").classList.add("hidden");
+    });
+    document.getElementById("btn-reset-stats").addEventListener("click", () => {
+      localStorage.removeItem(STATS_KEY);
+      renderTrophiesModal();
+      renderPlayers();
+    });
+    document.getElementById("btn-change-players").addEventListener("click", () => {
+      document.getElementById("gameover-modal").classList.add("hidden");
+      document.getElementById("setup-modal").classList.remove("hidden");
+    });
+    document.getElementById("chk-mystery").addEventListener("change", (e) => {
+      state.mysteryCount = e.target.checked;
+      renderCharacter();
+    });
+    document.getElementById("chk-sound").addEventListener("change", (e) => {
+      state.soundEnabled = e.target.checked;
+    });
+
+    function loadAllStats() {
+      try { return JSON.parse(localStorage.getItem(STATS_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveAllStats(allStats) {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(allStats)); } catch (_) {}
+    }
+    function getPlayerStats(name) {
+      const all = loadAllStats();
+      const raw = all[name];
+      if (!raw) return { wins: 0, losses: 0, points: 0, streak: 0, bestStreak: 0, country: COUNTRIES[0], isBot: false };
+      return {
+        wins: raw.wins || 0,
+        losses: raw.losses || 0,
+        points: typeof raw.points === "number" ? raw.points : (raw.wins || 0) * WIN_POINTS,
+        streak: raw.streak || 0,
+        bestStreak: raw.bestStreak || 0,
+        country: raw.country || COUNTRIES[0],
+        isBot: Boolean(raw.isBot),
+      };
+    }
+    function registerRealPlayer(name, country = COUNTRIES[0], isBot = false) {
+      const clean = name.trim();
+      if (!clean || isBot) return;
+      const all = loadAllStats();
+      const existing = all[clean];
+      if (!existing) all[clean] = { wins: 0, losses: 0, points: 0, streak: 0, bestStreak: 0, country, isBot: false };
+      else { existing.country = country || existing.country || COUNTRIES[0]; existing.isBot = false; }
+      saveAllStats(all);
+    }
+    function getWinBadge(wins) {
+      return WIN_TIERS.find((t) => wins >= t.min) || WIN_TIERS[WIN_TIERS.length - 1];
+    }
+    function getNextWinTarget(wins) {
+      const ascending = [...WIN_TIERS].reverse();
+      const next = ascending.find((t) => t.min > wins);
+      return next ? next.min : null;
+    }
+    function getStreakBadge(streak) {
+      if (streak >= 5) return { label: `👑 ${streak} Streak`, none: false };
+      if (streak >= 3) return { label: `⚡ ${streak} Streak`, none: false };
+      if (streak >= 2) return { label: `🔥 ${streak} Streak`, none: false };
+      return { label: `Streak: ${streak}`, none: true };
+    }
+    function updateMatchStats(loserIndex) {
+      const all = loadAllStats();
+      const promotions = [];
+      state.players.forEach((player, idx) => {
+        const prev = getPlayerStats(player.name);
+        const country = player.country || prev.country || (player.isBot ? "🤖 Bot" : COUNTRIES[0]);
+        if (idx === loserIndex) {
+          all[player.name] = {
+            wins: prev.wins, losses: prev.losses + 1, points: Math.max(0, prev.points + LOSS_POINTS),
+            streak: 0, bestStreak: prev.bestStreak, country, isBot: Boolean(player.isBot),
+          };
+        } else {
+          const newWins = prev.wins + 1;
+          const newStreak = prev.streak + 1;
+          const oldBadge = getWinBadge(prev.wins);
+          const newBadge = getWinBadge(newWins);
+          if (newBadge.key !== oldBadge.key) promotions.push(`🎉 ${player.name} unlocked ${newBadge.label} Badge (${newWins} total wins)!`);
+          if (newStreak === 2 || newStreak === 3 || newStreak === 5) promotions.push(`🔥 ${player.name} earned ${getStreakBadge(newStreak).label}!`);
+          all[player.name] = {
+            wins: newWins, losses: prev.losses, points: prev.points + WIN_POINTS,
+            streak: newStreak, bestStreak: Math.max(prev.bestStreak, newStreak), country, isBot: Boolean(player.isBot),
+          };
+        }
+      });
+      saveAllStats(all);
+      return promotions;
+    }
+
+    let lbFilter = "world";
+    function renderLeaderboardModal() {
+      document.getElementById("lb-tab-world").classList.toggle("active", lbFilter === "world");
+      document.getElementById("lb-tab-local").classList.toggle("active", lbFilter === "local");
+      const all = loadAllStats();
+      const rows = [];
+      for (const [name, raw] of Object.entries(all)) {
+        if (raw && raw.isBot) continue;
+        const s = getPlayerStats(name);
+        rows.push({ name, country: s.country, points: s.points, wins: s.wins, losses: s.losses, streak: s.streak, isLocal: true });
+      }
+      if (lbFilter === "world") {
+        for (const rival of GLOBAL_CHALLENGERS) rows.push({ ...rival, isLocal: false });
+      }
+      rows.sort((a, b) => b.points - a.points || b.wins - a.wins || a.losses - b.losses);
+      const tbody = document.getElementById("leaderboard-body");
+      tbody.innerHTML = "";
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:16px">No real players saved yet.</td></tr>`;
+        return;
+      }
+      rows.forEach((entry, idx) => {
+        const wb = getWinBadge(entry.wins);
+        const sb = getStreakBadge(entry.streak);
+        const tr = document.createElement("tr");
+        if (entry.isLocal) tr.className = "lb-you";
+        const rankIcon = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const youTag = entry.isLocal ? `<span class="lb-you-tag">REAL</span>` : "";
+        tr.innerHTML =
+          `<td><strong>${rankIcon}</strong></td>` +
+          `<td><strong>${escapeHtml(entry.name)}</strong> ${youTag}<div style="font-size:0.74rem;color:var(--muted)">${escapeHtml(entry.country)}</div></td>` +
+          `<td><strong style="color:var(--accent)">${entry.points}</strong></td>` +
+          `<td>${entry.wins}W / ${entry.losses}L</td>` +
+          `<td><div class="badge-row" style="justify-content:flex-start;margin-top:0"><span class="badge win-badge ${wb.key}">${wb.label}</span><span class="badge streak-badge ${sb.none ? "none" : ""}">${sb.label}</span></div></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderTrophiesModal() {
+      const list = document.getElementById("trophy-list");
+      const all = loadAllStats();
+      const names = new Set([...state.players.map((p) => p.name), ...Object.keys(all)]);
+      list.innerHTML = "";
+      for (const name of names) {
+        const s = getPlayerStats(name);
+        const wb = getWinBadge(s.wins);
+        const sb = getStreakBadge(s.streak);
+        const next = getNextWinTarget(s.wins);
+        const progress = next ? `${s.wins}/${next} wins to next rank` : `${s.wins} wins (Max Rank!)`;
+        const row = document.createElement("div");
+        row.className = "trophy-row";
+        row.innerHTML =
+          `<div><strong>${escapeHtml(name)}</strong><div style="font-size:0.75rem;color:var(--muted)">${s.points} pts &middot; ${progress} &middot; Best Streak: ${s.bestStreak}</div></div>` +
+          `<div class="badge-row" style="margin-top:0"><span class="badge win-badge ${wb.key}">${wb.label}</span><span class="badge streak-badge ${sb.none ? "none" : ""}">${sb.label}</span></div>`;
+        list.appendChild(row);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[ch]));
+    }
+
+    populateCountrySelect(document.getElementById("lb-new-country"), COUNTRIES[0]);
+    renderNameInputs(state.mode);
+    startNewGame();
+    initOnlineAuth();
+  </script>
+</body>
+</html>

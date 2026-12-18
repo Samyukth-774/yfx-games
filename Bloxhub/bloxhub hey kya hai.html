@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLOXHUB — Avatar &amp; Friends</title>
+
+  <!-- Three.js for 3D Roblox-style Avatar -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <!-- PeerJS for cross-computer 4-digit Friend Code connection (no Supabase needed) -->
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #111216;
+      --sidebar: #181a20;
+      --surface: #1e2028;
+      --surface-2: #272a35;
+      --border: #303443;
+      --text: #f5f7fa;
+      --muted: #9ca3b5;
+      --green: #00b06f;
+      --green-hover: #00c97e;
+      --blue: #3b82f6;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input {
+      background: #12141a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+    }
+    input:focus { border-color: #ffffff; }
+
+    .hidden { display: none !important; }
+
+    /* ================= AUTH SCREEN ================= */
+    #auth-screen {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 176, 111, 0.16), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.16), transparent 45%),
+        var(--bg);
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #ffffff, #b4bccb);
+      color: #111216;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 17px;
+      transform: rotate(-10deg);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #13151b;
+      padding: 4px;
+      border-radius: 10px;
+      margin: 18px 0;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      background: #ffffff;
+      color: #111216;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #e4e7ee; }
+
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover { background: var(--green-hover); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-red { background: var(--danger); color: #fff; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .btn-secondary:hover { background: #323644; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      line-height: 1.4;
+    }
+    .status-msg.error { display: block; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .status-msg.ok { display: block; background: rgba(0, 176, 111, 0.16); border: 1px solid rgba(0, 176, 111, 0.4); color: #86efac; }
+
+    /* ================= APP SHELL ================= */
+    #app-screen {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 54px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+    }
+    .code-pill.live {
+      background: rgba(0, 176, 111, 0.15);
+      color: var(--green-hover);
+      border-color: rgba(0, 176, 111, 0.4);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .mini-head {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.35);
+    }
+
+    .shell-body {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 210px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .side-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .side-btn:hover { background: var(--surface); color: var(--text); }
+    .side-btn.active { background: var(--surface-2); color: var(--text); }
+
+    .badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .page { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+    /* ================= HOME PAGE ================= */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-title { font-size: 18px; font-weight: 700; }
+
+    .friends-strip {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .friend-tile {
+      width: 98px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .friend-tile:hover { border-color: #ffffff55; }
+
+    .avatar-bust {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #2b2f3d;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .bust-head { width: 22px; height: 22px; border-radius: 4px; margin-bottom: 2px; }
+    .bust-body { width: 34px; height: 18px; border-radius: 6px 6px 0 0; }
+
+    .friend-tile-name {
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .home-grid { grid-template-columns: 1fr; }
+      .sidebar { width: 70px; padding: 10px 6px; }
+      .side-label { display: none; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .empty-games-box {
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      background: #16181f;
+      padding: 24px;
+    }
+
+    /* ================= 3D AVATAR STUDIO ================= */
+    .avatar-studio {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .avatar-studio { grid-template-columns: 1fr; }
+    }
+
+    .viewer-box {
+      background: radial-gradient(circle at 50% 35%, #2a3145, #14161d 75%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      height: 410px;
+      position: relative;
+      overflow: hidden;
+    }
+    .viewer-box.compact { height: 260px; }
+    .viewer-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(17, 18, 22, 0.72);
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .option-group { margin-bottom: 18px; }
+    .option-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 9px;
+      display: block;
+    }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    .opt-chip.selected {
+      background: #ffffff;
+      color: #111216;
+      border-color: #ffffff;
+    }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 9px; }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.15);
+    }
+    .swatch.selected { border: 3px solid #ffffff; transform: scale(1.1); }
+
+    /* ================= FRIENDS PAGE ================= */
+    .my-code-banner {
+      background: linear-gradient(135deg, #1d283a, #172b25);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .big-code {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #ffffff;
+      background: #111216;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 10px;
+      user-select: text;
+    }
+
+    .friends-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .friends-layout { grid-template-columns: 1fr; }
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    .friend-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .friend-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .friend-name { font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .friend-sub { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <span>BLOXHUB</span>
+    </div>
+    <p style="color:var(--muted); font-size:13px; margin-top:8px;">
+      Save your account, customize your 3D Roblox-style avatar, and add friends with a 4-digit code.
+    </p>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-login" type="button">Log In</button>
+      <button class="tab-btn" id="tab-signup" type="button">Sign Up</button>
+    </div>
+
+    <form id="auth-form">
+      <div class="form-group">
+        <label for="auth-username">Username</label>
+        <input id="auth-username" type="text" placeholder="e.g. ShadowBlox" required minlength="3" maxlength="18" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary" type="submit" id="auth-submit-btn">Log In</button>
+    </form>
+
+    <div class="status-msg" id="auth-status"></div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="app-screen" class="hidden">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand" style="font-size:17px;">
+        <div class="brand-icon" style="width:24px; height:24px; font-size:14px;">B</div>
+        <span>BLOXHUB</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="code-pill" id="hud-code-pill" type="button" title="Click to copy your 4-digit Friend Code">
+        Code: <span id="hud-friend-code">----</span>
+      </button>
+      <div class="user-pill">
+        <div class="mini-head" id="hud-avatar-dot"></div>
+        <span id="hud-username">Player</span>
+      </div>
+      <button class="btn-secondary btn-sm" id="btn-logout" type="button">Log Out</button>
+    </div>
+  </header>
+
+  <div class="shell-body">
+    <nav class="sidebar">
+      <button class="side-btn active" data-page="home" type="button">
+        <span>🏠 <span class="side-label">Home</span></span>
+      </button>
+      <button class="side-btn" data-page="avatar" type="button">
+        <span>🧍 <span class="side-label">Avatar</span></span>
+      </button>
+      <button class="side-btn" data-page="friends" type="button">
+        <span>👥 <span class="side-label">Friends</span></span>
+        <span class="badge hidden" id="friend-req-badge">0</span>
+      </button>
+    </nav>
+
+    <main class="content">
+      <!-- HOME PAGE -->
+      <section id="page-home" class="page">
+        <div>
+          <div class="section-header">
+            <h2 class="section-title">Friends (<span id="home-friends-count">0</span>)</h2>
+            <button class="btn-secondary btn-sm" id="btn-open-add-friends" type="button">+ Add by 4-Digit Code</button>
+          </div>
+          <div class="friends-strip" id="home-friends-strip"></div>
+        </div>
+
+        <div class="home-grid">
+          <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="section-header" style="margin:0;">
+              <strong style="font-size:15px;">Your Avatar</strong>
+              <button class="btn-secondary btn-sm" id="btn-goto-avatar" type="button">Customize</button>
+            </div>
+            <div class="viewer-box compact" id="home-avatar-viewer">
+              <div class="viewer-hint">Drag to spin</div>
+            </div>
+          </div>
+
+          <div class="empty-games-box">
+            <div style="font-size:34px;">🎮</div>
+            <h3 style="font-size:17px;">Games Hub</h3>
+            <p style="color:var(--muted); font-size:13px; max-width:340px; line-height:1.5;">
+              No games added yet. This space is ready for the games you and your friends build next.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- AVATAR STUDIO PAGE -->
+      <section id="page-avatar" class="page hidden">
+        <div class="section-header" style="margin:0;">
+          <h2 class="section-title">Avatar Studio</h2>
+          <span id="avatar-save-status" style="font-size:12px; color:var(--green-hover);"></span>
+        </div>
+
+        <div class="avatar-studio">
+          <div class="viewer-box" id="studio-avatar-viewer">
+            <div class="viewer-hint">Drag with mouse to rotate 3D character</div>
+          </div>
+
+          <div class="card">
+            <div class="option-group">
+              <span class="option-label">Cool Style Bundles</span>
+              <div class="chip-grid" id="bundle-chips"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Body Type</span>
+              <div class="chip-grid" id="body-chips"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Graphic T-Shirt</span>
+              <div class="chip-grid" id="tshirt-chips"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Hair / Hat</span>
+              <div class="chip-grid" id="hat-chips"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Face &amp; Glasses</span>
+              <div class="chip-grid" id="face-chips"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Back Accessory</span>
+              <div class="chip-grid" id="back-chips"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Skin Tone</span>
+              <div class="swatch-row" id="skin-swatches"></div>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">Shirt / Jacket Color</span>
+              <div class="swatch-row" id="shirt-swatches"></div>
+            </div>
+
+            <div class="option-group" style="margin-bottom:0;">
+              <span class="option-label">Pants Color</span>
+              <div class="swatch-row" id="pants-swatches"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRIENDS PAGE -->
+      <section id="page-friends" class="page hidden">
+        <div class="my-code-banner">
+          <div>
+            <div style="font-size:14px; font-weight:700; margin-bottom:4px;">Your 4-Digit Friend Code</div>
+            <div style="font-size:12px; color:var(--muted);" id="peer-status-text">
+              Connecting live relay...
+            </div>
+          </div>
+          <div class="row">
+            <div class="big-code" id="friends-my-code">----</div>
+            <button class="btn-secondary btn-sm" id="btn-copy-code" type="button">Copy</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header" style="margin-bottom:10px;">
+            <h2 class="section-title">Add Friend with 4-Digit Code</h2>
+            <span style="font-size:12px; color:var(--muted);">Both computers should have the app open</span>
+          </div>
+
+          <div class="row">
+            <input id="friend-code-input" type="text" inputmode="numeric" maxlength="4" placeholder="Enter friend's 4-digit code (e.g. 4829)" />
+            <button class="btn-green btn-sm" style="padding:10px 18px; white-space:nowrap;" id="btn-send-code-req" type="button">Send Request</button>
+          </div>
+          <div class="status-msg" id="friend-action-msg"></div>
+        </div>
+
+        <div class="friends-layout">
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:12px;">Incoming Requests</h3>
+            <div id="incoming-requests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:15px; margin-bottom:12px;">My Friends</h3>
+            <div id="friends-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:12px;">Sent Requests</h3>
+          <div id="sent-requests-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. AVATAR PRESETS & OPTIONS
+  // =========================================================================
+  const DEFAULT_AVATAR = {
+    body: 'robloxian',
+    tshirt: 'lightning',
+    skin: '#f6d5b8',
+    shirt: '#2563eb',
+    pants: '#1e293b',
+    hat: 'spiky',
+    face: 'shades',
+    back: 'none'
+  };
+
+  const AVATAR_BUNDLES = [
+    { name: 'Cyber Hero',   config: { body: 'athletic',  tshirt: 'cyber',     skin: '#e5e7eb', shirt: '#06b6d4', pants: '#111827', hat: 'helmet',     face: 'visor',  back: 'jetpack' } },
+    { name: 'Shadow Ninja', config: { body: 'robloxian', tshirt: 'ninja',     skin: '#f3c69f', shirt: '#18181b', pants: '#09090b', hat: 'hood',       face: 'shades', back: 'katana'  } },
+    { name: 'Gold Royale',  config: { body: 'athletic',  tshirt: 'varsity',   skin: '#f6d5b8', shirt: '#7c3aed', pants: '#1e1b4b', hat: 'crown',      face: 'shades', back: 'cape'    } },
+    { name: 'Sky Angel',    config: { body: 'robloxian', tshirt: 'lightning', skin: '#f6d5b8', shirt: '#2563eb', pants: '#1e293b', hat: 'swoop',      face: 'smile',  back: 'wings'   } },
+    { name: 'Inferno Ace',  config: { body: 'athletic',  tshirt: 'flame',     skin: '#d89b6e', shirt: '#dc2626', pants: '#18181b', hat: 'spiky',      face: 'smirk',  back: 'demon'   } },
+    { name: 'DJ Beats',     config: { body: 'robloxian', tshirt: 'hoodie',    skin: '#8d5524', shirt: '#f97316', pants: '#18181b', hat: 'headphones', face: 'chill',  back: 'none'    } },
+    { name: 'Classic Noob', config: { body: 'blocky',    tshirt: 'none',      skin: '#f5cd30', shirt: '#2563eb', pants: '#22c55e', hat: 'none',       face: 'smile',  back: 'none'    } }
+  ];
+
+  const BODY_OPTIONS = [
+    { id: 'robloxian', label: 'Robloxian (R15)' },
+    { id: 'athletic',  label: 'Athletic Hero' },
+    { id: 'blocky',    label: 'Classic Blocky' }
+  ];
+
+  const TSHIRT_OPTIONS = [
+    { id: 'none',      label: 'Clean' },
+    { id: 'lightning', label: 'Lightning' },
+    { id: 'hoodie',    label: 'Hoodie' },
+    { id: 'varsity',   label: 'Varsity 99' },
+    { id: 'cyber',     label: 'Cyber Core' },
+    { id: 'flame',     label: 'Blaze' },
+    { id: 'ninja',     label: 'Ninja Sash' }
+  ];
+
+  const HAT_OPTIONS = [
+    { id: 'none',       label: 'None' },
+    { id: 'spiky',      label: 'Spiky Hair' },
+    { id: 'swoop',      label: 'Cool Hair' },
+    { id: 'cap',        label: 'Cap' },
+    { id: 'crown',      label: 'Gold Crown' },
+    { id: 'helmet',     label: 'Cyber Helmet' },
+    { id: 'headphones', label: 'Headphones' },
+    { id: 'hood',       label: 'Ninja Hood' },
+    { id: 'tophat',     label: 'Top Hat' }
+  ];
+
+  const FACE_OPTIONS = [
+    { id: 'smile',  label: 'Classic :)' },
+    { id: 'shades', label: '3D Shades' },
+    { id: 'smirk',  label: 'Smirk >:)' },
+    { id: 'chill',  label: 'Chill' },
+    { id: 'visor',  label: 'Neon Visor' }
+  ];
+
+  const BACK_OPTIONS = [
+    { id: 'none',    label: 'None' },
+    { id: 'wings',   label: 'Angel Wings' },
+    { id: 'demon',   label: 'Shadow Wings' },
+    { id: 'jetpack', label: 'Jetpack' },
+    { id: 'katana',  label: 'Katana' },
+    { id: 'cape',    label: 'Hero Cape' }
+  ];
+
+  const SKIN_COLORS = ['#f5cd30', '#f6d5b8', '#e5b186', '#b87a4b', '#7b4b2a', '#cbd5e1', '#6ee7b7'];
+  const SHIRT_COLORS = ['#2563eb', '#dc2626', '#00b06f', '#7c3aed', '#f97316', '#06b6d4', '#18181b', '#ec4899'];
+  const PANTS_COLORS = ['#1e293b', '#09090b', '#22c55e', '#1d4ed8', '#4b5563', '#7f1d1d'];
+
+  // =========================================================================
+  // 2. SAFE STORAGE & HELPERS
+  // =========================================================================
+  const LS_KEYS = {
+    users: 'bloxhub_users_4d_v1',
+    session: 'bloxhub_session_4d_v1'
+  };
+  const PEER_PREFIX = 'bh9d-';
+  const $ = (id) => document.getElementById(id);
+
+  const memStore = new Map();
+  function safeGetItem(k) { try { return localStorage.getItem(k); } catch { return memStore.get(k) ?? null; } }
+  function safeSetItem(k, v) { try { localStorage.setItem(k, v); } catch { memStore.set(k, String(v)); } }
+  function safeRemoveItem(k) { try { localStorage.removeItem(k); } catch { memStore.delete(k); } }
+  function readJSON(k, fb) { try { const r = safeGetItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+  function writeJSON(k, v) { safeSetItem(k, JSON.stringify(v)); }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function normalizeAvatar(cfg) {
+    return { ...DEFAULT_AVATAR, ...(cfg || {}) };
+  }
+  function random4Digit(existingCodes = []) {
+    for (let i = 0; i < 40; i++) {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      if (!existingCodes.includes(code)) return code;
+    }
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+  async function hashPassword(pw) {
+    if (window.crypto && window.crypto.subtle) {
+      const bytes = new TextEncoder().encode('bloxhub_salt_' + pw);
+      const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+    let h = 2166136261;
+    for (let i = 0; i < pw.length; i++) { h ^= pw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'fb_' + (h >>> 0).toString(16);
+  }
+
+  // =========================================================================
+  // 3. ACCOUNTS & FRIEND DATA (PER-USER SAVED STATE)
+  // =========================================================================
+  let currentUser = null;
+
+  function loadUsers() {
+    return readJSON(LS_KEYS.users, []);
+  }
+  function saveUsers(users) {
+    writeJSON(LS_KEYS.users, users);
+  }
+  function syncCurrentUserToStorage() {
+    if (!currentUser) return;
+    const users = loadUsers();
+    const idx = users.findIndex((u) => u.id === currentUser.id);
+    if (idx !== -1) {
+      users[idx] = currentUser;
+      saveUsers(users);
+    }
+  }
+  function myPublicCard() {
+    return {
+      code: currentUser.code,
+      username: currentUser.username,
+      avatar_config: normalizeAvatar(currentUser.avatar_config)
+    };
+  }
+  function ensureUserArrays(u) {
+    u.avatar_config = normalizeAvatar(u.avatar_config);
+    if (!u.code || !/^\d{4}$/.test(u.code)) u.code = random4Digit();
+    if (!Array.isArray(u.friends)) u.friends = [];
+    if (!Array.isArray(u.incoming)) u.incoming = [];
+    if (!Array.isArray(u.sent)) u.sent = [];
+    return u;
+  }
+
+  // =========================================================================
+  // 4. PEERJS LIVE 4-DIGIT CODE RELAY (CROSS-COMPUTER WITHOUT SUPABASE)
+  // =========================================================================
+  let peer = null;
+  let peerOnline = false;
+  const pendingCallbacks = new Map();
+
+  function setPeerStatus(online, text) {
+    peerOnline = online;
+    const pill = $('hud-code-pill');
+    pill.classList.toggle('live', online);
+    $('hud-friend-code').textContent = currentUser ? currentUser.code : '----';
+    $('friends-my-code').textContent = currentUser ? currentUser.code : '----';
+    $('peer-status-text').textContent = text;
+  }
+
+  function disconnectPeer() {
+    pendingCallbacks.forEach((p) => clearTimeout(p.timer));
+    pendingCallbacks.clear();
+    if (peer) {
+      try { peer.destroy(); } catch {}
+      peer = null;
+    }
+    peerOnline = false;
+  }
+
+  function connectPeer() {
+    disconnectPeer();
+    if (!currentUser) return;
+    if (!window.Peer) {
+      setPeerStatus(false, 'Offline (PeerJS could not load — same-browser testing still works).');
+      return;
+    }
+
+    setPeerStatus(false, `Connecting code ${currentUser.code}...`);
+    peer = new window.Peer(PEER_PREFIX + currentUser.code, {
+      host: '0.peerjs.com',
+      port: 443,
+      path: '/',
+      secure: true
+    });
+
+    peer.on('open', () => {
+      setPeerStatus(true, `Ready! Share code ${currentUser.code} with friends on other computers.`);
+    });
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (msg) => handleIncomingPeerMsg(conn, msg));
+    });
+
+    peer.on('error', (err) => {
+      if (err && err.type === 'unavailable-id' && currentUser) {
+        currentUser.code = random4Digit([currentUser.code]);
+        syncCurrentUserToStorage();
+        setTimeout(connectPeer, 300);
+        return;
+      }
+      if (err && err.type === 'peer-unavailable') {
+        const match = String(err.message || '').match(/(\d{4})/);
+        if (match && pendingCallbacks.has(match[1])) {
+          const item = pendingCallbacks.get(match[1]);
+          clearTimeout(item.timer);
+          pendingCallbacks.delete(match[1]);
+          item.reject(new Error(`Code ${match[1]} is offline right now. Ask your friend to keep BloxHub open!`));
+          return;
+        }
+      }
+      if (!peerOnline) {
+        setPeerStatus(false, 'Relay busy/offline. Check internet or try again.');
+      }
+    });
+  }
+
+  function handleIncomingPeerMsg(conn, msg) {
+    if (!currentUser || !msg || !msg.type || !msg.from) return;
+    const sender = {
+      code: String(msg.from.code || ''),
+      username: String(msg.from.username || 'Player'),
+      avatar_config: normalizeAvatar(msg.from.avatar_config)
+    };
+    if (!/^\d{4}$/.test(sender.code)) return;
+
+    if (msg.type === 'friend_req') {
+      const alreadyFriend = currentUser.friends.some((f) => f.code === sender.code);
+      if (alreadyFriend) {
+        conn.send({ type: 'friend_accept', from: myPublicCard() });
+        return;
+      }
+      if (!currentUser.incoming.some((r) => r.code === sender.code)) {
+        currentUser.incoming.push(sender);
+        syncCurrentUserToStorage();
+        refreshFriendsUI();
+      }
+      conn.send({ type: 'req_ack', from: myPublicCard() });
+    } else if (msg.type === 'friend_accept') {
+      currentUser.sent = currentUser.sent.filter((r) => r.code !== sender.code);
+      currentUser.incoming = currentUser.incoming.filter((r) => r.code !== sender.code);
+      if (!currentUser.friends.some((f) => f.code === sender.code)) {
+        currentUser.friends.push(sender);
+      }
+      syncCurrentUserToStorage();
+      refreshFriendsUI();
+      setStatus($('friend-action-msg'), `${sender.username} (#${sender.code}) accepted your friend request!`, 'ok');
+    } else if (msg.type === 'friend_remove') {
+      currentUser.friends = currentUser.friends.filter((f) => f.code !== sender.code);
+      currentUser.incoming = currentUser.incoming.filter((r) => r.code !== sender.code);
+      currentUser.sent = currentUser.sent.filter((r) => r.code !== sender.code);
+      syncCurrentUserToStorage();
+      refreshFriendsUI();
+    }
+  }
+
+  function sendPeerPayload(targetCode, payload, waitForAck = false) {
+    return new Promise((resolve, reject) => {
+      if (!peer || !peerOnline) {
+        reject(new Error('Not connected to the live relay yet. Wait a second or check your internet.'));
+        return;
+      }
+      const conn = peer.connect(PEER_PREFIX + targetCode, { reliable: true });
+      let settled = false;
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        pendingCallbacks.delete(targetCode);
+        try { conn.close(); } catch {}
+        reject(new Error(`Code ${targetCode} did not respond. Make sure your friend has BloxHub open!`));
+      }, 7500);
+
+      if (waitForAck) {
+        pendingCallbacks.set(targetCode, {
+          resolve: (val) => { if (!settled) { settled = true; clearTimeout(timer); resolve(val); } },
+          reject: (err) => { if (!settled) { settled = true; clearTimeout(timer); reject(err); } },
+          timer
+        });
+      }
+
+      conn.on('open', () => {
+        conn.send(payload);
+        if (!waitForAck && !settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(null);
+        }
+      });
+
+      conn.on('data', (reply) => {
+        if (settled) return;
+        if (reply && (reply.type === 'req_ack' || reply.type === 'friend_accept')) {
+          settled = true;
+          clearTimeout(timer);
+          pendingCallbacks.delete(targetCode);
+          resolve(reply);
+        }
+      });
+
+      conn.on('error', (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        pendingCallbacks.delete(targetCode);
+        reject(new Error(err.message || `Could not reach code ${targetCode}.`));
+      });
+    });
+  }
+
+  // =========================================================================
+  // 5. SEND / ACCEPT / REMOVE FRIENDS (SUPPORTS SAME-BROWSER + OTHER COMPUTERS)
+  // =========================================================================
+  async function sendFriendRequestByCode(rawCode) {
+    const code = rawCode.trim();
+    if (!/^\d{4}$/.test(code)) {
+      throw new Error('Enter a valid 4-digit code (numbers only, e.g. 4829).');
+    }
+    if (code === currentUser.code) {
+      throw new Error("That's your own 4-digit code!");
+    }
+    if (currentUser.friends.some((f) => f.code === code)) {
+      throw new Error(`Player #${code} is already your friend.`);
+    }
+    if (currentUser.sent.some((s) => s.code === code)) {
+      throw new Error(`You already sent a request to #${code}.`);
+    }
+
+    const users = loadUsers();
+    const localTarget = users.find((u) => u.code === code && u.id !== currentUser.id);
+    if (localTarget) {
+      ensureUserArrays(localTarget);
+      if (!localTarget.incoming.some((r) => r.code === currentUser.code)) {
+        localTarget.incoming.push(myPublicCard());
+      }
+      currentUser.sent.push({ code: localTarget.code, username: localTarget.username, avatar_config: localTarget.avatar_config });
+      saveUsers(users);
+      syncCurrentUserToStorage();
+      return { username: localTarget.username, code: localTarget.code, autoAccepted: false };
+    }
+
+    const reply = await sendPeerPayload(code, { type: 'friend_req', from: myPublicCard() }, true);
+    const other = {
+      code,
+      username: (reply && reply.from && reply.from.username) || `Player #${code}`,
+      avatar_config: normalizeAvatar(reply && reply.from && reply.from.avatar_config)
+    };
+
+    if (reply && reply.type === 'friend_accept') {
+      if (!currentUser.friends.some((f) => f.code === code)) currentUser.friends.push(other);
+      syncCurrentUserToStorage();
+      return { ...other, autoAccepted: true };
+    }
+
+    currentUser.sent.push(other);
+    syncCurrentUserToStorage();
+    return { ...other, autoAccepted: false };
+  }
+
+  async function acceptIncomingFriend(code) {
+    const req = currentUser.incoming.find((r) => r.code === code);
+    if (!req) return;
+    currentUser.incoming = currentUser.incoming.filter((r) => r.code !== code);
+    if (!currentUser.friends.some((f) => f.code === code)) {
+      currentUser.friends.push(req);
+    }
+    syncCurrentUserToStorage();
+
+    const users = loadUsers();
+    const localTarget = users.find((u) => u.code === code);
+    if (localTarget) {
+      ensureUserArrays(localTarget);
+      localTarget.sent = localTarget.sent.filter((s) => s.code !== currentUser.code);
+      if (!localTarget.friends.some((f) => f.code === currentUser.code)) {
+        localTarget.friends.push(myPublicCard());
+      }
+      saveUsers(users);
+      return;
+    }
+
+    try {
+      await sendPeerPayload(code, { type: 'friend_accept', from: myPublicCard() }, false);
+    } catch {}
+  }
+
+  async function removeOrCancelFriend(code) {
+    currentUser.friends = currentUser.friends.filter((f) => f.code !== code);
+    currentUser.incoming = currentUser.incoming.filter((r) => r.code !== code);
+    currentUser.sent = currentUser.sent.filter((r) => r.code !== code);
+    syncCurrentUserToStorage();
+
+    const users = loadUsers();
+    const localTarget = users.find((u) => u.code === code);
+    if (localTarget) {
+      ensureUserArrays(localTarget);
+      localTarget.friends = localTarget.friends.filter((f) => f.code !== currentUser.code);
+      localTarget.incoming = localTarget.incoming.filter((r) => r.code !== currentUser.code);
+      localTarget.sent = localTarget.sent.filter((s) => s.code !== currentUser.code);
+      saveUsers(users);
+      return;
+    }
+
+    try {
+      await sendPeerPayload(code, { type: 'friend_remove', from: myPublicCard() }, false);
+    } catch {}
+  }
+
+  // =========================================================================
+  // 6. 3D ROBLOX-STYLE AVATAR VIEWER
+  // =========================================================================
+  function createFaceTexture(faceId) {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 128, 128);
+
+    ctx.fillStyle = '#111827';
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+
+    if (faceId === 'shades' || faceId === 'visor') {
+      ctx.beginPath(); ctx.arc(43, 52, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(85, 52, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(45, 86); ctx.quadraticCurveTo(68, 95, 86, 78); ctx.stroke();
+    } else if (faceId === 'smirk') {
+      ctx.beginPath(); ctx.arc(43, 52, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(85, 52, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(32, 38); ctx.lineTo(52, 43); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(96, 38); ctx.lineTo(76, 43); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(46, 86); ctx.quadraticCurveTo(68, 95, 86, 78); ctx.stroke();
+    } else if (faceId === 'chill') {
+      ctx.fillRect(34, 50, 18, 5);
+      ctx.fillRect(76, 50, 18, 5);
+      ctx.beginPath(); ctx.moveTo(46, 86); ctx.quadraticCurveTo(64, 93, 82, 84); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(43, 52, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(85, 52, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(64, 78, 20, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createTShirtTexture(tshirtId) {
+    if (!tshirtId || tshirtId === 'none') return null;
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 256);
+
+    if (tshirtId === 'lightning') {
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.beginPath(); ctx.moveTo(0, 180); ctx.lineTo(256, 70); ctx.lineTo(256, 120); ctx.lineTo(0, 230); ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(145, 38); ctx.lineTo(92, 130); ctx.lineTo(132, 130);
+      ctx.lineTo(106, 218); ctx.lineTo(172, 114); ctx.lineTo(132, 114); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else if (tshirtId === 'hoodie') {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(54, 168, 148, 66);
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(108, 12); ctx.lineTo(108, 92); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(148, 12); ctx.lineTo(148, 92); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(108, 94, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(148, 94, 6, 0, Math.PI * 2); ctx.fill();
+    } else if (tshirtId === 'varsity') {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(0, 20, 256, 14);
+      ctx.fillRect(0, 220, 256, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 92px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('99', 128, 132);
+    } else if (tshirtId === 'cyber') {
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(128, 112, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#a5f3fc';
+      ctx.beginPath(); ctx.arc(128, 112, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(128, 154); ctx.lineTo(128, 240);
+      ctx.moveTo(86, 112); ctx.lineTo(16, 112); ctx.lineTo(16, 200);
+      ctx.moveTo(170, 112); ctx.lineTo(240, 112); ctx.lineTo(240, 200);
+      ctx.stroke();
+    } else if (tshirtId === 'flame') {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(58, 232); ctx.quadraticCurveTo(44, 120, 96, 86); ctx.quadraticCurveTo(106, 144, 128, 42);
+      ctx.quadraticCurveTo(160, 124, 178, 78); ctx.quadraticCurveTo(212, 134, 198, 232); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(84, 232); ctx.quadraticCurveTo(88, 148, 128, 102); ctx.quadraticCurveTo(168, 148, 172, 232); ctx.closePath();
+      ctx.fill();
+    } else if (tshirtId === 'ninja') {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath(); ctx.moveTo(0, 26); ctx.lineTo(256, 208); ctx.lineTo(256, 248); ctx.lineTo(0, 66); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(0, 206, 256, 28);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(128, 112, 24, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  function createRoundedBox(w, h, d, r = 0.08) {
+    const hw = w / 2 - r;
+    const hh = h / 2 - r;
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw, -hh - r);
+    shape.lineTo(hw, -hh - r);
+    shape.quadraticCurveTo(hw + r, -hh - r, hw + r, -hh);
+    shape.lineTo(hw + r, hh);
+    shape.quadraticCurveTo(hw + r, hh + r, hw, hh + r);
+    shape.lineTo(-hw, hh + r);
+    shape.quadraticCurveTo(-hw - r, hh + r, -hw - r, hh);
+    shape.lineTo(-hw - r, -hh);
+    shape.quadraticCurveTo(-hw - r, -hh - r, -hw, -hh - r);
+
+    const depth = Math.max(0.05, d - r * 2);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelThickness: r,
+      bevelSize: r,
+      bevelSegments: 3
+    });
+    geo.center();
+    return geo;
+  }
+
+  function buildRobloxCharacter(cfg) {
+    const group = new THREE.Group();
+    const bodyType = cfg.body || 'robloxian';
+    const isBlocky = bodyType === 'blocky';
+    const isAthletic = bodyType === 'athletic';
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skin, roughness: 0.48 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.52 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.65 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.45 });
+    const soleMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.5 });
+
+    const r = isBlocky ? 0.04 : 0.11;
+    const torsoW = isAthletic ? 1.18 : 1.04;
+    const torsoH = isAthletic ? 1.1 : 1.02;
+    const torsoD = isAthletic ? 0.58 : 0.52;
+    const armW = isAthletic ? 0.44 : 0.4;
+    const legW = isAthletic ? 0.48 : 0.45;
+
+    // Legs + Sneakers
+    const legGeo = createRoundedBox(legW, 0.96, 0.46, r);
+    const leftLeg = new THREE.Group();
+    leftLeg.position.set(-0.26, 0.56, 0);
+    leftLeg.add(new THREE.Mesh(legGeo, pantsMat));
+
+    const rightLeg = new THREE.Group();
+    rightLeg.position.set(0.26, 0.56, 0);
+    rightLeg.add(new THREE.Mesh(legGeo, pantsMat));
+
+    if (!isBlocky) {
+      [leftLeg, rightLeg].forEach((leg) => {
+        const shoe = new THREE.Mesh(createRoundedBox(legW + 0.04, 0.2, 0.58, 0.05), shoeMat);
+        shoe.position.set(0, -0.44, 0.05);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(legW + 0.05, 0.07, 0.59), soleMat);
+        sole.position.set(0, -0.52, 0.05);
+        leg.add(shoe, sole);
+      });
+    }
+
+    // Torso + Graphic T-Shirt decal
+    const torso = new THREE.Mesh(createRoundedBox(torsoW, torsoH, torsoD, r), shirtMat);
+    torso.position.set(0, 1.56, 0);
+
+    const shirtTex = createTShirtTexture(cfg.tshirt);
+    if (shirtTex) {
+      const decalMat = new THREE.MeshBasicMaterial({ map: shirtTex, transparent: true });
+      const decal = new THREE.Mesh(new THREE.PlaneGeometry(torsoW * 0.84, torsoH * 0.84), decalMat);
+      decal.position.set(0, 0, torsoD / 2 + 0.012);
+      torso.add(decal);
+    }
+
+    // Arms + Sleeves + Slight cool R15 stance
+    const armGeo = createRoundedBox(armW, 0.98, 0.42, r);
+    const leftArm = new THREE.Group();
+    leftArm.position.set(-(torsoW / 2 + armW / 2 + 0.04), 1.56, 0);
+    leftArm.add(new THREE.Mesh(armGeo, skinMat));
+    leftArm.rotation.z = isBlocky ? 0 : 0.06;
+
+    const rightArm = new THREE.Group();
+    rightArm.position.set(torsoW / 2 + armW / 2 + 0.04, 1.56, 0);
+    rightArm.add(new THREE.Mesh(armGeo, skinMat));
+    rightArm.rotation.z = isBlocky ? 0 : -0.06;
+
+    const sleeveGeo = createRoundedBox(armW + 0.03, 0.44, 0.45, r * 0.8);
+    const lSleeve = new THREE.Mesh(sleeveGeo, shirtMat);
+    lSleeve.position.set(0, 0.27, 0);
+    leftArm.add(lSleeve);
+    const rSleeve = new THREE.Mesh(sleeveGeo, shirtMat);
+    rSleeve.position.set(0, 0.27, 0);
+    rightArm.add(rSleeve);
+
+    // Classic Rounded Roblox Head
+    const head = new THREE.Group();
+    head.position.set(0, 2.52, 0);
+    if (isBlocky) {
+      head.add(new THREE.Mesh(createRoundedBox(0.76, 0.76, 0.76, 0.06), skinMat));
+      const facePlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.68, 0.68),
+        new THREE.MeshBasicMaterial({ map: createFaceTexture(cfg.face), transparent: true })
+      );
+      facePlane.position.set(0, 0, 0.39);
+      head.add(facePlane);
+    } else {
+      const headCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.52, 24), skinMat);
+      const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), skinMat);
+      topCap.scale.y = 0.42;
+      topCap.position.y = 0.26;
+      const botCap = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), skinMat);
+      botCap.scale.y = 0.42;
+      botCap.position.y = -0.26;
+      head.add(headCyl, topCap, botCap);
+
+      const facePatch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.418, 0.418, 0.48, 20, 1, true, -0.68, 1.36),
+        new THREE.MeshBasicMaterial({ map: createFaceTexture(cfg.face), transparent: true })
+      );
+      head.add(facePatch);
+    }
+
+    // 3D Face Glasses / Visor
+    if (cfg.face === 'shades') {
+      const frameMat = new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.2, metalness: 0.6 });
+      const lensL = new THREE.Mesh(createRoundedBox(0.28, 0.16, 0.06, 0.02), frameMat);
+      lensL.position.set(-0.16, 0.04, 0.43);
+      const lensR = lensL.clone();
+      lensR.position.set(0.16, 0.04, 0.43);
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.05), frameMat);
+      bridge.position.set(0, 0.06, 0.43);
+      head.add(lensL, lensR, bridge);
+    } else if (cfg.face === 'visor') {
+      const visorMat = new THREE.MeshStandardMaterial({ color: '#22d3ee', emissive: '#06b6d4', emissiveIntensity: 0.8 });
+      const visor = new THREE.Mesh(createRoundedBox(0.74, 0.2, 0.14, 0.04), visorMat);
+      visor.position.set(0, 0.06, 0.40);
+      head.add(visor);
+    }
+
+    // Cool 3D Hair & Hats
+    if (cfg.hat === 'spiky') {
+      const hairMat = new THREE.MeshStandardMaterial({ color: '#1e1b18', roughness: 0.7 });
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.44, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+      cap.position.y = 0.12;
+      head.add(cap);
+      const spikes = [
+        [0, 0.56, 0.12, 0.35, 0], [-0.22, 0.5, 0.18, 0.3, 0.4], [0.22, 0.5, 0.18, 0.3, -0.4],
+        [-0.28, 0.44, -0.1, -0.2, 0.5], [0.28, 0.44, -0.1, -0.2, -0.5], [0, 0.5, -0.25, -0.45, 0]
+      ];
+      spikes.forEach(([x, y, z, rx, rz]) => {
+        const s = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.44, 6), hairMat);
+        s.position.set(x, y, z);
+        s.rotation.set(rx, 0, rz);
+        head.add(s);
+      });
+    } else if (cfg.hat === 'swoop') {
+      const hairMat = new THREE.MeshStandardMaterial({ color: '#4a2c18', roughness: 0.65 });
+      const base = new THREE.Mesh(new THREE.SphereGeometry(0.45, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      base.position.y = 0.10;
+      const bang = new THREE.Mesh(createRoundedBox(0.68, 0.22, 0.32, 0.08), hairMat);
+      bang.position.set(0.06, 0.30, 0.28);
+      bang.rotation.z = -0.22;
+      const backHair = new THREE.Mesh(createRoundedBox(0.76, 0.44, 0.24, 0.08), hairMat);
+      backHair.position.set(0, 0.02, -0.34);
+      head.add(base, bang, backHair);
+    } else if (cfg.hat === 'cap') {
+      const capMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.45 });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), capMat);
+      dome.position.y = 0.18;
+      const brim = new THREE.Mesh(createRoundedBox(0.74, 0.07, 0.44, 0.03), capMat);
+      brim.position.set(0, 0.20, 0.44);
+      const logo = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.04), soleMat);
+      logo.position.set(0, 0.30, 0.42);
+      head.add(dome, brim, logo);
+    } else if (cfg.hat === 'crown') {
+      const goldMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.75, roughness: 0.22 });
+      const gemMat = new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#991b1b', emissiveIntensity: 0.4 });
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.22, 12), goldMat);
+      base.position.y = 0.44;
+      head.add(base);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 5), goldMat);
+        spike.position.set(Math.sin(a) * 0.31, 0.64, Math.cos(a) * 0.31);
+        head.add(spike);
+      }
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), gemMat);
+      gem.position.set(0, 0.45, 0.41);
+      head.add(gem);
+    } else if (cfg.hat === 'helmet') {
+      const helmMat = new THREE.MeshStandardMaterial({ color: '#1e293b', metalness: 0.55, roughness: 0.3 });
+      const neonMat = new THREE.MeshStandardMaterial({ color: '#22d3ee', emissive: '#06b6d4', emissiveIntensity: 0.7 });
+      const shell = new THREE.Mesh(createRoundedBox(0.92, 0.88, 0.92, 0.16), helmMat);
+      shell.position.y = 0.06;
+      const stripe = new THREE.Mesh(createRoundedBox(0.18, 0.92, 0.94, 0.04), neonMat);
+      stripe.position.y = 0.08;
+      head.add(shell, stripe);
+    } else if (cfg.hat === 'tophat') {
+      const hatMat = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.55 });
+      const bandMat = new THREE.MeshStandardMaterial({ color: '#ef4444' });
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 20), hatMat);
+      brim.position.y = 0.40;
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.38, 0.54, 20), hatMat);
+      top.position.y = 0.69;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.10, 20), bandMat);
+      band.position.y = 0.49;
+      head.add(brim, top, band);
+    } else if (cfg.hat === 'headphones') {
+      const hpMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.35 });
+      const padMat = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.8 });
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.055, 10, 24, Math.PI), hpMat);
+      band.position.y = 0.08;
+      const cupL = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.14, 16), hpMat);
+      cupL.rotation.z = Math.PI / 2;
+      cupL.position.set(-0.48, 0.02, 0);
+      const padL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 16), padMat);
+      padL.rotation.z = Math.PI / 2;
+      padL.position.set(-0.42, 0.02, 0);
+      const cupR = cupL.clone(); cupR.position.x = 0.48;
+      const padR = padL.clone(); padR.position.x = 0.42;
+      head.add(band, cupL, padL, cupR, padR);
+    } else if (cfg.hat === 'hood') {
+      const hoodMat = new THREE.MeshStandardMaterial({ color: '#18181b', roughness: 0.78 });
+      const shell = new THREE.Mesh(createRoundedBox(0.88, 0.84, 0.88, 0.14), hoodMat);
+      shell.position.set(0, 0.04, -0.05);
+      const mask = new THREE.Mesh(createRoundedBox(0.82, 0.30, 0.22, 0.06), hoodMat);
+      mask.position.set(0, -0.22, 0.35);
+      head.add(shell, mask);
+    }
+
+    // Back Accessories (Wings, Jetpack, Katana, Cape)
+    const backZ = -(torsoD / 2 + 0.08);
+    if (cfg.back === 'wings' || cfg.back === 'demon') {
+      const isDemon = cfg.back === 'demon';
+      const wMat = new THREE.MeshStandardMaterial({
+        color: isDemon ? '#7f1d1d' : '#f8fafc',
+        emissive: isDemon ? '#450a0a' : '#38bdf8',
+        emissiveIntensity: 0.2,
+        roughness: 0.4
+      });
+      [-1, 1].forEach((side) => {
+        const wing = new THREE.Group();
+        wing.position.set(side * 0.22, 0.18, backZ);
+        wing.rotation.y = side * -0.35;
+        for (let f = 0; f < 3; f++) {
+          const feather = new THREE.Mesh(createRoundedBox(0.85 - f * 0.16, 0.24, 0.08, 0.03), wMat);
+          feather.position.set(side * (0.45 - f * 0.08), 0.16 - f * 0.22, 0);
+          feather.rotation.z = side * (0.35 - f * 0.2);
+          wing.add(feather);
+        }
+        torso.add(wing);
+      });
+    } else if (cfg.back === 'jetpack') {
+      const packMat = new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.65, roughness: 0.3 });
+      const flameMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0ea5e9', emissiveIntensity: 0.9 });
+      [-0.24, 0.24].forEach((x) => {
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.72, 14), packMat);
+        tank.position.set(x, 0.04, backZ - 0.10);
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.36, 10), flameMat);
+        flame.rotation.x = Math.PI;
+        flame.position.set(x, -0.46, backZ - 0.10);
+        torso.add(tank, flame);
+      });
+    } else if (cfg.back === 'katana') {
+      const bladeMat = new THREE.MeshStandardMaterial({ color: '#18181b', metalness: 0.5, roughness: 0.4 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.8, roughness: 0.25 });
+      const sword = new THREE.Group();
+      sword.position.set(0, 0.05, backZ - 0.05);
+      sword.rotation.z = -0.65;
+      const scabbard = new THREE.Mesh(new THREE.BoxGeometry(0.10, 1.55, 0.06), bladeMat);
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.12), goldMat);
+      guard.position.y = 0.68;
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.34, 8), goldMat);
+      hilt.position.y = 0.86;
+      sword.add(scabbard, guard, hilt);
+      torso.add(sword);
+    } else if (cfg.back === 'cape') {
+      const capeMat = new THREE.MeshStandardMaterial({ color: '#dc2626', roughness: 0.65, side: THREE.DoubleSide });
+      const cape = new THREE.Mesh(new THREE.BoxGeometry(0.96, 1.45, 0.06), capeMat);
+      cape.position.set(0, -0.26, backZ - 0.08);
+      cape.rotation.x = 0.16;
+      torso.add(cape);
+    }
+
+    group.add(leftLeg, rightLeg, torso, leftArm, rightArm, head);
+    return { group, head, leftArm, rightArm };
+  }
+
+  class AvatarPreview {
+    constructor(containerEl) {
+      this.container = containerEl;
+      this.yaw = 0.4;
+      this.dragging = false;
+      this.lastX = 0;
+      this.char = null;
+      this.ready = false;
+      this.failed = false;
+    }
+
+    ensureInit() {
+      if (this.ready || this.failed || !window.THREE) return;
+      try {
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+        this.camera.position.set(0, 1.85, 4.4);
+        this.camera.lookAt(0, 1.45, 0);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.container.insertBefore(this.renderer.domElement, this.container.firstChild);
+
+        const hemi = new THREE.HemisphereLight('#ffffff', '#334155', 1.0);
+        const key = new THREE.DirectionalLight('#ffffff', 0.9);
+        key.position.set(3, 5, 4);
+        const rim = new THREE.DirectionalLight('#60a5fa', 0.5);
+        rim.position.set(-4, 3, -3);
+        this.scene.add(hemi, key, rim);
+
+        const ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.15, 1.25, 0.18, 28),
+          new THREE.MeshStandardMaterial({ color: '#272a35', roughness: 0.5 })
+        );
+        ped.position.y = -0.09;
+        this.scene.add(ped);
+
+        const dom = this.renderer.domElement;
+        dom.addEventListener('mousedown', (e) => { this.dragging = true; this.lastX = e.clientX; });
+        window.addEventListener('mouseup', () => { this.dragging = false; });
+        window.addEventListener('mousemove', (e) => {
+          if (!this.dragging) return;
+          this.yaw += (e.clientX - this.lastX) * 0.012;
+          this.lastX = e.clientX;
+        });
+        window.addEventListener('resize', () => this.resize());
+
+        this.ready = true;
+        this.resize();
+        const tick = (now) => {
+          requestAnimationFrame(tick);
+          if (!this.container.offsetParent) return;
+          if (this.char) {
+            if (!this.dragging) this.yaw += 0.004;
+            this.char.group.rotation.y = this.yaw;
+            const t = now / 1000;
+            this.char.leftArm.rotation.x = Math.sin(t * 2) * 0.07;
+            this.char.rightArm.rotation.x = -Math.sin(t * 2) * 0.07;
+          }
+          this.renderer.render(this.scene, this.camera);
+        };
+        requestAnimationFrame(tick);
+      } catch (err) {
+        this.failed = true;
+        console.warn('3D preview unavailable:', err);
+      }
+    }
+
+    resize() {
+      if (!this.ready) return;
+      const w = this.container.clientWidth || 300;
+      const h = this.container.clientHeight || 260;
+      this.renderer.setSize(w, h);
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+    }
+
+    setAvatar(cfg) {
+      this.ensureInit();
+      if (!this.ready) return;
+      try {
+        if (this.char) this.scene.remove(this.char.group);
+        this.char = buildRobloxCharacter(normalizeAvatar(cfg));
+        this.scene.add(this.char.group);
+      } catch (err) {
+        console.warn('Avatar build error:', err);
+      }
+    }
+  }
+
+  const homeViewer = new AvatarPreview($('home-avatar-viewer'));
+  const studioViewer = new AvatarPreview($('studio-avatar-viewer'));
+
+  // =========================================================================
+  // 7. UI CONTROLLERS
+  // =========================================================================
+  let authMode = 'login';
+
+  function setStatus(el, msg, type) {
+    el.textContent = msg || '';
+    el.className = 'status-msg' + (type ? ' ' + type : '');
+  }
+
+  function switchAuthTab(mode) {
+    authMode = mode;
+    $('tab-login').classList.toggle('active', mode === 'login');
+    $('tab-signup').classList.toggle('active', mode === 'signup');
+    $('auth-submit-btn').textContent = mode === 'login' ? 'Log In' : 'Create Account';
+    $('auth-password').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
+    setStatus($('auth-status'), '', '');
+  }
+
+  $('tab-login').onclick = () => switchAuthTab('login');
+  $('tab-signup').onclick = () => switchAuthTab('signup');
+
+  $('auth-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('auth-submit-btn');
+    btn.disabled = true;
+    setStatus($('auth-status'), '', '');
+    try {
+      const username = $('auth-username').value.trim();
+      const password = $('auth-password').value;
+      if (!/^[a-zA-Z0-9_]{3,18}$/.test(username)) {
+        throw new Error('Username must be 3-18 characters (letters, numbers, underscore only).');
+      }
+      if (password.length < 6) {
+        throw new Error('Password must be at least 6 characters.');
+      }
+
+      const users = loadUsers();
+      const unameLower = username.toLowerCase();
+      const pwHash = await hashPassword(password);
+
+      if (authMode === 'signup') {
+        if (users.some((u) => u.username_lower === unameLower)) {
+          throw new Error('That username is already taken on this browser.');
+        }
+        const newUser = ensureUserArrays({
+          id: 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          username,
+          username_lower: unameLower,
+          password_hash: pwHash,
+          code: random4Digit(users.map((u) => u.code)),
+          avatar_config: { ...DEFAULT_AVATAR },
+          friends: [],
+          incoming: [],
+          sent: []
+        });
+        users.push(newUser);
+        saveUsers(users);
+        safeSetItem(LS_KEYS.session, newUser.id);
+        currentUser = newUser;
+      } else {
+        const found = users.find((u) => u.username_lower === unameLower && u.password_hash === pwHash);
+        if (!found) throw new Error('Wrong username or password.');
+        currentUser = ensureUserArrays(found);
+        saveUsers(users);
+        safeSetItem(LS_KEYS.session, currentUser.id);
+      }
+
+      $('auth-password').value = '';
+      enterApp();
+    } catch (err) {
+      setStatus($('auth-status'), err.message || 'Authentication failed.', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  function showPage(pageName) {
+    ['home', 'avatar', 'friends'].forEach((p) => {
+      $(`page-${p}`).classList.toggle('hidden', p !== pageName);
+    });
+    document.querySelectorAll('.side-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.page === pageName);
+    });
+    if (pageName === 'home') homeViewer.resize();
+    if (pageName === 'avatar') studioViewer.resize();
+    if (pageName === 'friends') refreshFriendsUI();
+  }
+
+  document.querySelectorAll('.side-btn').forEach((b) => {
+    b.onclick = () => showPage(b.dataset.page);
+  });
+  $('btn-open-add-friends').onclick = () => showPage('friends');
+  $('btn-goto-avatar').onclick = () => showPage('avatar');
+
+  function enterApp() {
+    $('auth-screen').classList.add('hidden');
+    $('app-screen').classList.remove('hidden');
+    syncProfileUI();
+    renderAvatarControls();
+    refreshFriendsUI();
+    showPage('home');
+    connectPeer();
+  }
+
+  function syncProfileUI() {
+    if (!currentUser) return;
+    const av = normalizeAvatar(currentUser.avatar_config);
+    $('hud-username').textContent = currentUser.username;
+    $('hud-avatar-dot').style.background = av.skin;
+    $('hud-friend-code').textContent = currentUser.code;
+    $('friends-my-code').textContent = currentUser.code;
+    homeViewer.setAvatar(av);
+    studioViewer.setAvatar(av);
+  }
+
+  $('btn-logout').onclick = () => {
+    disconnectPeer();
+    safeRemoveItem(LS_KEYS.session);
+    currentUser = null;
+    $('app-screen').classList.add('hidden');
+    $('auth-screen').classList.remove('hidden');
+  };
+
+  function copyMyCode() {
+    if (!currentUser) return;
+    try {
+      navigator.clipboard.writeText(currentUser.code);
+      setStatus($('friend-action-msg'), `Copied your code ${currentUser.code}!`, 'ok');
+    } catch {
+      setStatus($('friend-action-msg'), `Your 4-digit code is ${currentUser.code}`, 'ok');
+    }
+  }
+  $('hud-code-pill').onclick = copyMyCode;
+  $('btn-copy-code').onclick = copyMyCode;
+
+  function updateAvatar(patch) {
+    currentUser.avatar_config = { ...normalizeAvatar(currentUser.avatar_config), ...patch };
+    syncCurrentUserToStorage();
+    syncProfileUI();
+    renderAvatarControls();
+    $('avatar-save-status').textContent = 'Saved ✓';
+  }
+
+  function renderChipRow(wrapId, options, activeId, onPick) {
+    const wrap = $(wrapId);
+    wrap.innerHTML = '';
+    options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-chip' + (activeId === opt.id ? ' selected' : '');
+      btn.textContent = opt.label;
+      btn.onclick = () => onPick(opt.id);
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderAvatarControls() {
+    const av = normalizeAvatar(currentUser.avatar_config);
+    const bundleWrap = $('bundle-chips');
+    bundleWrap.innerHTML = '';
+    AVATAR_BUNDLES.forEach((b) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-chip';
+      btn.textContent = b.name;
+      btn.onclick = () => updateAvatar(b.config);
+      bundleWrap.appendChild(btn);
+    });
+
+    renderChipRow('body-chips', BODY_OPTIONS, av.body, (id) => updateAvatar({ body: id }));
+    renderChipRow('tshirt-chips', TSHIRT_OPTIONS, av.tshirt, (id) => updateAvatar({ tshirt: id }));
+    renderChipRow('hat-chips', HAT_OPTIONS, av.hat, (id) => updateAvatar({ hat: id }));
+    renderChipRow('face-chips', FACE_OPTIONS, av.face, (id) => updateAvatar({ face: id }));
+    renderChipRow('back-chips', BACK_OPTIONS, av.back, (id) => updateAvatar({ back: id }));
+
+    renderSwatches($('skin-swatches'), SKIN_COLORS, av.skin, (c) => updateAvatar({ skin: c }));
+    renderSwatches($('shirt-swatches'), SHIRT_COLORS, av.shirt, (c) => updateAvatar({ shirt: c }));
+    renderSwatches($('pants-swatches'), PANTS_COLORS, av.pants, (c) => updateAvatar({ pants: c }));
+  }
+
+  function renderSwatches(wrap, colors, active, onPick) {
+    wrap.innerHTML = '';
+    colors.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (active === c ? ' selected' : '');
+      b.style.background = c;
+      b.onclick = () => onPick(c);
+      wrap.appendChild(b);
+    });
+  }
+
+  function makeAvatarBustHTML(cfg) {
+    const av = normalizeAvatar(cfg);
+    return `
+      <div class="avatar-bust">
+        <div class="bust-head" style="background:${escapeHtml(av.skin)};"></div>
+        <div class="bust-body" style="background:${escapeHtml(av.shirt)};"></div>
+      </div>
+    `;
+  }
+
+  function makeBtn(label, cls, onClick) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = cls;
+    b.textContent = label;
+    b.onclick = onClick;
+    return b;
+  }
+
+  function refreshFriendsUI() {
+    if (!currentUser) return;
+    const incoming = currentUser.incoming || [];
+    const accepted = currentUser.friends || [];
+    const sent = currentUser.sent || [];
+
+    const badge = $('friend-req-badge');
+    badge.textContent = incoming.length;
+    badge.classList.toggle('hidden', incoming.length === 0);
+
+    $('home-friends-count').textContent = accepted.length;
+    const strip = $('home-friends-strip');
+    strip.innerHTML = '';
+
+    const addTile = document.createElement('div');
+    addTile.className = 'friend-tile';
+    addTile.innerHTML = `
+      <div class="avatar-bust" style="font-size:24px; color:var(--muted);">+</div>
+      <div class="friend-tile-name">Add Code</div>
+    `;
+    addTile.onclick = () => showPage('friends');
+    strip.appendChild(addTile);
+
+    accepted.forEach((f) => {
+      const tile = document.createElement('div');
+      tile.className = 'friend-tile';
+      tile.innerHTML = `${makeAvatarBustHTML(f.avatar_config)}<div class="friend-tile-name">${escapeHtml(f.username)}</div>`;
+      tile.onclick = () => showPage('friends');
+      strip.appendChild(tile);
+    });
+
+    renderFriendSection($('incoming-requests-list'), incoming, 'incoming', 'No incoming friend requests.');
+    renderFriendSection($('friends-list'), accepted, 'accepted', 'No friends yet — enter a 4-digit code above!');
+    renderFriendSection($('sent-requests-list'), sent, 'sent', 'No pending sent requests.');
+  }
+
+  function renderFriendSection(container, list, kind, emptyText) {
+    container.innerHTML = '';
+    if (!list.length) {
+      container.innerHTML = `<div style="font-size:13px; color:var(--muted);">${emptyText}</div>`;
+      return;
+    }
+    list.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'friend-row';
+      row.innerHTML = `
+        <div class="friend-info">
+          ${makeAvatarBustHTML(item.avatar_config)}
+          <div>
+            <div class="friend-name">${escapeHtml(item.username)}</div>
+            <div class="friend-sub">Code: #${escapeHtml(item.code)}</div>
+          </div>
+        </div>
+      `;
+      const actions = document.createElement('div');
+      actions.className = 'row';
+      if (kind === 'incoming') {
+        actions.append(
+          makeBtn('Accept', 'btn-green btn-sm', async () => {
+            await acceptIncomingFriend(item.code);
+            setStatus($('friend-action-msg'), `You and ${item.username} are now friends!`, 'ok');
+            refreshFriendsUI();
+          }),
+          makeBtn('Decline', 'btn-red btn-sm', async () => {
+            await removeOrCancelFriend(item.code);
+            refreshFriendsUI();
+          })
+        );
+      } else if (kind === 'accepted') {
+        actions.append(makeBtn('Remove', 'btn-secondary btn-sm', async () => {
+          await removeOrCancelFriend(item.code);
+          refreshFriendsUI();
+        }));
+      } else {
+        actions.append(makeBtn('Cancel', 'btn-secondary btn-sm', async () => {
+          await removeOrCancelFriend(item.code);
+          refreshFriendsUI();
+        }));
+      }
+      row.appendChild(actions);
+      container.appendChild(row);
+    });
+  }
+
+  async function handleSendCodeClick() {
+    const btn = $('btn-send-code-req');
+    const inp = $('friend-code-input');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    setStatus($('friend-action-msg'), '', '');
+    try {
+      const res = await sendFriendRequestByCode(inp.value);
+      inp.value = '';
+      refreshFriendsUI();
+      setStatus(
+        $('friend-action-msg'),
+        res.autoAccepted
+          ? `${res.username} (#${res.code}) added as a friend!`
+          : `Friend request sent to ${res.username} (#${res.code})!`,
+        'ok'
+      );
+    } catch (err) {
+      setStatus($('friend-action-msg'), err.message || 'Could not send request.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Request';
+    }
+  }
+
+  $('btn-send-code-req').onclick = handleSendCodeClick;
+  $('friend-code-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSendCodeClick();
+    }
+  });
+
+  // =========================================================================
+  // 8. BOOTSTRAP
+  // =========================================================================
+  (function boot() {
+    const sessId = safeGetItem(LS_KEYS.session);
+    if (!sessId) return;
+    const users = loadUsers();
+    const found = users.find((u) => u.id === sessId);
+    if (found) {
+      currentUser = ensureUserArrays(found);
+      enterApp();
+    }
+  })();
+})();
+</script>
+</body>
+</html>

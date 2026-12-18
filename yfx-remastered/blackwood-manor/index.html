@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090f" />
+  <meta name="description" content="Blackwood Manor Mystery — interrogate five suspects and work out who killed the Mayor." />
+  <title>Blackwood Manor Mystery — Who Killed the Mayor?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%238c2233'/%3E%3Ccircle cx='21.5' cy='21.5' r='7' fill='none' stroke='%23f3e2c0' stroke-width='3'/%3E%3Cpath d='M27 27l7.5 7.5' stroke='%23f3e2c0' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-phase="welcome">
+  <!-- Shared paint for every portrait: cool shadow on the left, warm lamplight on the right -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="p-light" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#120d2c" stop-opacity=".5" />
+        <stop offset=".5" stop-color="#120d2c" stop-opacity="0" />
+        <stop offset=".76" stop-color="#ffd08a" stop-opacity="0" />
+        <stop offset="1" stop-color="#ffd08a" stop-opacity=".32" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- =========================================================
+       THE SCENE: Blackwood Manor in the storm (decorative)
+       ========================================================= -->
+  <div id="scene" class="scene" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="flash"></div>
+
+    <svg class="manor" viewBox="0 0 700 520" focusable="false">
+      <defs>
+        <radialGradient id="moon-halo">
+          <stop offset="0" stop-color="#d5dcf7" stop-opacity=".6" />
+          <stop offset=".34" stop-color="#9fb0e0" stop-opacity=".2" />
+          <stop offset="1" stop-color="#9fb0e0" stop-opacity="0" />
+        </radialGradient>
+        <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" /></filter>
+        <path id="win" d="M0 34V8Q9 -2 18 8V34Z" />
+        <path id="win-tall" d="M0 44V8Q9 -2 18 8V44Z" />
+      </defs>
+
+      <!-- Moon behind torn cloud -->
+      <circle cx="508" cy="112" r="180" fill="url(#moon-halo)" />
+      <circle cx="508" cy="112" r="50" fill="#e9e7d6" />
+      <circle cx="492" cy="98" r="9" fill="#d2d0be" opacity=".6" /><circle cx="524" cy="128" r="6" fill="#d2d0be" opacity=".5" /><circle cx="516" cy="92" r="4" fill="#d2d0be" opacity=".5" />
+      <path d="M408 132q44 -24 94 -8q44 -18 96 8q-52 16 -98 8q-50 14 -92 -8z" fill="#141a2b" opacity=".9" />
+      <path d="M452 84q30 -12 62 -2q-30 10 -62 2z" fill="#141a2b" opacity=".7" />
+
+      <!-- Lightning bolt -->
+      <path class="bolt" d="M236 -4L252 62L236 70L266 138L250 146L282 222" fill="none" stroke="#eef3ff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+
+      <!-- Distant hills -->
+      <path d="M0 476Q120 424 262 444Q420 414 562 438Q650 442 700 470V520H0Z" fill="#0b0e18" />
+
+      <!-- Bare trees -->
+      <g fill="none" stroke="#06080e" stroke-linecap="round">
+        <path d="M46 492C44 446 50 404 42 362" stroke-width="7" />
+        <path d="M45 416C30 396 22 376 14 352M46 392C60 370 72 358 84 330M43 372C35 350 37 330 30 304" stroke-width="3.5" />
+        <path d="M72 358C76 340 70 326 75 310M22 374C12 370 6 362 0 358M34 330C26 322 24 312 18 304M84 330C92 322 94 312 102 306" stroke-width="2" />
+        <path d="M668 492C670 450 662 410 670 372" stroke-width="6" />
+        <path d="M667 420C680 402 690 386 698 366M668 398C656 380 646 366 640 344M669 380C676 360 672 344 680 322" stroke-width="3" />
+        <path d="M646 366C640 352 644 342 638 330M690 386C696 380 698 374 700 370M680 322C686 314 686 306 692 300" stroke-width="1.8" />
+      </g>
+
+      <!-- The manor -->
+      <g fill="#090b13">
+        <!-- left wing -->
+        <path d="M96 464V330L150 268L204 330V464Z" />
+        <rect x="112" y="258" width="14" height="60" /><rect x="109" y="254" width="20" height="6" />
+        <path d="M150 268V248" stroke="#090b13" stroke-width="3" />
+        <!-- main block + mansard roof -->
+        <rect x="196" y="318" width="330" height="146" />
+        <path d="M186 320L210 262H512L536 320Z" fill="#0b0e17" />
+        <path d="M214 258H508" stroke="#090b13" stroke-width="9" stroke-dasharray="2 8" />
+        <rect x="236" y="222" width="16" height="44" /><rect x="232" y="218" width="24" height="6" />
+        <rect x="466" y="228" width="16" height="38" /><rect x="462" y="224" width="24" height="6" />
+        <!-- right turret + conservatory -->
+        <rect x="520" y="268" width="62" height="196" />
+        <path d="M512 270L551 186L590 270Z" fill="#0b0e17" />
+        <path d="M551 186V166" stroke="#090b13" stroke-width="3" />
+        <!-- central tower -->
+        <rect x="312" y="170" width="76" height="294" />
+        <rect x="305" y="163" width="90" height="9" />
+        <path d="M304 166L350 62L396 166Z" fill="#0b0e17" />
+        <path d="M350 62V34M342 44H358" stroke="#090b13" stroke-width="3" /><path d="M350 34l15 5l-15 5z" />
+      </g>
+      <path d="M582 464V414Q622 380 662 414V464Z" fill="#162b33" />
+      <path d="M582 414H662M602 464V399M622 464V392M642 464V399" stroke="#090b13" stroke-width="2.5" />
+
+      <!-- Moonlit edges -->
+      <g fill="none" stroke="#2b3654" stroke-width="2" stroke-linecap="round">
+        <path d="M350 62L396 166M388 172V316M551 186L590 270M582 270V412M512 262L536 320M150 268L204 330M252 222V262M482 228V262" />
+      </g>
+
+      <!-- Dark windows -->
+      <g fill="#161d2f">
+        <use href="#win" x="214" y="336" /><use href="#win" x="278" y="336" />
+        <use href="#win" x="404" y="336" /><use href="#win" x="442" y="336" /><use href="#win" x="480" y="336" />
+        <use href="#win-tall" x="246" y="398" /><use href="#win-tall" x="278" y="398" />
+        <use href="#win-tall" x="404" y="398" /><use href="#win-tall" x="442" y="398" />
+        <use href="#win" x="122" y="350" /><use href="#win" x="160" y="350" /><use href="#win-tall" x="160" y="402" />
+        <circle cx="150" cy="308" r="9" /><circle cx="350" cy="206" r="15" />
+        <rect x="545" y="296" width="12" height="28" rx="6" /><rect x="545" y="356" width="12" height="28" rx="6" />
+        <path d="M262 316V292L272 282L282 292V316ZM430 316V292L440 282L450 292V316Z" />
+      </g>
+      <path d="M335 206H365M350 191V221" stroke="#090b13" stroke-width="2.5" />
+
+      <!-- Lit windows: one for each person still awake at midnight -->
+      <g class="lamps" filter="url(#glow)" fill="#f2b552" opacity=".8">
+        <use href="#win" x="246" y="336" /><use href="#win-tall" x="214" y="398" /><use href="#win-tall" x="480" y="398" /><use href="#win-tall" x="122" y="402" />
+        <path d="M336 302V262Q350 240 364 262V302Z" fill="#ff9a4a" />
+        <circle cx="326" cy="436" r="4" /><circle cx="374" cy="436" r="4" />
+      </g>
+      <g fill="#f6c468">
+        <use href="#win" x="246" y="336" /><use href="#win-tall" x="214" y="398" /><use href="#win-tall" x="480" y="398" /><use href="#win-tall" x="122" y="402" />
+        <circle cx="326" cy="436" r="2.5" /><circle cx="374" cy="436" r="2.5" />
+      </g>
+      <path class="study-window" d="M336 302V262Q350 240 364 262V302Z" fill="#ffb25e" />
+      <!-- mullions + a figure in the study window -->
+      <g stroke="#090b13" stroke-width="2.2" fill="none">
+        <path d="M255 338V370M246 354H264M223 400V442M214 420H232M489 400V442M480 420H498M131 404V446M122 424H140M350 246V302M336 274H364" />
+      </g>
+      <path d="M344 302v-13q6 -9 12 0v13z" fill="#090b13" /><circle cx="350" cy="283" r="4.5" fill="#090b13" />
+
+      <!-- Door, steps, drive, crow -->
+      <path d="M334 464V430Q350 412 366 430V464Z" fill="#04050a" stroke="#222b44" stroke-width="2" />
+      <path d="M322 464H378L388 476H312Z" fill="#11151f" />
+      <path d="M0 520V490Q90 464 220 464H600Q660 466 700 488V520Z" fill="#06080e" />
+      <path d="M318 476Q322 496 286 520H414Q378 496 382 476Z" fill="#0f1320" />
+      <path d="M114 254q4 -7 9 -2l4 -1l-3 3q-2 5 -10 0z" fill="#04050a" />
+    </svg>
+
+    <div class="ground"></div>
+    <div class="fence"></div>
+    <div class="fog"></div>
+    <div class="rain rain-far"></div>
+    <div class="rain"></div>
+  </div>
+
+  <!-- =========================================================
+       WELCOME: the case brief and your two partners
+       ========================================================= -->
+  <section id="welcome-overlay" class="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-inner">
+      <div class="welcome-col">
+        <header class="title-block">
+          <p class="kicker">Welcome to Blackwood Manor</p>
+          <h1 id="welcome-title">Who Killed the Mayor?</h1>
+          <p class="welcome-subtitle">A Five-Level Mansion Murder Mystery</p>
+        </header>
+
+        <div class="case-brief">
+          <p>
+            <strong class="brief-label">The Case</strong>
+            At midnight during a violent storm, <strong>Mayor Arthur Blackwood</strong> was found dead inside his locked
+            mansion study. Five people remain inside the house:
+            <em>the Maid, the Brother, the Wife, the Cook, and the Mom</em>.
+          </p>
+          <ul>
+            <li>Type your own questions to interrogate one suspect per level across <strong>5 levels</strong>.</li>
+            <li>Watch closely: <strong>four suspects</strong> prove their innocence, while <strong>one suspect</strong> gives blunder answers!</li>
+            <li>The killer is revealed <strong>only after all 5 levels end</strong> and you make your final guess.</li>
+          </ul>
+        </div>
+
+        <div class="detectives">
+          <figure class="detective">
+            <span class="avatar" data-portrait="sherlock"></span>
+            <figcaption>
+              <span class="detective-name">Sherlock Holmes</span>
+              <span class="detective-role">Consulting Detective</span>
+            </figcaption>
+            <blockquote>“Observe every alibi carefully. Truth leaves neat footprints; deceit trips over its own contradictions.”</blockquote>
+          </figure>
+          <figure class="detective">
+            <span class="avatar" data-portrait="enola"></span>
+            <figcaption>
+              <span class="detective-name">Enola Holmes</span>
+              <span class="detective-role">Cipher &amp; Clue Specialist</span>
+            </figcaption>
+            <blockquote>“Listen for slip-ups! Anyone hiding guilt always tells one detail too many when pressed.”</blockquote>
+          </figure>
+        </div>
+
+        <div class="welcome-cta">
+          <button id="start-game-btn" class="btn btn-gold btn-lg" type="button">Begin Level 1 Investigation →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       THE GAME
+       ========================================================= -->
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="seal" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle cx="24" cy="24" r="22" fill="#8c2233" /><circle cx="24" cy="24" r="17.5" fill="none" stroke="#b9506a" stroke-width="1.5" />
+          <circle cx="21.5" cy="21.5" r="7" fill="none" stroke="#f3e2c0" stroke-width="2.6" /><path d="M27 27l7.5 7.5" stroke="#f3e2c0" stroke-width="3.2" stroke-linecap="round" />
+        </svg>
+        <div class="brand-text">
+          <h1 class="brand-title">Blackwood Manor Mystery</h1>
+          <p class="brand-sub">Who killed the Mayor?</p>
+        </div>
+      </div>
+
+      <nav class="level-stepper" aria-label="Investigation levels">
+        <ol>
+          <li class="level-pill" data-level="1"><span class="pill-node"><span class="avatar" data-portrait="maid"></span></span><span class="pill-label"><small>Lvl 1</small>Maid</span></li>
+          <li class="level-pill" data-level="2"><span class="pill-node"><span class="avatar" data-portrait="brother"></span></span><span class="pill-label"><small>Lvl 2</small>Brother</span></li>
+          <li class="level-pill" data-level="3"><span class="pill-node"><span class="avatar" data-portrait="wife"></span></span><span class="pill-label"><small>Lvl 3</small>Wife</span></li>
+          <li class="level-pill" data-level="4"><span class="pill-node"><span class="avatar" data-portrait="cook"></span></span><span class="pill-label"><small>Lvl 4</small>Cook</span></li>
+          <li class="level-pill" data-level="5"><span class="pill-node"><span class="avatar" data-portrait="mom"></span></span><span class="pill-label"><small>Lvl 5</small>Mom</span></li>
+        </ol>
+      </nav>
+
+      <button id="notebook-toggle" class="notebook-toggle" type="button" aria-expanded="false" aria-controls="notebook">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3 7h3M3 12h3M3 17h3M10 8h6M10 12h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        <span class="nt-label">Notebook</span>
+        <span id="notebook-count" class="count" hidden>0</span>
+      </button>
+    </header>
+
+    <div class="workspace">
+      <section id="stage-panel" class="stage-panel">
+        <!-- Interrogation -->
+        <div id="interrogation-view" class="interrogation">
+          <div class="room">
+            <div class="lamp" aria-hidden="true"><span class="lamp-cone"></span><span class="lamp-cord"></span><span class="lamp-shade"></span><span class="lamp-bulb"></span></div>
+            <div class="room-chair" aria-hidden="true"></div>
+            <div id="stage-portrait" class="room-suspect"></div>
+            <div class="room-table" aria-hidden="true"></div>
+            <div id="stage-nameplate" class="nameplate"></div>
+
+            <div class="room-info">
+              <span id="level-badge" class="level-badge">Level 1 of 5</span>
+              <h2 id="stage-suspect-name" class="stage-suspect-name">Clara Vance</h2>
+              <p id="stage-suspect-bio" class="stage-suspect-bio"></p>
+            </div>
+            <div id="question-progress" class="question-progress">0 / 3 Questions Asked</div>
+          </div>
+
+          <div id="transcript-log" class="transcript" tabindex="0" aria-label="Interrogation transcript"></div>
+          <p id="sr-latest" class="sr-only" aria-live="polite"></p>
+
+          <div class="composer">
+            <p id="detective-aside" class="detective-aside" aria-live="polite"></p>
+            <div id="hint-row" class="hint-row" aria-label="Topic ideas"></div>
+            <form id="question-form" class="ask-form" autocomplete="off" novalidate>
+              <input
+                id="question-input"
+                class="ask-input"
+                type="text"
+                maxlength="180"
+                enterkeyhint="send"
+                placeholder="Type your own question…"
+                aria-label="Type your interrogation question"
+              />
+              <button id="ask-btn" type="submit" class="btn btn-gold">Ask</button>
+            </form>
+          </div>
+
+          <div class="stage-footer">
+            <span id="stage-tip" class="stage-tip">Ask at least 3 questions to proceed to the next level.</span>
+            <button id="next-level-btn" class="btn btn-gold" type="button" aria-describedby="stage-tip" disabled>
+              Proceed to Next Level →
+            </button>
+          </div>
+        </div>
+
+        <!-- Final accusation (unlocks only after Level 5) -->
+        <div id="accusation-view" class="accusation hidden">
+          <p class="kicker">All 5 Levels Complete</p>
+          <h2 tabindex="-1">Time to Accuse!</h2>
+          <p>
+            You have questioned the Maid, the Brother, the Wife, the Cook, and the Mom.
+            Review each suspect’s testimony below, choose the killer, and make your final accusation.
+          </p>
+
+        </div>
+
+        <!-- Grand reveal (shown only after the player makes a guess) -->
+        <div id="reveal-view" class="reveal hidden">
+          <p class="kicker reveal-kicker">The truth comes out…</p>
+          <div class="spot-wrap">
+            <div class="spotlight"><div id="reveal-portrait" class="spot-portrait is-nervous"></div></div>
+            <span class="stamp" aria-hidden="true">Guilty</span>
+          </div>
+          <p id="reveal-killer-name" class="reveal-killer-name"></p>
+
+          <div id="reveal-verdict" class="reveal-verdict">
+            <h2 id="verdict-title" tabindex="-1"></h2>
+            <p id="verdict-subtitle"></p>
+          </div>
+
+          <div class="reveal-breakdown">
+            <div class="reveal-box">
+              <h3>Why the Wife (Evelyn) Was Guilty</h3>
+              <ul>
+                <li><strong>Blunder 1 (Contradictory Alibi):</strong> Claimed to be asleep upstairs, reading by the fire, and watching the study from the garden all at once.</li>
+                <li><strong>Blunder 2 (Guilty Knowledge):</strong> Blurted out “Earl Grey tea,” “bitter almonds,” and “the blue vial in the vanity drawer” before poison was ever mentioned!</li>
+                <li><strong>Blunder 3 (Motive &amp; Slip):</strong> Accidentally revealed she knew the Mayor changed his will at 10 PM and had study-carpet lint on her muddy slippers.</li>
+              </ul>
+            </div>
+
+            <div class="reveal-box">
+              <h3>Why the Other Four Were Innocent</h3>
+              <ul>
+                <li><strong>The Maid:</strong> Polishing silver with Mr. Higgins (signed log at 11:50 PM) and deeply grateful to the Mayor.</li>
+                <li><strong>The Brother:</strong> Settled his dispute over chess and was on a logged 16-minute London telegraph call at midnight.</li>
+                <li><strong>The Cook:</strong> Tea tasted by two apprentices; baking sourdough with two bakers until past midnight.</li>
+                <li><strong>The Mom:</strong> Playing cards with Nurse Clara until 12:15 AM and physically unable to turn stiff study locks.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="reveal-actions">
+            <button id="play-again-btn" class="btn btn-gold btn-lg" type="button">Play Mystery Again ↻</button>
+          </div>
+        </div>
+
+        <!-- The line-up: all 5 suspects with their testimony (accusation + reveal) -->
+        <section class="lineup-section" aria-label="Suspect line-up">
+          <div class="section-heading">
+            <h3>The Line-up</h3>
+            <span id="gallery-hint" class="section-hint">All 5 suspects must be questioned before you can accuse the killer.</span>
+          </div>
+          <ul id="suspects-grid" class="suspects-grid"></ul>
+        </section>
+
+        <!-- Sticky accusation bar with a built-in confirm step -->
+        <div class="accuse-bar">
+          <div id="selected-suspect-banner" class="selected-suspect-banner" aria-live="polite">
+            No suspect selected yet — click one of the 5 suspects above.
+          </div>
+          <button id="submit-guess-btn" class="btn btn-crimson" type="button" disabled>Make Accusation</button>
+          <div id="confirm-box" class="confirm-box hidden" role="group" aria-labelledby="confirm-text">
+            <span id="confirm-text"></span>
+            <button id="cancel-guess-btn" class="btn btn-ghost" type="button">Not yet</button>
+            <button id="confirm-guess-btn" class="btn btn-crimson" type="button">Yes — Reveal the True Killer!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detective case notebook -->
+      <aside id="notebook" class="notebook" aria-label="Detective case notebook">
+        <div class="notebook-header">
+          <h3>Case Notebook</h3>
+          <span class="notebook-badge">Evidence Log</span>
+          <button id="notebook-close" class="notebook-close" type="button" aria-label="Close notebook">×</button>
+        </div>
+        <div id="notebook-entries" class="notebook-entries"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

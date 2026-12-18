@@ -1,0 +1,415 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1120;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #f8fafc;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Top HUD */
+#top-hud {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-right-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.hud-pill .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.hud-pill .sep {
+  opacity: 0.45;
+}
+
+.hud-pill .label {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+#score-label {
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+
+#alert-banner {
+  background: rgba(180, 83, 9, 0.92);
+  border-color: rgba(251, 191, 36, 0.7);
+  color: #fef3c7;
+  animation: pulseAlert 0.8s ease-in-out infinite alternate;
+}
+
+#alert-banner[hidden] {
+  display: none;
+}
+
+@keyframes pulseAlert {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
+.icon-btn {
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.icon-btn:hover {
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.icon-btn:active {
+  transform: scale(0.96);
+}
+
+/* Non-blocking Quick Controls Tip */
+#quick-tip {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+  z-index: 12;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+#quick-tip.fade-out {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+}
+
+#quick-tip kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  margin-right: 4px;
+  border-radius: 5px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #38bdf8;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* Bottom Cab HUD */
+#cab-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 18px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Bottom-Left: Arrow Controls & Horn */
+#controls-panel {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+}
+
+.arrow-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 50px);
+  gap: 6px;
+}
+
+.ctrl-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  color: #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.08s, background 0.1s, border-color 0.1s, box-shadow 0.1s;
+  box-shadow: 0 3px 0 #020617;
+}
+
+.ctrl-key .arrow-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.ctrl-key .key-hint {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.ctrl-key.active,
+.ctrl-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #020617;
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+  color: #ffffff;
+}
+
+.ctrl-key.active .key-hint {
+  color: #e0f2fe;
+}
+
+#btn-down.active,
+#btn-down:active {
+  border-color: #f87171;
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+}
+
+.ctrl-space {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: linear-gradient(180deg, #292524 0%, #1c1917 100%);
+  color: #fde68a;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #020617;
+  transition: transform 0.08s, background 0.1s, box-shadow 0.1s;
+}
+
+.ctrl-space.active,
+.ctrl-space:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #020617;
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+  color: #0f172a;
+  border-color: #fef08a;
+}
+
+/* Bottom-Center Console */
+#center-console {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 10px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+  margin-bottom: 2px;
+}
+
+#track-radar {
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.track-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.track-node {
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: rgba(30, 41, 59, 0.8);
+  color: #64748b;
+  border: 1px solid rgba(100, 116, 139, 0.3);
+  transition: all 0.2s;
+}
+
+.track-node.active {
+  background: rgba(14, 165, 233, 0.24);
+  color: #38bdf8;
+  border-color: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.track-line {
+  width: 14px;
+  height: 2px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+#status-readout {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Bottom-Right Edge: Speedometer */
+#speed-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 16px 12px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+  min-width: 184px;
+}
+
+#speed-gauge {
+  width: 164px;
+  height: 102px;
+  overflow: visible;
+}
+
+.speed-digital {
+  margin-top: -20px;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+#speed-value {
+  font-size: 34px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #f8fafc;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.speed-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.speed-caption {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #94a3b8;
+}
+
+@media (max-width: 780px) {
+  #center-console {
+    display: none;
+  }
+  #quick-tip {
+    font-size: 11px;
+    gap: 8px;
+    padding: 6px 12px;
+    width: 92%;
+  }
+  #cab-hud {
+    padding: 8px 10px 10px;
+  }
+  .arrow-grid {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 42px);
+  }
+  #speed-panel {
+    min-width: 146px;
+    padding: 8px 12px 10px;
+  }
+  #speed-gauge {
+    width: 130px;
+    height: 82px;
+  }
+  #speed-value {
+    font-size: 26px;
+  }
+}
