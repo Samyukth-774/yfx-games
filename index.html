@@ -29,6 +29,10 @@
   h1 { margin: 6px 0 10px; font-size: clamp(38px, 7vw, 76px); line-height: 1; font-weight: 900; letter-spacing: -.03em; }
   h1 span { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { margin: 0; max-width: 60ch; color: var(--muted); font-size: 18px; }
+  .src { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn { padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; text-decoration: none; color: #1a1400; background: var(--accent); }
+  .btn.alt { color: var(--text); background: var(--panel); border: 1px solid var(--line); }
+  .btn:hover { filter: brightness(1.1); }
 
   .toolbar {
     position: sticky; top: 0; z-index: 5; padding: 14px 0; margin-bottom: 8px;
@@ -95,6 +99,10 @@
     <div class="kicker">YFX Student Showcase</div>
     <h1>YFX <span>Games Arcade</span></h1>
     <p class="lede">Every game here was designed and built by a YFX student. Pick one, press play, and tell the maker what you think.</p>
+    <div class="src">
+      <a class="btn" href="https://github.com/Samyukth-774/yfx-games" target="_blank" rel="noopener">View source on GitHub</a>
+      <a class="btn alt" href="https://github.com/Samyukth-774/yfx-games/archive/refs/heads/main.zip">Download all source (ZIP)</a>
+    </div>
   </header>
 
   <div class="toolbar">
@@ -107,7 +115,8 @@
     <p id="empty" hidden>No games match that search.</p>
   </main>
 
-  <footer>Made by the students of YFX. Games open in a new tab; some multiplayer games need an internet connection.</footer>
+  <footer>Made by the students of YFX. Games open in a new tab; some multiplayer games need an internet connection.
+    All source code is on <a href="https://github.com/Samyukth-774/yfx-games" target="_blank" rel="noopener">GitHub</a>.</footer>
 </div>
 
 <script>
