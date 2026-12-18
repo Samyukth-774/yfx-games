@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090d" />
+  <meta name="description" content="Shade Seeker: read the hints and find the secret colour on a 360-shade spectrum board. Play solo, pass and play, or challenge a friend." />
+  <title>Shade Seeker (Remastered)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2309090d'/%3E%3Crect x='5' y='5' width='6' height='6' rx='1.5' fill='%23ff5e7e'/%3E%3Crect x='13' y='5' width='6' height='6' rx='1.5' fill='%23ffb547'/%3E%3Crect x='21' y='5' width='6' height='6' rx='1.5' fill='%23f9f871'/%3E%3Crect x='5' y='13' width='6' height='6' rx='1.5' fill='%23f27bff'/%3E%3Crect x='12' y='12' width='8' height='8' rx='2' fill='%23fff'/%3E%3Crect x='21' y='13' width='6' height='6' rx='1.5' fill='%235ef0a8'/%3E%3Crect x='5' y='21' width='6' height='6' rx='1.5' fill='%238b7bff'/%3E%3Crect x='13' y='21' width='6' height='6' rx='1.5' fill='%234fd6ff'/%3E%3Crect x='21' y='21' width='6' height='6' rx='1.5' fill='%2322d3ee'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-phase="welcome">
+  <!-- Shared art: the logo is the 3×3 scoring box with the target in the middle -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect x="2" y="2" width="8" height="8" rx="2" fill="#ff5e7e" />
+      <rect x="12" y="2" width="8" height="8" rx="2" fill="#ffb547" />
+      <rect x="22" y="2" width="8" height="8" rx="2" fill="#f9f871" />
+      <rect x="2" y="12" width="8" height="8" rx="2" fill="#f27bff" />
+      <rect x="11" y="11" width="10" height="10" rx="2.5" fill="#fff" />
+      <rect x="22" y="12" width="8" height="8" rx="2" fill="#5ef0a8" />
+      <rect x="2" y="22" width="8" height="8" rx="2" fill="#8b7bff" />
+      <rect x="12" y="22" width="8" height="8" rx="2" fill="#4fd6ff" />
+      <rect x="22" y="22" width="8" height="8" rx="2" fill="#22d3ee" />
+    </symbol>
+    <symbol id="i-friends" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><path d="M3 19c.8-3.3 3.2-5 6-5s5.2 1.7 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14.4c1.7.6 2.7 2.1 3 4.6" /></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" /></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5M12 16.8v.2" /></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5v8.5a.5.5 0 0 1-.5.5H15v-5.5H9V20H4.5a.5.5 0 0 1-.5-.5z" /></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path class="i-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /><path class="i-mute" d="M16 9.5l5 5M21 9.5l-5 5" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="9" cy="9" r="1.2" fill="currentColor" /><circle cx="15" cy="15" r="1.2" fill="currentColor" /><circle cx="15" cy="9" r="1.2" fill="currentColor" /><circle cx="9" cy="15" r="1.2" fill="currentColor" /></symbol>
+  </svg>
+
+  <div class="aurora" aria-hidden="true"></div>
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+  <!-- =========================================================
+       WELCOME
+       ========================================================= -->
+  <section class="screen screen-welcome" aria-labelledby="title">
+    <div class="welcome-copy">
+      <p class="kicker"><svg class="kicker-logo" aria-hidden="true"><use href="#logo" /></svg> YFX Arcade · Remastered</p>
+      <h1 id="title" class="title"><span>Shade</span> <span class="grad">Seeker</span></h1>
+      <p class="lede">One secret colour hides among <strong>360 shades</strong>. Read the hints, drop your pin and land it in the box.</p>
+      <ul class="facts">
+        <li><b>24</b> hues × <b>15</b> shades</li>
+        <li><b>5</b> hints · <b>5</b> tries</li>
+        <li><b>3</b> pts exact · <b>1</b> in the 3×3</li>
+      </ul>
+      <div class="cta">
+        <button id="btnPlay" class="btn btn-primary btn-lg" type="button">Play <span aria-hidden="true">→</span></button>
+        <button id="btnWelcomeHow" class="btn btn-ghost btn-lg" type="button">How to play</button>
+      </div>
+      <p class="welcome-links">
+        <button id="btnWelcomeBoard" class="link" type="button">Leaderboard</button>
+        <span aria-hidden="true">·</span>
+        <button id="btnWelcomeCode" class="link" type="button">Have a challenge code?</button>
+      </p>
+    </div>
+
+    <div class="welcome-art" aria-hidden="true">
+      <svg class="hero" viewBox="0 0 400 340" focusable="false">
+        <g id="heroFan"></g>
+        <g class="hero-loupe">
+          <circle class="loupe-glass" cx="272" cy="112" r="44" />
+          <path d="M248 92a32 32 0 0 1 30-14" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round" />
+          <circle cx="272" cy="112" r="44" fill="none" stroke="#fff" stroke-width="8" />
+          <path d="M304 144l40 40" stroke="#fff" stroke-width="15" stroke-linecap="round" />
+          <path d="M306 146l36 36" stroke="#2a2a36" stroke-width="5" stroke-linecap="round" />
+        </g>
+      </svg>
+    </div>
+
+    <p class="credit">Remastered by YFX · original game by Naga Sloka</p>
+  </section>
+
+  <!-- =========================================================
+       SETUP: who's playing, difficulty, rounds
+       ========================================================= -->
+  <section class="screen screen-setup" aria-labelledby="setupTitle">
+    <header class="setup-head">
+      <button id="btnSetupBack" class="btn btn-ghost btn-sm" type="button"><span aria-hidden="true">←</span> Back</button>
+      <h2 id="setupTitle">Set up your match</h2>
+      <fieldset class="seg" aria-label="Players">
+        <label><input type="radio" name="smode" value="solo" checked /><span>Solo</span></label>
+        <label><input type="radio" name="smode" value="party" /><span>Pass &amp; Play</span></label>
+      </fieldset>
+    </header>
+
+    <div class="setup-grid">
+      <div class="setup-col">
+        <section id="soloPanel" class="card panel" aria-labelledby="soloTitle">
+          <h3 id="soloTitle" class="panel-title">Your seeker</h3>
+          <div class="name-row">
+            <span id="soloAva"></span>
+            <label class="field">
+              <span>Display name</span>
+              <input id="soloName" type="text" maxlength="28" autocomplete="off" spellcheck="false" />
+            </label>
+            <button id="btnDice" class="icon-btn" type="button" aria-label="Random name" title="Random name"><svg><use href="#i-dice" /></svg></button>
+          </div>
+          <p id="soloQuote" class="quote"></p>
+          <fieldset id="charGrid" class="char-grid">
+            <legend class="sr-only">Character</legend>
+          </fieldset>
+        </section>
+
+        <section id="partyPanel" class="card panel" aria-labelledby="partyTitle" hidden>
+          <h3 id="partyTitle" class="panel-title">Game type</h3>
+          <fieldset class="type-cards">
+            <legend class="sr-only">Game type</legend>
+            <label class="opt-card">
+              <input type="radio" name="ptype" value="party-algo" checked />
+              <strong>VS Algorithm</strong>
+              <small>Everyone takes turns guessing the computer's colour each round.</small>
+            </label>
+            <label class="opt-card">
+              <input type="radio" name="ptype" value="party-cuegiver" />
+              <strong>Cue-Giver</strong>
+              <small>One friend picks a secret colour and writes the hints while the others guess.</small>
+            </label>
+          </fieldset>
+          <div class="roster-head">
+            <h3 class="panel-title">Players <span class="muted">(<span id="partyCount">2</span>/4)</span></h3>
+            <button id="btnAddPlayer" class="btn btn-ghost btn-sm" type="button">+ Add player</button>
+          </div>
+          <ol id="roster" class="roster"></ol>
+        </section>
+      </div>
+
+      <div class="setup-col">
+        <section id="diffPanel" class="card panel" aria-labelledby="diffTitle">
+          <h3 id="diffTitle" class="panel-title">Difficulty</h3>
+          <fieldset class="diff-cards">
+            <legend class="sr-only">Difficulty</legend>
+            <label class="opt-card diff-cozy"><input type="radio" name="diff" value="cozy" /><strong>Cozy <em>Pastel Breeze</em></strong><small>Crystal-clear hints. Hint 5 spotlights a 5×5 zone on the board.</small></label>
+            <label class="opt-card diff-classic"><input type="radio" name="diff" value="classic" checked /><strong>Classic <em>Spectrum Classic</em></strong><small>Balanced pop-culture and hue clues. Pure colour intuition.</small></label>
+            <label class="opt-card diff-master"><input type="radio" name="diff" value="master" /><strong>Master <em>Chromatic Master</em></strong><small>Subtle, poetic shade hints for true colour savants.</small></label>
+          </fieldset>
+        </section>
+        <section class="card panel" aria-labelledby="roundsTitle">
+          <h3 id="roundsTitle" class="panel-title">Rounds</h3>
+          <fieldset class="rounds">
+            <legend class="sr-only">Rounds per match</legend>
+            <label><input type="radio" name="rounds" value="5" checked /><span><b>5</b> rounds<small>15 pts max</small></span></label>
+            <label><input type="radio" name="rounds" value="8" /><span><b>8</b> rounds<small>24 pts max</small></span></label>
+            <label><input type="radio" name="rounds" value="10" /><span><b>10</b> rounds<small>30 pts max</small></span></label>
+          </fieldset>
+        </section>
+        <div class="setup-cta">
+          <button id="btnStart" class="btn btn-primary btn-lg" type="button">Start match <span aria-hidden="true">→</span></button>
+          <button id="btnSetupCode" class="link" type="button">Have a challenge code?</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       GAME
+       ========================================================= -->
+  <section class="screen screen-game" aria-label="Shade Seeker match">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" aria-hidden="true"><use href="#logo" /></svg>
+        <span class="brand-name">Shade Seeker</span>
+      </div>
+      <div class="match-meta">
+        <span id="modeChip" class="chip">Solo · Classic</span>
+        <div class="round-track">
+          <span id="roundText" class="round-text">Round 1/5</span>
+          <ol id="roundPips" class="round-pips" aria-hidden="true"></ol>
+        </div>
+      </div>
+      <nav class="top-actions" aria-label="Game menu">
+        <button id="btnFriends" class="icon-btn" type="button" aria-label="Challenge a friend" title="Challenge a friend"><svg><use href="#i-friends" /></svg><span id="radarBadge" class="badge" hidden>0</span></button>
+        <button id="btnBoard" class="icon-btn" type="button" aria-label="Leaderboard" title="Leaderboard"><svg><use href="#i-trophy" /></svg></button>
+        <button id="btnHelp" class="icon-btn" type="button" aria-label="How to play" title="How to play"><svg><use href="#i-help" /></svg></button>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Sound" title="Sound" aria-pressed="true"><svg><use href="#i-sound" /></svg></button>
+        <button id="btnMenu" class="icon-btn" type="button" aria-label="Menu: start a new match" title="Menu"><svg><use href="#i-home" /></svg></button>
+      </nav>
+    </header>
+
+    <div class="game-layout">
+      <section class="board-panel" aria-label="Colour board">
+        <div class="board-bar">
+          <p id="boardPrompt" class="prompt"></p>
+          <ul class="legend" aria-label="Scoring">
+            <li><i class="lg-exact"></i>Exact <b>3</b></li>
+            <li><i class="lg-close"></i>3×3 box <b>1</b></li>
+            <li><i class="lg-miss"></i>Outside <b>0</b></li>
+          </ul>
+        </div>
+        <div class="board-frame">
+          <div id="labelsHue" class="labels labels-hue" aria-hidden="true"></div>
+          <div id="labelsShade" class="labels labels-shade" aria-hidden="true"></div>
+          <div id="board" class="board" role="grid" aria-label="Colour board: 24 hues by 15 shades. Arrow keys move, Enter picks, Enter again submits." aria-describedby="boardPrompt">
+            <!-- 360 cells are built by game.js; these overlays sit in the same grid -->
+            <div id="zone" class="placed zone" aria-hidden="true" hidden><span>Spotlight</span></div>
+            <div id="frame3" class="placed frame3" aria-hidden="true" hidden><i></i></div>
+            <div id="loupe" class="placed loupe" aria-hidden="true">
+              <div class="loupe-bubble"><span class="loupe-swatch"></span><span class="loupe-text"><b id="loupeCoord"></b><small id="loupeName"></small></span></div>
+            </div>
+            <div id="roundFlash" class="round-flash" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="hud" aria-label="Match panel">
+        <div id="turnCard" class="card turn-card" hidden>
+          <span id="turnAva"></span>
+          <div><small id="turnRole">Current guesser</small><strong id="turnName"></strong></div>
+        </div>
+
+        <div id="challengeCard" class="card challenge-card" hidden>
+          <small>Friend challenge</small>
+          <strong id="challengeText"></strong>
+        </div>
+
+        <section id="hintsCard" class="card hints-card" aria-labelledby="hintsTitle">
+          <header class="card-head">
+            <h3 id="hintsTitle">Hints</h3>
+            <span id="hintCount" class="count">1/5</span>
+          </header>
+          <ol id="hintsList" class="hints"></ol>
+        </section>
+
+        <section id="cueCard" class="card cue-card" aria-labelledby="cueTitle" hidden>
+          <header class="card-head"><h3 id="cueTitle">Secret shade</h3></header>
+          <p class="card-sub"><strong id="cueGiver"></strong>, pick a secret tile on the board, then write 1 to 5 hints.</p>
+          <div class="secret-row">
+            <span id="secretSwatch" class="swatch empty"></span>
+            <span id="secretLabel">No tile chosen yet</span>
+          </div>
+          <div class="cue-inputs">
+            <input id="cue0" class="cue-input" type="text" maxlength="32" placeholder="Hint 1 (required)" aria-label="Hint 1, required" autocomplete="off" />
+            <input class="cue-input" type="text" maxlength="32" placeholder="Hint 2 (optional)" aria-label="Hint 2, optional" autocomplete="off" />
+            <input class="cue-input" type="text" maxlength="32" placeholder="Hint 3 (optional)" aria-label="Hint 3, optional" autocomplete="off" />
+            <input class="cue-input" type="text" maxlength="32" placeholder="Hint 4 (optional)" aria-label="Hint 4, optional" autocomplete="off" />
+            <input class="cue-input" type="text" maxlength="32" placeholder="Hint 5 (optional)" aria-label="Hint 5, optional" autocomplete="off" />
+          </div>
+          <button id="btnStartCue" class="btn btn-primary btn-block" type="button" disabled>Lock hints &amp; pass on</button>
+        </section>
+
+        <section id="actionCard" class="card action-card" aria-label="Your guess">
+          <div id="guessPanel" class="guess">
+            <span id="selSwatch" class="swatch big empty"></span>
+            <div class="sel-info">
+              <small id="selKicker">Your pick</small>
+              <strong id="selTitle">Pick a tile</strong>
+              <span id="selMeta"></span>
+            </div>
+            <div id="triesRow" class="tries">
+              <span id="triesLabel">Try 1 of 5</span>
+              <ol id="tryPips" class="pips"></ol>
+            </div>
+            <button id="btnSubmit" class="btn btn-primary btn-block" type="button" disabled>Submit</button>
+          </div>
+          <div id="revealPanel" class="reveal" hidden>
+            <p id="outcome" class="outcome"></p>
+            <div id="compare" class="compare"></div>
+            <ul id="roundResults" class="round-results"></ul>
+            <button id="btnNext" class="btn btn-primary btn-block" type="button">Next round →</button>
+          </div>
+        </section>
+
+        <section id="scoreCard" class="card score-card" aria-labelledby="scoreTitle">
+          <header class="card-head"><h3 id="scoreTitle">Score</h3><span id="maxPts" class="muted">Max 15</span></header>
+          <ol id="standings" class="standings"></ol>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SUMMARY
+       ========================================================= -->
+  <section class="screen screen-summary" aria-labelledby="sumTitle">
+    <div class="summary card">
+      <p id="sumKicker" class="kicker"></p>
+      <div id="sumAva" class="sum-ava"></div>
+      <h2 id="sumTitle" class="sum-title" tabindex="-1"></h2>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#ff5e7e" /><stop offset=".35" stop-color="#ffb547" /><stop offset=".65" stop-color="#5ef0a8" /><stop offset="1" stop-color="#8b7bff" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="52" />
+          <circle id="ringFg" class="ring-fg" cx="60" cy="60" r="52" pathLength="100" />
+        </svg>
+        <p class="ring-num"><span id="sumScore">0</span><small id="sumMax">/ 15</small></p>
+      </div>
+      <p id="sumStats" class="sum-stats"></p>
+      <p id="sumRank" class="sum-rank" hidden></p>
+      <ol id="sumPlayers" class="standings sum-players" hidden></ol>
+      <ol id="sumRounds" class="sum-rounds" aria-label="Round targets"></ol>
+      <div class="sum-actions">
+        <button id="btnAgain" class="btn btn-primary btn-lg" type="button">Play again</button>
+        <button id="btnSumCode" class="btn btn-ghost" type="button">Copy challenge code</button>
+        <button id="btnSumMenu" class="btn btn-ghost" type="button">Change setup</button>
+        <button id="btnSumBoard" class="btn btn-ghost" type="button">Leaderboard</button>
+      </div>
+      <p class="credit">Remastered by YFX · original game by Naga Sloka</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       DIALOGS
+       ========================================================= -->
+  <dialog id="dlgHow" class="dlg" aria-labelledby="howTitle">
+    <div class="dlg-body">
+      <header class="dlg-head">
+        <div><h2 id="howTitle">How to play</h2><p>Use up to 5 hints to find the exact shade.</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg><use href="#i-close" /></svg></button>
+      </header>
+      <div class="how-grid">
+        <ol class="how-steps">
+          <li><b>Pick a seeker and a difficulty.</b> Cozy, Classic or Master.</li>
+          <li><b>Read the hints.</b> Hint 1 is free. Reveal more any time, up to 5.</li>
+          <li><b>Pick a tile on the 24 × 15 board and submit.</b> Solo, you get 5 tries a round; every miss unlocks the next hint and your best try counts. The round ends on an exact hit.</li>
+          <li><b>Play with friends.</b> Pass &amp; Play (VS Algorithm or Cue-Giver, 2–4 players, one guess each), share a 4-digit challenge code, or invite a friend from another open tab. The Cue-Giver earns 1 pt for every guesser who lands in the 3×3 box.</li>
+        </ol>
+        <div class="how-diagram">
+          <h3>3×3 scoring box</h3>
+          <div id="howBox" class="how-box" aria-hidden="true"></div>
+          <ul class="how-points">
+            <li><i class="lg-exact"></i><b>+3</b> exact target tile</li>
+            <li><i class="lg-close"></i><b>+1</b> any tile in the 3×3 box</li>
+            <li><i class="lg-miss"></i><b>0</b> outside the box</li>
+          </ul>
+          <p class="how-keys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> pick · <kbd>Enter</kbd> again submits</p>
+        </div>
+      </div>
+      <footer class="dlg-foot">
+        <span class="credit">Remastered by YFX · original game by Naga Sloka</span>
+        <button class="btn btn-primary" type="button" data-close>Got it</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="dlgBoard" class="dlg" aria-labelledby="lbTitle">
+    <div class="dlg-body">
+      <header class="dlg-head">
+        <div><h2 id="lbTitle">Leaderboard</h2><p>Top runs on this device, across difficulties.</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg><use href="#i-close" /></svg></button>
+      </header>
+      <fieldset id="lbFilter" class="seg small">
+        <legend class="sr-only">Filter by difficulty</legend>
+        <label><input type="radio" name="lbf" value="all" checked /><span>All</span></label>
+        <label><input type="radio" name="lbf" value="cozy" /><span>Cozy</span></label>
+        <label><input type="radio" name="lbf" value="classic" /><span>Classic</span></label>
+        <label><input type="radio" name="lbf" value="master" /><span>Master</span></label>
+      </fieldset>
+      <div id="lbBody" class="lb-wrap"></div>
+      <footer class="dlg-foot">
+        <button id="btnLbReset" class="link danger" type="button">Reset to Hall Rivals</button>
+        <button class="btn btn-primary" type="button" data-close>Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="dlgFriends" class="dlg" aria-labelledby="frTitle">
+    <div class="dlg-body">
+      <header class="dlg-head">
+        <div><h2 id="frTitle">Challenge a friend</h2><p>Share a 4-digit code, or invite someone from another open tab.</p></div>
+        <button class="icon-btn" type="button" data-close aria-label="Close"><svg><use href="#i-close" /></svg></button>
+      </header>
+      <fieldset class="seg small">
+        <legend class="sr-only">Challenge options</legend>
+        <label><input type="radio" name="ftab" value="code" checked /><span>Challenge code</span></label>
+        <label><input type="radio" name="ftab" value="radar" /><span>Nearby tabs</span></label>
+      </fieldset>
+
+      <div id="tabCode" class="tab-panel">
+        <div id="myCodeBox" class="code-box">
+          <h3>Your code</h3>
+          <p>A friend who enters this gets the same shades and hints.</p>
+          <div class="code-row">
+            <div id="myCode" class="code-digits"></div>
+            <button id="btnCopyCode" class="btn btn-ghost btn-sm" type="button">Copy</button>
+          </div>
+        </div>
+        <p id="noCodeNote" class="muted note" hidden></p>
+        <form id="joinForm" class="code-box" novalidate>
+          <h3><label for="joinInput">Join a friend's code</label></h3>
+          <p>Enter the 4-digit code they sent you.</p>
+          <div class="join-row">
+            <input id="joinInput" class="code-input" type="text" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="4827" autocomplete="off" aria-describedby="joinError" />
+            <button class="btn btn-primary" type="submit">Play challenge</button>
+          </div>
+          <p id="joinError" class="error" role="alert" hidden></p>
+        </form>
+      </div>
+
+      <div id="tabRadar" class="tab-panel" hidden>
+        <div class="radar-head">
+          <span class="radar-dish" aria-hidden="true"><i></i></span>
+          <p>Open Shade Seeker in another tab of this browser to find players and send them your challenge.</p>
+          <button id="btnScan" class="btn btn-ghost btn-sm" type="button">Scan</button>
+        </div>
+        <ul id="radarList" class="radar-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dlgHandoff" class="dlg handoff" aria-labelledby="hoName">
+    <form method="dialog" class="dlg-body handoff-body">
+      <div id="hoAva"></div>
+      <p id="hoRole" class="kicker"></p>
+      <h2 id="hoName"></h2>
+      <p id="hoNote" class="muted"></p>
+      <button class="btn btn-primary btn-lg" value="ok" autofocus>I'm ready</button>
+    </form>
+  </dialog>
+
+  <dialog id="dlgConfirm" class="dlg confirm" aria-labelledby="confirmMsg">
+    <form method="dialog" class="dlg-body">
+      <p id="confirmMsg" class="confirm-msg"></p>
+      <div class="dlg-foot">
+        <button class="btn btn-ghost" value="cancel" autofocus>Stay</button>
+        <button id="confirmOk" class="btn btn-primary" value="ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="invite" class="invite" role="alert" hidden>
+    <span id="invAva"></span>
+    <div class="invite-text"><strong id="invTitle"></strong><small id="invCode"></small></div>
+    <button id="btnInvAccept" class="btn btn-primary btn-sm" type="button">Accept</button>
+    <button id="btnInvDismiss" class="icon-btn" type="button" aria-label="Dismiss invite"><svg><use href="#i-close" /></svg></button>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  <p id="sr" class="sr-only" aria-live="polite"></p>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
