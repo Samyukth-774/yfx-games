@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04020d" />
+  <meta name="description" content="Rocket Rush: Remastered. Steer through planets and tumbling asteroids, honk your space horn, grab stars and see how many sectors you can clear." />
+  <title>Rocket Rush: Remastered</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304020d'/%3E%3Cpath d='M16 4q7 6 5 17h-10q-2-11 5-17z' fill='%23bde0fe'/%3E%3Cpath d='M11 15l-4 8 4-1zM21 15l4 8-4-1z' fill='%23ff3e8a'/%3E%3Ccircle cx='16' cy='14' r='2.6' fill='%23071d36' stroke='%2300e5ff' stroke-width='1.2'/%3E%3Cpath d='M13 22h6l-3 7z' fill='%23ffd166'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-phase="title" data-input="keys">
+  <!-- Shared art: the rocket (same shape the canvas draws) and UI icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="gHull" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#4f8fd0" />
+        <stop offset="0.4" stop-color="#ffffff" />
+        <stop offset="1" stop-color="#2a5d9e" />
+      </linearGradient>
+      <linearGradient id="gNose" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0" stop-color="#fff1b8" />
+        <stop offset="1" stop-color="#ff9f1c" />
+      </linearGradient>
+      <linearGradient id="gFlame" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" />
+        <stop offset="0.28" stop-color="#ffd166" />
+        <stop offset="0.7" stop-color="#ff3e8a" />
+        <stop offset="1" stop-color="#ff3e8a" stop-opacity="0" />
+      </linearGradient>
+      <g id="rocket">
+        <path d="M-12 8L-24 26L-10 22Z" fill="#ff3e8a" />
+        <path d="M12 8L24 26L10 22Z" fill="#d61f69" />
+        <path d="M0 -34Q17 -10 13 24H-13Q-17 -10 0 -34Z" fill="url(#gHull)" />
+        <path d="M-13.8 10H13.8L13.7 14H-13.7Z" fill="#ff3e8a" />
+        <path d="M0 -34Q9 -20 8 -14H-8Q-9 -20 0 -34Z" fill="url(#gNose)" />
+        <path d="M-9 24H9L7 28H-7Z" fill="#2b2d42" />
+        <circle cy="-2" r="7.5" fill="#071d36" stroke="#00e5ff" stroke-width="2.5" />
+        <path d="M-3.6 -5.2A4.2 4.2 0 0 1 0 -6.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" />
+      </g>
+    </defs>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" style="opacity:var(--wave,1)" /><path d="M16 9.5l5 5M21 9.5l-5 5" style="opacity:var(--mute,0)" /></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5" /></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5" /></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M4.5 15.5L12 8l7.5 7.5" /></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" /></symbol>
+    <symbol id="i-horn" viewBox="0 0 24 24"><path d="M3.5 10v4h3l6.5 4.5v-13L6.5 10z" fill="currentColor" fill-opacity=".25" /><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" /></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 2.6l7.6 3v5.8c0 4.7-3.2 8.6-7.6 10.2-4.4-1.6-7.6-5.5-7.6-10.2V5.6z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M12 6.4v11.4M7.6 9.6h8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55" />
+      <path d="M12.6 3.4l-2 5.2 3 2.2-2.8 3.6 1.6 4.4" style="opacity:var(--crack,0)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+    </symbol>
+  </svg>
+
+  <canvas id="space" class="space" tabindex="-1" role="img" aria-label="Rocket flight view: dodge planets and asteroids, collect stars"></canvas>
+
+  <!-- =========================================================
+       GAME: HUD on top, a transparent stage the world is fitted into,
+       big touch pads (touch devices only) and a key legend (keyboards)
+       ========================================================= -->
+  <div class="app">
+    <header class="hud" aria-label="Flight status">
+      <div id="hudScoreWrap" class="hud-block hud-score">
+        <span class="hud-label">Score</span>
+        <strong id="hudScore" class="hud-num">0</strong>
+        <span id="hudBestWrap" class="hud-best">Best <b id="hudBest">0</b></span>
+      </div>
+      <div id="hudSectorWrap" class="hud-block hud-sector">
+        <span class="hud-label">Sector</span>
+        <strong id="hudSector" class="hud-num">1</strong>
+        <span class="sector-bar" aria-hidden="true"><i id="hudSectorBar"></i></span>
+      </div>
+      <div id="hudSpeedWrap" class="hud-block hud-speed">
+        <svg class="gauge" viewBox="0 0 64 36" aria-hidden="true" focusable="false">
+          <path class="gauge-track" d="M6 32A26 26 0 0 1 58 32" pathLength="100" />
+          <path id="gaugeFill" class="gauge-fill" d="M6 32A26 26 0 0 1 58 32" pathLength="100" />
+        </svg>
+        <span class="hud-label">Speed</span>
+        <span class="speed-read"><strong id="hudSpeed" class="hud-num">418</strong> <small id="hudSpeedUnit">km/s</small></span>
+      </div>
+      <div id="hudShields" class="hud-block hud-shields" role="img" aria-label="Shields: 3 of 3">
+        <svg class="shield" aria-hidden="true"><use href="#i-shield" /></svg>
+        <svg class="shield" aria-hidden="true"><use href="#i-shield" /></svg>
+        <svg class="shield" aria-hidden="true"><use href="#i-shield" /></svg>
+      </div>
+      <div class="hud-actions">
+        <button id="btnMute" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound (M)"><svg aria-hidden="true"><use href="#i-sound" /></svg></button>
+        <button id="btnPause" class="icon-btn" type="button" aria-label="Pause" title="Pause (P / Esc)"><svg aria-hidden="true"><use href="#i-pause" /></svg></button>
+      </div>
+    </header>
+
+    <div id="stage" class="stage" aria-hidden="true"></div>
+
+    <div class="pad pad-l" role="group" aria-label="Steering">
+      <button class="pad-btn" type="button" data-key="left" aria-label="Steer left (hold)"><svg aria-hidden="true"><use href="#i-left" /></svg></button>
+      <button class="pad-btn" type="button" data-key="right" aria-label="Steer right (hold)"><svg aria-hidden="true"><use href="#i-right" /></svg></button>
+    </div>
+    <div class="pad pad-r" role="group" aria-label="Engine and horn">
+      <button class="pad-btn pad-horn" type="button" data-key="horn" aria-label="Sound the horn"><svg aria-hidden="true"><use href="#i-horn" /></svg><span>Horn</span></button>
+      <button class="pad-btn pad-stop" type="button" data-key="stop" aria-label="Stop (hold)"><svg aria-hidden="true"><use href="#i-stop" /></svg><span>Stop</span></button>
+      <button class="pad-btn pad-thrust" type="button" data-key="front" aria-label="Thrust (hold)"><svg aria-hidden="true"><use href="#i-up" /></svg><span>Thrust</span></button>
+    </div>
+
+    <p class="legend" aria-hidden="true">
+      <span><kbd>←</kbd><kbd>→</kbd> Steer</span>
+      <span><kbd>↑</kbd> Thrust</span>
+      <span><kbd>↓</kbd> Stop</span>
+      <span><kbd>Space</kbd> Horn</span>
+      <span><kbd>P</kbd> Pause</span>
+      <span><kbd>M</kbd> Sound</span>
+    </p>
+  </div>
+
+  <div id="banner" class="banner" aria-hidden="true">
+    <div class="banner-inner">
+      <span id="bannerKicker" class="banner-kicker">Entering</span>
+      <strong class="banner-title">Sector <b id="bannerNum">1</b></strong>
+      <span id="bannerSub" class="banner-sub">Traffic is speeding up</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TITLE
+       ========================================================= -->
+  <section class="screen screen-title" aria-labelledby="title">
+    <div class="title-wrap">
+      <div class="title-art" aria-hidden="true">
+        <svg class="hero" viewBox="0 0 420 420" focusable="false">
+          <defs>
+            <radialGradient id="tGlow">
+              <stop offset="0" stop-color="#4cc9f0" stop-opacity=".45" />
+              <stop offset="1" stop-color="#4cc9f0" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="tPlanet" cx=".35" cy=".3" r=".75">
+              <stop offset="0" stop-color="#7fe3ff" />
+              <stop offset=".45" stop-color="#4cc9f0" />
+              <stop offset="1" stop-color="#3a0ca3" />
+            </radialGradient>
+            <radialGradient id="tShade" cx=".3" cy=".25" r=".95">
+              <stop offset=".45" stop-color="#06021a" stop-opacity="0" />
+              <stop offset="1" stop-color="#06021a" stop-opacity=".75" />
+            </radialGradient>
+            <linearGradient id="tTrail" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#78f0ff" stop-opacity=".55" />
+              <stop offset="1" stop-color="#ff3e8a" stop-opacity="0" />
+            </linearGradient>
+            <clipPath id="tClip"><circle cx="290" cy="130" r="74" /></clipPath>
+          </defs>
+
+          <g class="hero-streaks" stroke="#bde0fe" stroke-linecap="round">
+            <line class="streak" x1="40" y1="0" x2="40" y2="34" style="--d:1.1s;--o:-.2s" />
+            <line class="streak" x1="96" y1="0" x2="96" y2="22" style="--d:.8s;--o:-.5s" />
+            <line class="streak" x1="128" y1="0" x2="128" y2="40" style="--d:1.3s;--o:-.9s" />
+            <line class="streak" x1="214" y1="0" x2="214" y2="26" style="--d:.9s;--o:-.1s" />
+            <line class="streak" x1="252" y1="0" x2="252" y2="44" style="--d:1.2s;--o:-.7s" />
+            <line class="streak" x1="330" y1="0" x2="330" y2="30" style="--d:1s;--o:-.35s" />
+            <line class="streak" x1="384" y1="0" x2="384" y2="20" style="--d:.75s;--o:-.6s" />
+          </g>
+
+          <circle class="tw" cx="60" cy="70" r="2" fill="#fff" style="--o:-.4s" />
+          <circle class="tw" cx="372" cy="300" r="1.6" fill="#ffd6ff" style="--o:-1.2s" />
+          <circle class="tw" cx="120" cy="360" r="1.8" fill="#bde0fe" style="--o:-2s" />
+          <circle class="tw" cx="190" cy="40" r="1.4" fill="#fff" style="--o:-.9s" />
+
+          <circle cx="290" cy="130" r="130" fill="url(#tGlow)" />
+          <g class="hero-planet">
+            <path d="M170 130A120 30 0 0 1 410 130" fill="none" stroke="#72efdd" stroke-width="7" stroke-linecap="round" opacity=".5" transform="rotate(-16 290 130)" />
+            <circle cx="290" cy="130" r="74" fill="url(#tPlanet)" />
+            <g clip-path="url(#tClip)" fill="#fff">
+              <ellipse cx="290" cy="96" rx="96" ry="6" opacity=".14" transform="rotate(-14 290 130)" />
+              <ellipse cx="290" cy="122" rx="96" ry="9" opacity=".1" transform="rotate(-14 290 130)" />
+              <ellipse cx="290" cy="158" rx="96" ry="5" fill="#000" opacity=".14" transform="rotate(-14 290 130)" />
+              <circle cx="262" cy="150" r="9" fill="#000" opacity=".12" />
+            </g>
+            <circle cx="290" cy="130" r="74" fill="url(#tShade)" />
+            <path d="M226 104A70 70 0 0 1 262 66" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55" />
+            <path d="M170 130A120 30 0 0 0 410 130" fill="none" stroke="#72efdd" stroke-width="7" stroke-linecap="round" transform="rotate(-16 290 130)" />
+            <path d="M160 130A130 34 0 0 0 420 130" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45" transform="rotate(-16 290 130)" />
+          </g>
+          <g class="hero-orbit"><circle cx="290" cy="14" r="8" fill="#ffd166" /><circle cx="287" cy="11" r="3" fill="#fff6cf" /></g>
+
+          <g transform="translate(78 120)"><g class="hero-rock">
+            <path d="M-16 -4L-9 -15L5 -16L16 -6L14 9L3 16L-11 13Z" fill="#adb5bd" stroke="rgba(255,255,255,.3)" stroke-width="1.5" />
+            <circle cx="4" cy="-2" r="4" fill="#000" opacity=".25" />
+          </g></g>
+          <g transform="translate(360 250) scale(.6)"><g class="hero-rock" style="--d:9s">
+            <path d="M-16 -4L-9 -15L5 -16L16 -6L14 9L3 16L-11 13Z" fill="#d4a373" stroke="rgba(255,255,255,.3)" stroke-width="1.5" />
+          </g></g>
+
+          <g transform="translate(168 262) rotate(10)">
+            <g class="hero-rocket">
+              <path class="hero-trail" d="M-14 78L14 78L6 190L-6 190Z" fill="url(#tTrail)" />
+              <g transform="scale(2.6)">
+                <g class="hero-flame">
+                  <path d="M-9 24Q-8 40 0 56Q8 40 9 24Z" fill="url(#gFlame)" />
+                  <path d="M-4 24Q-3 32 0 40Q3 32 4 24Z" fill="#fff" />
+                </g>
+                <use href="#rocket" />
+              </g>
+            </g>
+          </g>
+          <g class="spark" style="--o:-.3s"><path d="M120 196l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#ffd166" /></g>
+          <g class="spark" style="--o:-1.1s"><path d="M240 300l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff6cf" /></g>
+        </svg>
+      </div>
+
+      <div class="title-copy">
+        <p class="kicker"><svg class="kicker-logo" viewBox="-28 -38 56 70" aria-hidden="true"><use href="#rocket" /></svg> YFX Arcade · Remastered</p>
+        <h1 id="title" class="title"><span class="t1">Rocket</span> <span class="t2">Rush</span> <span class="tag">Remastered</span></h1>
+        <p class="lede">Dodge colourful <strong>planets</strong> and tumbling <strong>asteroids</strong>, grab glowing <strong>stars</strong> for +50, and blast your space horn to shove rocks aside.</p>
+
+        <ul class="controls ctl-keys" aria-label="Keyboard controls">
+          <li><span><kbd>←</kbd><kbd>→</kbd></span> Steer</li>
+          <li><span><kbd>↑</kbd></span> Thrust: faster, more points</li>
+          <li><span><kbd>↓</kbd></span> Stop (hold position)</li>
+          <li class="wide"><span><kbd>Space</kbd></span> Space horn: pushes nearby asteroids away</li>
+        </ul>
+        <ul class="controls ctl-touch" aria-label="Touch controls">
+          <li><span class="chip">◀ ▶</span> Hold to steer</li>
+          <li><span class="chip">▲</span> Hold to thrust</li>
+          <li><span class="chip">■</span> Hold to stop</li>
+          <li><span class="chip">Horn</span> Tap to honk</li>
+        </ul>
+
+        <div class="cta">
+          <button id="btnLaunch" class="btn btn-primary btn-xl" type="button">Launch <span aria-hidden="true">🚀</span></button>
+          <p class="cta-hint ctl-keys">or press <kbd>Space</kbd></p>
+        </div>
+        <p id="titleBestWrap" class="title-best" hidden>Best score <b id="titleBest">0</b></p>
+        <p class="rotate-tip">Tip: turn your phone sideways for a bigger view.</p>
+        <p class="credit">Remastered by YFX · original game by Nihal</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PAUSE
+       ========================================================= -->
+  <section class="screen screen-pause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="card">
+      <p class="badge">Flight on hold</p>
+      <h2 id="pauseTitle" class="card-title">Paused</h2>
+      <p class="summary">Score <b id="pauseScore">0</b> · Sector <b id="pauseSector">1</b></p>
+      <div class="stack">
+        <button id="btnResume" class="btn btn-primary btn-lg" type="button">Resume</button>
+        <div class="row">
+          <button id="btnRestart" class="btn btn-ghost" type="button">Restart</button>
+          <button id="btnPauseMenu" class="btn btn-ghost" type="button">Main menu</button>
+        </div>
+      </div>
+      <p class="hint ctl-keys"><kbd>P</kbd> or <kbd>Esc</kbd> to resume</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       GAME OVER
+       ========================================================= -->
+  <section class="screen screen-over" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <div id="confetti" class="confetti" aria-hidden="true"></div>
+    <div class="card over-card">
+      <p class="badge badge-danger">Shields depleted</p>
+      <h2 id="overTitle" class="card-title">Mission Ended</h2>
+      <p id="overSummary" class="summary">You reached Sector 1 dodging planets and asteroids!</p>
+      <p id="newBest" class="new-best" hidden><span>New best!</span></p>
+      <dl class="stats">
+        <div class="stat stat-main"><dt>Final score</dt><dd id="statScore">0</dd></div>
+        <div class="stat"><dt>Best</dt><dd id="statBest">0</dd></div>
+        <div class="stat"><dt>Sector</dt><dd id="statSector">1</dd></div>
+        <div class="stat"><dt>Horn honks</dt><dd id="statHonks">0</dd></div>
+      </dl>
+      <button id="btnRetry" class="btn btn-primary btn-xl btn-block" type="button">Fly Again</button>
+      <button id="btnOverMenu" class="btn btn-ghost" type="button">Main menu</button>
+      <p class="hint ctl-keys">Press <kbd>Space</kbd> to fly again</p>
+    </div>
+  </section>
+
+  <p id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+  <script src="game.js"></script>
+</body>
+</html>
